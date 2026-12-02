@@ -8,7 +8,7 @@ const APPS = {
   velox: { nome: "Velox Pro", texto: "O navegador da Vetorial, na edição Pro (sem brilho, mais sóbrio). Escolha a edição Pro na primeira abertura ou em Ajustes › Tema.", pagina: "/velox.html" },
 } as const;
 
-/** Vindex e Velox Pro: abrem como janelas do Windows ao lado do Vynx (não ficam "dentro" da janela do Vynx). */
+/** Vindex e Velox Pro: abrem como janelas do Windows ao lado do DeepNux (não ficam "dentro" da janela do DeepNux). */
 export function Externo({ id }: { id: "vindex" | "velox" }) {
   const a = APPS[id];
   const [instalado, setInstalado] = useState<boolean | null>(null);
@@ -20,7 +20,7 @@ export function Externo({ id }: { id: "vindex" | "velox" }) {
     setConferindo(true); setAviso(""); setErro("");
     ponte.externoInstalado(id).then((ok) => {
       setInstalado(ok);
-      setAviso(ok ? "" : `Ainda não achei o ${a.nome}. Se ele for a versão portátil (um .exe solto), instale pelo instalador: o Vynx só enxerga o que foi instalado.`);
+      setAviso(ok ? "" : `Ainda não achei o ${a.nome}. Se ele for a versão portátil (um .exe solto), instale pelo instalador: o DeepNux só enxerga o que foi instalado.`);
     }).catch(() => { setInstalado(false); setAviso("Não consegui procurar agora. Tente de novo."); }).finally(() => setConferindo(false));
   };
   useEffect(() => { ler(); }, [ler]);
@@ -31,7 +31,7 @@ export function Externo({ id }: { id: "vindex" | "velox" }) {
       {instalado === true && (
         <div className="space-y-2 rounded-2xl border border-borda bg-fundo p-5"><p className="text-sm text-ok">✓ {a.nome} está instalado.</p>
           <button onClick={() => { setErro(""); void ponte.externoAbrir(id).catch((e) => setErro(String(e))); }} className="min-h-11 rounded-xl bg-neon px-5 font-bold text-fundo">Abrir {a.nome}</button>
-          <p className="text-xs text-suave">Ele abre numa janela própria, ao lado do Vynx.</p></div>
+          <p className="text-xs text-suave">Ele abre numa janela própria, ao lado do DeepNux.</p></div>
       )}
       {instalado === false && (
         <div className="space-y-2 rounded-2xl border border-dashed border-borda p-5"><p className="text-sm">{a.nome} ainda não está instalado neste computador.</p>

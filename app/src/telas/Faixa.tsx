@@ -64,7 +64,7 @@ export function Faixa() {
           <label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={encerrar} onChange={(e) => setEncerrar(e.target.checked)} className="mt-0.5 h-4 w-4 accent-neon" /><span>Também encerrar os laboratórios ligados (o que estiver aberto neles será fechado).</span></label>
           <button onClick={() => void liberar()} disabled={liberando} className="min-h-10 w-full rounded-xl bg-neon px-3 text-sm font-bold text-fundo disabled:opacity-50">{liberando ? "Liberando…" : "Liberar memória agora"}</button>
           {msg && <p role="status" className="text-xs text-texto">{msg}</p>}
-          <p className="text-[11px] text-suave">Nunca fecha programas seus fora do Vynx (como o Velox ou o Vindex).</p>
+          <p className="text-[11px] text-suave">Nunca fecha programas seus fora do DeepNux (como o Velox ou o Vindex).</p>
         </div>
       )}
     </div>

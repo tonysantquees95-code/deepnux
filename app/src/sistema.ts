@@ -1,4 +1,4 @@
-// Em que sistema o app está rodando. No Linux o Vynx roda direto no computador (sem laboratório WSL).
+// Em que sistema o app está rodando. No Linux o DeepNux roda direto no computador (sem laboratório WSL).
 // No navegador e no teste visual vale a demonstração: localStorage "vynx.demo.sistema" = "linux".
 const detectar = (): boolean => {
   try {

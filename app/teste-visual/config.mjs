@@ -1,4 +1,4 @@
-// Telas que o teste visual visita no Vynx OS (modo de demonstração: o WSL é simulado em localStorage "vynx.demo.wsl").
+// Telas que o teste visual visita no DeepNux (modo de demonstração: o WSL é simulado em localStorage "vynx.demo.wsl").
 import { readFileSync } from "node:fs";
 const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
 const TERMOS = src("apresentacao.ts").match(/VERSAO_DOS_TERMOS\s*=\s*(\d+)/)[1];
@@ -32,7 +32,7 @@ export default {
   respostas: { "/user/repos": [], "/atualizacao": {} },
   // respostas por padrão de endereço (o GitHub): versões e builds de exemplo, com um build quebrado e outro rodando
   respostasPorPadrao: [
-    [/\/repos\/[^/]+\/vynx\/actions\/runs/, { workflow_runs: [{ id: 11, name: "Vynx OS", head_branch: "main", status: "completed", conclusion: "failure", created_at: new Date(Date.now() - 3600e3).toISOString(), html_url: "https://github.com/x/y/actions/runs/11" }, { id: 12, name: "Vynx OS", head_branch: "main", status: "completed", conclusion: "success", created_at: new Date(Date.now() - 86400e3).toISOString(), html_url: "https://github.com/x/y/actions/runs/12" }] }],
+    [/\/repos\/[^/]+\/vynx\/actions\/runs/, { workflow_runs: [{ id: 11, name: "DeepNux", head_branch: "main", status: "completed", conclusion: "failure", created_at: new Date(Date.now() - 3600e3).toISOString(), html_url: "https://github.com/x/y/actions/runs/11" }, { id: 12, name: "DeepNux", head_branch: "main", status: "completed", conclusion: "success", created_at: new Date(Date.now() - 86400e3).toISOString(), html_url: "https://github.com/x/y/actions/runs/12" }] }],
     [/\/repos\/[^/]+\/Vortex\/actions\/runs/, { workflow_runs: [{ id: 21, name: "Vortex", head_branch: "main", status: "in_progress", conclusion: null, created_at: new Date(Date.now() - 600e3).toISOString(), html_url: "https://github.com/x/y/actions/runs/21" }] }],
     [/\/actions\/runs/, { workflow_runs: [{ id: 31, name: "App", head_branch: "main", status: "completed", conclusion: "success", created_at: new Date(Date.now() - 7200e3).toISOString(), html_url: "https://github.com/x/y/actions/runs/31" }, { id: 32, name: "App", head_branch: "main", status: "completed", conclusion: "success", created_at: new Date(Date.now() - 172800e3).toISOString(), html_url: "https://github.com/x/y/actions/runs/32" }] }],
     [/\/releases/, [{ tag_name: "1.42", name: "1.42", draft: false, published_at: new Date(Date.now() - 5 * 3600e3).toISOString(), assets: [{ name: "App.apk", size: 9000000, url: "https://api.github.com/repos/tonysantquees95-code/x/releases/assets/1", browser_download_url: "https://github.com/tonysantquees95-code/x/releases/download/1.42/App.apk" }] }]],
@@ -41,7 +41,7 @@ export default {
     ["primeira-abertura", "primeira", async () => {}],
     ["o-que-ha-de-novo", "atualizou", async (p) => { await p.getByText("O que há de novo").first().waitFor(); }],
     ["entrar", "sem-conta", async (p) => { await p.getByRole("button", { name: "Entrar", exact: true }).waitFor(); }],
-    ["inicio", "normal", async (p, a) => { await a.aba(p, "Início"); await p.getByRole("heading", { name: "Vynx OS" }).first().waitFor(); }],
+    ["inicio", "normal", async (p, a) => { await a.aba(p, "Início"); await p.getByRole("heading", { name: "DeepNux" }).first().waitFor(); }],
     ["mesa-de-trabalho", "normal", async (p) => { await p.getByRole("region", { name: "Mesa de trabalho" }).waitFor(); await p.getByRole("button", { name: "Abrir Laboratório" }).click(); await p.getByRole("region", { name: "Janela Laboratório" }).waitFor(); }],
     ["laboratorio-sem-wsl", "sem-wsl", async (p, a) => { await a.aba(p, "Laboratório"); await p.getByText("O WSL2 ainda não está instalado").waitFor(); }],
     ["laboratorio-lista", "com-lab", async (p, a) => { await a.aba(p, "Laboratório"); await p.getByRole("button", { name: "Abrir terminal" }).first().waitFor(); await p.getByRole("button", { name: "Criar laboratório principal" }).waitFor(); await p.getByRole("button", { name: "Importar projetos" }).first().waitFor(); await p.getByRole("button", { name: "Instalar Claude" }).first().waitFor(); }],
@@ -64,6 +64,8 @@ export default {
     ["linux-terminal", "linux", async (p, a) => { await a.aba(p, "Terminal"); await p.getByRole("button", { name: "Conectar" }).click(); await p.getByRole("button", { name: "Instalar o Claude" }).waitFor(); }],
     ["linux-pixo", "linux", async (p) => { await p.getByRole("button", { name: /^Pixo:/ }).click(); const c = p.getByLabel("Pedido para o Pixo"); await c.fill("rode os testes"); await c.press("Enter"); await p.getByText("claude -- 'rode os testes'").first().waitFor(); }],
     ["linux-ajustes", "linux", async (p, a) => { await a.aba(p, "Ajustes"); await p.getByText("baixe o novo arquivo .deb", { exact: false }).waitFor(); }],
+    ["menu-da-suite", "normal", async (p) => { await p.getByRole("button", { name: "Abrir menu" }).click(); const m = p.getByRole("dialog", { name: "Menu" }); await m.waitFor(); await m.getByRole("button", { name: "Modo leve" }).click(); if ((await m.getByRole("button", { name: "Modo leve" }).getAttribute("aria-pressed")) !== "true") throw new Error("o modo leve deveria ficar marcado"); }],
+    ["buscar-app", "normal", async (p) => { await p.getByRole("button", { name: "Buscar", exact: true }).click(); await p.getByLabel("Buscar aplicativo").fill("term"); await p.getByRole("dialog", { name: "Aplicativos" }).getByRole("button", { name: "Abrir Terminal" }).waitFor(); }],
     ["faixa-de-uso", "normal", async (p) => { await p.getByRole("button", { name: /^CPU/ }).click(); await p.getByRole("dialog", { name: "Uso do computador" }).waitFor(); await p.getByRole("button", { name: "Liberar memória agora" }).waitFor(); }],
     ["aplicativos", "normal", async (p) => { await p.getByRole("button", { name: "Aplicativos" }).first().click(); await p.getByRole("dialog", { name: "Aplicativos" }).waitFor(); await p.getByRole("button", { name: "Abrir Arquivos" }).last().waitFor(); }],
     ["arquivos-vazio", "com-lab", async (p, a) => { await a.aba(p, "Arquivos"); await p.getByText("Nenhum projeto importado ainda").waitFor(); }],

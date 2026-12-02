@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { IdApp } from "./janelas";
 
-// Ícones do Vynx: traço fino arredondado (1.8), sem preenchimento, cor = currentColor.
+// Ícones do DeepNux: traço fino arredondado (1.8), sem preenchimento, cor = currentColor.
 const D: Record<IdApp, ReactNode> = {
   inicio: <path d="M4 11l8-7 8 7v8a2 2 0 0 1-2 2h-3v-6H9v6H6a2 2 0 0 1-2-2z" />,
   laboratorio: <><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" /><path d="M7.5 15h9" /></>,
@@ -20,6 +20,14 @@ export function IconeGrade({ tam = 24 }: { tam?: number }) {
   return <svg width={tam} height={tam} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{[5, 12, 19].flatMap((x) => [5, 12, 19].map((y) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.4" />))}</svg>;
 }
 /** Tela cheia / sair da tela cheia. */
+export function IconeBusca({ tam = 24 }: { tam?: number }) {
+  return <svg width={tam} height={tam} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg>;
+}
+/** Tela cheia / sair da tela cheia. */
+export function IconeMenu({ tam = 24 }: { tam?: number }) {
+  return <svg width={tam} height={tam} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>;
+}
+/** Tela cheia / sair da tela cheia. */
 export function IconeTelaCheia({ cheia, tam = 18 }: { cheia: boolean; tam?: number }) {
   return <svg width={tam} height={tam} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{cheia ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg>;
 }
@@ -30,7 +38,7 @@ export function IconeApp({ id, tam = 24 }: { id: IdApp; tam?: number }) {
   );
 }
 
-/** Ícones das telas de apresentação, no mesmo traço fino do Vynx. */
+/** Ícones das telas de apresentação, no mesmo traço fino do DeepNux. */
 const EXTRAS = {
   caixa: <><path d="M4 8.500 12 4l8 4.500v7L12 20l-8-4.500z" /><path d="M4 8.500 12 13l8-4.500M12 13v7" /></>,
   foguete: <><path d="M12 3c3.500 2.500 5 6 4 11H8c-1-5 .5-8.500 4-11z" /><path d="M8 11l-3 3v3l3.500-1.500M16 11l3 3v3l-3.500-1.500M10.500 17.500 12 21l1.500-3.500" /></>,

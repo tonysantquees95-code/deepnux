@@ -18,7 +18,7 @@ export function Inicio({ ir, githubConectado }: { ir: (a: Aba) => void; githubCo
   const cartao = "rounded-2xl border border-borda bg-painel p-5 text-left";
   return (
     <div className="space-y-5">
-      <div><h1 className="text-2xl font-extrabold">Vynx OS</h1><p className="text-sm text-suave">{NO_LINUX ? "O seu espaço para desenvolver, neste computador." : "O seu espaço seguro para desenvolver e testar."}</p></div>
+      <div><h1 className="text-2xl font-extrabold">DeepNux</h1><p className="text-sm text-suave">{NO_LINUX ? "O seu espaço para desenvolver, neste computador." : "O seu espaço seguro para desenvolver e testar."}</p></div>
       <div className="grid gap-4 md:grid-cols-2">
         {NO_LINUX && (
           <button onClick={() => ir("terminal")} className={cartao}>
@@ -45,12 +45,12 @@ export function Inicio({ ir, githubConectado }: { ir: (a: Aba) => void; githubCo
         <button onClick={() => ir("documentos")} className={cartao}>
           <span className="text-neon"><IconeApp id="documentos" tam={32} /></span>
           <b className="mt-2 block text-lg">Documentos</b>
-          <span className="text-sm text-suave">Vindex: PDF, Word e Excel numa janela do Vynx.</span>
+          <span className="text-sm text-suave">Vindex: PDF, Word e Excel numa janela do DeepNux.</span>
         </button>
       </div>
       {!NO_LINUX && <section className="rounded-2xl border border-dashed border-borda p-5" aria-label="Em breve">
         <h2 className="font-bold">Chegando</h2>
-        <ul className="mt-2 grid gap-1 text-sm text-suave sm:grid-cols-2"><li>• Velox (janela de navegador)</li><li>• Claude dentro do laboratório</li><li>• Atualizador de drivers</li><li>• Vetorial Office</li><li>• Vynx OS em ISO (instalar como sistema)</li></ul>
+        <ul className="mt-2 grid gap-1 text-sm text-suave sm:grid-cols-2"><li>• Velox (janela de navegador)</li><li>• Claude dentro do laboratório</li><li>• Atualizador de drivers</li><li>• Vetorial Office</li><li>• DeepNux em ISO (instalar como sistema)</li></ul>
       </section>}
     </div>
   );

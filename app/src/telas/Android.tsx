@@ -21,7 +21,7 @@ async function resolverApk(a: AppAndroid): Promise<{ url: string; token?: string
 }
 
 
-/** Emulador oficial do Google (mais pesado), gerenciado pelo Vynx. */
+/** Emulador oficial do Google (mais pesado), gerenciado pelo DeepNux. */
 function AndroidOficial() {
   const [e, setE] = useState<EstadoAndroid | null>(null);
   const [prog, setProg] = useState<ProgressoAndroid | null>(null);
@@ -93,7 +93,7 @@ function AndroidOficial() {
       {passo === "preparar" && (
         <section className={cartao} aria-label="Preparar o emulador">
           <h2 className="text-lg font-extrabold">1. Preparar o emulador</h2>
-          <p className="mt-1 text-sm text-suave">O Vynx baixa o emulador oficial do Android e o Java que ele precisa, só para o seu usuário (nada é instalado no sistema). Precisa de {RAM_E_DISCO}.</p>
+          <p className="mt-1 text-sm text-suave">O DeepNux baixa o emulador oficial do Android e o Java que ele precisa, só para o seu usuário (nada é instalado no sistema). Precisa de {RAM_E_DISCO}.</p>
           {e.aceleracao === false && <p className="mt-3 rounded-xl border border-aviso/40 p-3 text-sm text-aviso">A virtualização parece desligada. Ative “Intel VT-x” ou “AMD-V” na BIOS e, no Windows, a “Plataforma de Hipervisor do Windows”. Sem isso o emulador fica muito lento.</p>}
           <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
             <input type="checkbox" checked={aceitou} onChange={(x) => setAceitou(x.target.checked)} className="mt-0.5 size-5 accent-neon" />
@@ -165,7 +165,7 @@ function AndroidOficial() {
   );
 }
 
-/** LDPlayer: emulador de Android leve, feito para computador fraco. O Vynx controla; a instalação do LDPlayer é sua. */
+/** LDPlayer: emulador de Android leve, feito para computador fraco. O DeepNux controla; a instalação do LDPlayer é sua. */
 function AndroidLd() {
   const [ld, setLd] = useState<EstadoLd | null>(null);
   const [prog, setProg] = useState<ProgressoAndroid | null>(null);
@@ -206,7 +206,7 @@ function AndroidLd() {
       {!ld.instalado ? (
         <section className={cartao} aria-label="Instalar o LDPlayer">
           <h2 className="text-lg font-extrabold">1. Instalar o LDPlayer</h2>
-          <p className="mt-1 text-sm text-suave">O LDPlayer é um emulador de Android grátis e leve, bom para computador mais fraco. O Vynx não instala programas de terceiros: baixe no site oficial e instale como qualquer programa (pode deixar a pasta padrão, C:\LDPlayer). Depois volte aqui.</p>
+          <p className="mt-1 text-sm text-suave">O LDPlayer é um emulador de Android grátis e leve, bom para computador mais fraco. O DeepNux não instala programas de terceiros: baixe no site oficial e instale como qualquer programa (pode deixar a pasta padrão, C:\LDPlayer). Depois volte aqui.</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <button onClick={() => void ponte.abrirLink(LD_SITE)} className="min-h-11 rounded-xl bg-neon px-5 font-extrabold text-fundo">Abrir o site do LDPlayer</button>
             <button onClick={() => void ler()} className="min-h-11 rounded-xl border border-borda px-5">Já instalei, conferir de novo</button>
@@ -215,10 +215,10 @@ function AndroidLd() {
       ) : (
         <>
           <section className={cartao} aria-label="Celular virtual do LDPlayer">
-            <h2 className="text-lg font-extrabold">Celular virtual do Vynx</h2>
+            <h2 className="text-lg font-extrabold">Celular virtual do DeepNux</h2>
             <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-borda bg-fundo p-3">
               <span className={`size-2.5 rounded-full ${ld.pronta ? "bg-ok" : ld.ligada ? "bg-aviso" : "bg-suave"}`} aria-hidden />
-              <div className="min-w-0 flex-1"><b className="block">LDPlayer · Vynx</b><span className="text-xs text-suave">{estado} · configurado leve: 2 núcleos e 2 GB de memória</span></div>
+              <div className="min-w-0 flex-1"><b className="block">LDPlayer · DeepNux</b><span className="text-xs text-suave">{estado} · configurado leve: 2 núcleos e 2 GB de memória</span></div>
               {ld.ligada
                 ? <button onClick={() => void ponte.ldDesligar().then(ler).catch((x) => setErro(String(x)))} disabled={trabalhando} className="min-h-11 rounded-xl border border-erro/60 px-4 font-bold text-erro disabled:opacity-40">Desligar</button>
                 : <button onClick={() => void comecar(() => ponte.ldLigar())} disabled={trabalhando} className="min-h-11 rounded-xl border border-neon px-4 font-bold text-neon disabled:opacity-40">Ligar</button>}

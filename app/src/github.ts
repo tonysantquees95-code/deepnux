@@ -78,7 +78,7 @@ export const APPS_DO_PAINEL: AppDoPainel[] = [
   { id: "drive", nome: "Vetorial Drive", repo: "tonysantquees95-code/vetorial-drive", plataforma: "Android" },
   { id: "vspace", nome: "V-Space", repo: "tonysantquees95-code/v-space", plataforma: "Android" },
   { id: "vetogoshi", nome: "Vetogoshi", repo: "tonysantquees95-code/vetogoshi", plataforma: "Android" },
-  { id: "vynx", nome: "Vynx OS", repo: "tonysantquees95-code/vynx", plataforma: "Windows" },
+  { id: "vynx", nome: "DeepNux", repo: "tonysantquees95-code/vynx", plataforma: "Windows" },
 ];
 
 export interface Arquivo { nome: string; url: string; api: string; tamanho: number }

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Logo } from "../logo";
-import { IconeApp, IconeGrade, IconeTelaCheia } from "../icones";
+import { IconeApp, IconeBusca, IconeMenu, IconeTelaCheia } from "../icones";
+import banner from "../marca/banner.webp";
+import { Menu } from "./Menu";
 import { ponte } from "../ponte";
 import { Faixa } from "./Faixa";
 import { Ilha } from "./Ilha";
@@ -32,7 +34,7 @@ function dataEHora(d: Date, curta: boolean): string {
   return `${dia} ${hora}`;
 }
 
-/** A casca do Vynx OS: barra no topo, dock de apps e janelas. Em tela estreita cada app ocupa a tela toda. */
+/** A casca do DeepNux: barra no topo, dock de apps e janelas. Em tela estreita cada app ocupa a tela toda. */
 export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: boolean; renderizar: (id: IdApp, abrirApp: (id: IdApp) => void) => ReactNode }) {
   const raiz = useRef<HTMLDivElement>(null);
   const cheiaRef = useRef(false);
@@ -43,6 +45,14 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
   const [agora, setAgora] = useState(() => new Date());
   const [cheia, setCheia] = useState(false);
   const [grade, setGrade] = useState(false);
+  const [busca, setBusca] = useState("");
+  const [menu, setMenu] = useState(false);
+  const [leve, setLeve] = useState(() => { try { return localStorage.getItem("vynx.leve") === "1"; } catch { return false; } });
+  const alternarLeve = () => setLeve((v) => { try { localStorage.setItem("vynx.leve", v ? "0" : "1"); } catch { /* sem guardar */ } return !v; });
+  const abrirGrade = () => { setBusca(""); setMenu(false); setGrade((g) => !g); };
+  const campoBusca = useRef<HTMLInputElement>(null);
+  const [focarBusca, setFocarBusca] = useState(false);
+  useEffect(() => { if (grade && focarBusca) campoBusca.current?.focus(); }, [grade, focarBusca]);
   const estreita = tela.w < LARGURA_MINIMA_PARA_JANELAS;
 
   useLayoutEffect(() => {
@@ -73,7 +83,7 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
     return () => window.removeEventListener("keydown", tecla);
   }, [alternarCheia]);
 
-  const abrirApp = useCallback((id: IdApp) => { setGrade(false); setLista((l) => abrir(l, id, area)); }, [area]);
+  const abrirApp = useCallback((id: IdApp) => { setGrade(false); setMenu(false); setLista((l) => abrir(l, id, area)); }, [area]);
   const naFrente = ativa(lista);
 
   /** Arrastar a janela pela barra de título. */
@@ -101,44 +111,48 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
       </button>
     );
   };
-  const botaoGrade = (
-    <button aria-label="Aplicativos" aria-expanded={grade} title="Aplicativos" onClick={() => setGrade((g) => !g)}
-      className={`flex shrink-0 items-center justify-center rounded-xl border ${estreita ? "min-h-14 min-w-[68px] flex-col gap-0.5 rounded-none border-transparent text-[10px]" : "h-11 w-11"} ${grade ? "border-neon bg-neon text-fundo" : "border-transparent text-suave hover:bg-fundo hover:text-texto"}`}>
-      <IconeGrade tam={22} />{estreita && <span>Apps</span>}
-    </button>
+  const classeFerramenta = estreita ? "flex min-h-14 min-w-[68px] shrink-0 flex-col items-center justify-center gap-0.5 text-[10px]" : "grid h-11 w-11 shrink-0 place-items-center rounded-xl";
+  const ferramentas = (
+    <>
+      <button aria-label="Aplicativos" aria-expanded={grade} title="Aplicativos" onClick={() => { setFocarBusca(false); abrirGrade(); }} className={`${classeFerramenta} ${grade ? "bg-neon/20" : "bg-white/5 hover:bg-white/10"}`}><Logo tam={estreita ? 26 : 32} />{estreita && <span>Apps</span>}</button>
+      <button aria-label="Buscar" title="Buscar" onClick={() => { setFocarBusca(true); setBusca(""); setMenu(false); setGrade(true); }} className={`${classeFerramenta} text-suave hover:bg-white/10 hover:text-texto`}><IconeBusca tam={22} />{estreita && <span>Buscar</span>}</button>
+    </>
   );
+  const noDock = APPS.filter((a) => a.id !== NO_FUNDO);
   const dock = (
-    <nav aria-label="Seções" className={`bg-painel ${estreita ? "order-3 flex shrink-0 overflow-x-auto border-t border-borda" : "flex w-[60px] shrink-0 flex-col items-center gap-1 border-r border-borda py-2"}`}>
-      {estreita ? <>{APPS.map(botao)}{botaoGrade}</> : (
-        <>
-          {botaoGrade}
-          <span aria-hidden className="my-1 h-px w-7 bg-borda" />
-          <div className="rolagem flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto">{APPS.filter((a) => a.id !== NO_FUNDO).map(botao)}</div>
-          <span aria-hidden className="my-1 h-px w-7 bg-borda" />
-          {botao(APPS.find((a) => a.id === NO_FUNDO)!)}
-        </>
-      )}
-    </nav>
+    <div className={estreita ? "order-3 shrink-0" : "order-3 flex shrink-0 justify-center px-3 pb-3 pt-1"}>
+      <nav aria-label="Seções" className={estreita ? "flex overflow-x-auto border-t border-borda bg-painel" : "rolagem flex max-w-full items-center gap-1 overflow-x-auto rounded-2xl border border-white/15 bg-painel/90 p-1.5 shadow-2xl shadow-black/50"}>
+        {ferramentas}
+        {!estreita && <span aria-hidden className="mx-1 h-8 w-px shrink-0 bg-borda" />}
+        {noDock.map(botao)}
+      </nav>
+    </div>
   );
+  const achados = APPS.filter((a) => a.rotulo.toLowerCase().includes(busca.trim().toLowerCase()));
 
   return (
-    <div ref={raiz} className="flex h-full flex-col">
-      <header className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-borda bg-painel px-2 sm:px-3">
-        <div className="flex min-w-0 items-center gap-2">{tela.w >= 380 && <Logo tam={22} />}{!estreita && <b className="text-sm">Vynx OS</b>}</div>
+    <div ref={raiz} className={`ceu relative flex h-full flex-col ${leve ? "leve" : ""}`}>
+      <header className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 sm:px-3">
+        <div className="flex min-w-0 items-center gap-2">
+          {tela.w >= 380 && <Logo tam={30} />}
+          <button aria-label="Abrir menu" aria-expanded={menu} title="Menu" onClick={() => { setGrade(false); setMenu((m) => !m); }} className="grid h-10 w-11 shrink-0 place-items-center rounded-xl border border-white/15 bg-painel text-texto"><IconeMenu tam={22} /></button>
+          {tela.w >= 1100 && <b className="truncate text-sm">DeepNux</b>}
+        </div>
         <Ilha apps={APPS} abrirApp={abrirApp} />
-        <div className="flex min-w-0 items-center gap-2 text-xs text-suave">
-          {!NO_LINUX && <Faixa />}
-          {tela.w >= 360 && <button onClick={() => alternarCheia()} aria-label={cheia ? "Sair da tela cheia" : "Tela cheia"} aria-pressed={cheia} title={cheia ? "Sair da tela cheia (F11)" : "Tela cheia (F11): esconde a barra do Windows"} className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-borda text-texto"><IconeTelaCheia cheia={cheia} /></button>}
-          {!estreita && <time dateTime={agora.toISOString()} className="mono shrink-0">{dataEHora(agora, false)}</time>}
-          {!estreita && <span className="max-w-[18vw] truncate text-texto" title={usuario}>{usuario}{admin ? " · admin" : ""}</span>}
+        <div className="flex min-w-0 items-center justify-end gap-2 text-xs text-suave">
+          {!NO_LINUX && tela.w >= 1200 && <Faixa />}
+          {tela.w >= 360 && <button onClick={() => alternarCheia()} aria-label={cheia ? "Sair da tela cheia" : "Tela cheia"} aria-pressed={cheia} title={cheia ? "Sair da tela cheia (F11)" : "Tela cheia (F11)"} className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-borda text-texto"><IconeTelaCheia cheia={cheia} /></button>}
+          {!estreita && <time dateTime={agora.toISOString()} className="mono shrink-0">{dataEHora(agora, tela.w < 1100)}</time>}
+          {tela.w >= 1280 && <span className="max-w-[10vw] truncate text-texto" title={usuario}>{usuario}{admin ? " · admin" : ""}</span>}
         </div>
       </header>
-      <div className={`flex min-h-0 flex-1 ${estreita ? "flex-col" : "flex-row"}`}>
-        {!estreita && dock}
-        <div ref={areaRef} className={`relative order-1 min-h-0 min-w-0 flex-1 overflow-hidden ${estreita ? "" : "bg-fundo"}`}>
+      {!NO_LINUX && tela.w < 1200 && <div className="flex shrink-0 justify-center px-2 pb-1"><Faixa /></div>}
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div ref={areaRef} className="relative order-1 min-h-0 min-w-0 flex-1 overflow-hidden">
           <section aria-label="Mesa de trabalho" className="rolagem absolute inset-0 overflow-y-auto p-5" style={{ zIndex: 0 }}>
-            <p className="mb-4 text-sm text-suave">Mesa de trabalho · toque num atalho para abrir</p>
-            <div className="grid content-start gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))" }}>
+            <img src={banner} alt="DeepNux, Vetorial Tech" className="marca-banner mx-auto mb-2 max-h-[34vh] w-full max-w-xl object-contain" />
+            <p className="mb-4 text-center text-sm text-suave">Mesa de trabalho · toque num atalho para abrir</p>
+            <div className="mx-auto grid max-w-3xl content-start justify-center gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(92px, 130px))" }}>
               {APPS.map((a) => (
                 <button key={a.id} aria-label={`Abrir ${a.rotulo}`} onClick={() => abrirApp(a.id)}
                   className="relative flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-2xl border border-borda bg-painel/70 px-1 py-3 text-xs text-texto hover:border-neon/60">
@@ -152,8 +166,9 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
           {grade && (
             <div role="dialog" aria-label="Aplicativos" className="rolagem absolute inset-0 overflow-y-auto bg-fundo/95 p-5 backdrop-blur" style={{ zIndex: 9000 }}>
               <div className="mb-4 flex items-center justify-between"><b>Aplicativos</b><button onClick={() => setGrade(false)} className="min-h-9 rounded-xl border border-borda px-3 text-sm">Fechar</button></div>
+              <input ref={campoBusca} value={busca} onChange={(e) => setBusca(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && achados[0]) abrirApp(achados[0].id); if (e.key === "Escape") setGrade(false); }} aria-label="Buscar aplicativo" placeholder="Buscar aplicativo" autoComplete="off" className="mb-4 min-h-11 w-full rounded-full border border-borda bg-painel px-4 text-sm outline-none focus:border-neon" />
               <div className="grid content-start gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))" }}>
-                {APPS.map((a) => (
+                {achados.map((a) => (
                   <button key={a.id} aria-label={`Abrir ${a.rotulo}`} onClick={() => abrirApp(a.id)} className="flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-2xl border border-borda bg-painel px-1 py-3 text-xs hover:border-neon/60">
                     <span className="text-neon"><IconeApp id={a.id} tam={34} /></span><span className="max-w-full truncate px-1">{a.rotulo}</span>
                   </button>
@@ -186,8 +201,9 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
             );
           })}
         </div>
-        {estreita && dock}
+        {dock}
       </div>
+      {menu && <Menu apps={APPS} abrirApp={abrirApp} fechar={() => setMenu(false)} leve={leve} alternarLeve={alternarLeve} cheia={cheia} alternarCheia={() => alternarCheia()} usuario={usuario} />}
     </div>
   );
 }

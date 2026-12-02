@@ -28,7 +28,7 @@ export interface Ponte {
   /** Recebe as linhas do andamento da importação; devolve a função que para de ouvir. */
   importarOuvir(aoLinha: (linha: string) => void): Promise<() => void>;
   abrirLink(url: string): Promise<void>;
-  // Terminal do laboratório (dentro de uma janela do Vynx)
+  // Terminal do laboratório (dentro de uma janela do DeepNux)
   terminalAbrir(nome: string, colunas: number, linhas: number): Promise<void>;
   terminalEscrever(dados: string): Promise<void>;
   terminalFechar(): Promise<void>;
@@ -128,10 +128,10 @@ function demo(): Ponte {
     androidDesligar: async () => { a = { ...a, ligado: null, pronto: false }; },
     androidInstalar: async () => { void tarefaDemo("instalar", ["Baixando o APK…", "Instalando no celular virtual…"], () => {}); },
     ldEstado: async () => ({ ...ld }),
-    ldLigar: async () => { void tarefaDemo("ld-ligar", ["Criando o celular virtual do Vynx no LDPlayer…", "Ligando o LDPlayer…"], () => { ld = { ...ld, instancia: true, ligada: true, pronta: true }; }); },
+    ldLigar: async () => { void tarefaDemo("ld-ligar", ["Criando o celular virtual do DeepNux no LDPlayer…", "Ligando o LDPlayer…"], () => { ld = { ...ld, instancia: true, ligada: true, pronta: true }; }); },
     ldDesligar: async () => { ld = { ...ld, ligada: false, pronta: false }; },
     ldTestar: async () => { void tarefaDemo("ld-testar", ["Baixando o APK…", "Ligando o LDPlayer…", "Instalando no LDPlayer…", "Abrindo o app…"], () => { ld = { ...ld, instancia: true, ligada: true, pronta: true }; }); },
-    androidCaptura: async () => "C:\\Users\\você\\Pictures\\Vynx\\captura-demo.png",
+    androidCaptura: async () => "C:\\Users\\você\\Pictures\\DeepNux\\captura-demo.png",
     estadoWsl: async () => ({ instalado, virtualizacao: instalado ? true : null, distros: [...distros] }),
     criarLaboratorio: async (_b, nome) => { await espera(600); distros = [...distros, { nome: PREFIXO + nome, estado: "Stopped", versao: 2 }]; },
     descartarLaboratorio: async (nome) => { await espera(300); distros = distros.filter((d) => d.nome !== PREFIXO + nome); },
@@ -157,7 +157,7 @@ function demo(): Ponte {
     pastaAbrir: async () => { /* só no Windows */ },
     importarOuvir: async (aoLinha) => { ouvintes.importar = aoLinha; return () => { ouvintes.importar = undefined; }; },
     abrirLink: async (url) => { window.open(url, "_blank", "noopener"); },
-    terminalAbrir: async (nome) => { ouvintes.saida = ouvintes.saida ?? (() => {}); setTimeout(() => ouvintes.saida?.(txt(`Terminal de demonstração do laboratório ${nome}.\r\nNo Windows isto é o Linux de verdade.\r\nroot@${nome}:~# `)), 50); },
+    terminalAbrir: async (nome) => { ouvintes.saida = ouvintes.saida ?? (() => {}); setTimeout(() => ouvintes.saida?.(txt(nome === "local" ? "Terminal de demonstração.\r\nvoce@computador:~$ " : `Terminal de demonstração do laboratório ${nome}.\r\nNo Windows isto é o Linux de verdade.\r\nroot@${nome}:~# `)), 50); },
     terminalEscrever: async (dados) => { ouvintes.saida?.(txt(dados.replace(/\r/g, "\r\n"))); },
     terminalFechar: async () => { ouvintes.fim?.(); },
     terminalOuvir: async (aoSaida, aoFim) => { ouvintes.saida = aoSaida; ouvintes.fim = aoFim; return () => { ouvintes.saida = undefined; ouvintes.fim = undefined; }; },

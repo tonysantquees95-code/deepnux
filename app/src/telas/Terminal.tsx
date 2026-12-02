@@ -7,7 +7,7 @@ import { ponte } from "../ponte";
 import { ESTE_COMPUTADOR, NO_LINUX } from "../sistema";
 import { ouvirPixo, temPendente, terminalDesligou, terminalLigou } from "../pixoBus";
 
-/** Terminal do laboratório: o Linux isolado numa janela do Vynx, com o visual do app. */
+/** Terminal do laboratório: o Linux isolado numa janela do DeepNux, com o visual do app. */
 export function Terminal() {
   const [labs, setLabs] = useState<Laboratorio[] | null>(null);
   const [escolhido, setEscolhido] = useState("");
@@ -65,7 +65,7 @@ export function Terminal() {
   const botao = "min-h-11 rounded-xl border border-borda px-4 text-sm";
   return (
     <div className="flex h-full min-h-[420px] flex-col gap-3">
-      <div><h1 className="text-2xl font-extrabold">Terminal</h1><p className="text-sm text-suave">{NO_LINUX ? "O terminal deste computador, com o seu usuário. O que rodar aqui mexe nos seus arquivos de verdade." : "O Linux do laboratório numa janela do Vynx. Não enxerga os arquivos do Windows."}</p></div>
+      <div><h1 className="text-2xl font-extrabold">Terminal</h1><p className="text-sm text-suave">{NO_LINUX ? "O terminal deste computador, com o seu usuário. O que rodar aqui mexe nos seus arquivos de verdade." : "O Linux do laboratório numa janela do DeepNux. Não enxerga os arquivos do Windows."}</p></div>
       {labs && labs.length === 0 && <p className="rounded-xl border border-borda bg-painel p-4 text-sm text-suave">Você ainda não tem um laboratório. Crie o laboratório principal na janela Laboratório.</p>}
       {labs && labs.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">

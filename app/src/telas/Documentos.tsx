@@ -1,6 +1,6 @@
 import { SERVIDOR } from "../conta";
 
-/** Documentos: o Vindex PDF (juntar, dividir, converter, assinar…) e as ferramentas de escritório aberto numa janela do Vynx. Tudo roda no próprio computador. */
+/** Documentos: o Vindex PDF (juntar, dividir, converter, assinar…) e as ferramentas de escritório aberto numa janela do DeepNux. Tudo roda no próprio computador. */
 export function Documentos() {
   return (
     <div className="flex h-full min-h-[70vh] flex-col gap-3">

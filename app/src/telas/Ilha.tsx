@@ -100,10 +100,10 @@ export function Ilha({ apps, abrirApp }: { apps: readonly { id: IdApp; rotulo: s
   return (
     <>
       <button type="button" onClick={() => setAberta((a) => !a)} aria-expanded={aberta} aria-haspopup="dialog" aria-label={`Pixo: ${s.titulo}. Mandar um pedido`}
-        className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-borda bg-fundo text-xs text-texto lg:w-60 lg:justify-start lg:gap-1.5 lg:pl-1 lg:pr-2">
-        <Pixo humor={s.humor} tam={26} />
-        <span className="hidden min-w-0 flex-1 truncate text-left lg:block">{s.titulo}</span>
-        <span aria-hidden className={`absolute bottom-0 right-0 h-2 w-2 shrink-0 rounded-full lg:static ${COR[s.humor]}`} />
+        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black text-sm font-semibold text-texto md:w-72 md:justify-start md:gap-3 md:pl-2 md:pr-4">
+        <Pixo humor={s.humor} tam={34} />
+        <span className="hidden min-w-0 flex-1 truncate text-left md:block">{s.titulo}</span>
+        <span aria-hidden className={`absolute bottom-0 right-0 h-2 w-2 shrink-0 rounded-full md:static ${COR[s.humor]}`} />
       </button>
       {aberta && createPortal(
         <div className="fixed inset-0 flex items-start justify-center p-2" style={{ zIndex: 9500 }}>

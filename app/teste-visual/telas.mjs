@@ -105,13 +105,17 @@ async function abrir(browser, w, h, modo) {
 
 /** Atalhos para os cenários. */
 const ajuda = {
-  /** Abre uma aba do app: pela barra lateral (tela larga) ou pelo menu (celular). */
+  /** Abre uma aba do app: pela barra de baixo ou, se não está nela, pelo menu ☰. */
   async aba(p, rotulo) {
     const lateral = p.getByRole("navigation", { name: "Seções" });
     const exato = (n) => n.getByRole("button", { name: rotulo, exact: true }).first();
-    const existe = await p.getByRole("navigation", { name: /^(Seções|Menu)$/, includeHidden: true }).getByRole("button", { name: rotulo, includeHidden: true }).count();
-    if (!existe) throw new Error("PULAR: aba não existe nesta versão");
-    if (await lateral.isVisible().catch(() => false)) await exato(lateral).click();
+    const noMenu = !(await lateral.getByRole("button", { name: rotulo, exact: true }).count());
+    if (noMenu) {
+      await p.getByRole("button", { name: "Abrir menu" }).click();
+      const b = p.getByRole("navigation", { name: "Menu" }).getByRole("button", { name: rotulo, exact: true });
+      if (!(await b.count())) throw new Error("PULAR: aba não existe nesta versão");
+      await b.first().click();
+    } else if (await lateral.isVisible().catch(() => false)) await exato(lateral).click();
     else {
       const atalho = p.getByRole("navigation", { name: "Atalhos" }).getByRole("button", { name: rotulo, exact: true });
       if (await atalho.count() && await atalho.first().isVisible()) await atalho.first().click();

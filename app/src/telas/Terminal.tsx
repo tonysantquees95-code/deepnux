@@ -4,6 +4,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
 import { laboratorios, type Laboratorio } from "../laboratorio";
 import { ponte } from "../ponte";
+import { ouvirPixo, temPendente, terminalDesligou, terminalLigou } from "../pixoBus";
 
 /** Terminal do laboratório: o Linux isolado numa janela do Vynx, com o visual do app. */
 export function Terminal() {
@@ -26,9 +27,10 @@ export function Terminal() {
     parar.current?.(); parar.current = null;
     term.current?.dispose(); term.current = null;
     setAberto(false);
+    terminalDesligou();
     try { await ponte.terminalFechar(); } catch { /* já estava fechado */ }
   }, []);
-  useEffect(() => () => { parar.current?.(); term.current?.dispose(); void ponte.terminalFechar().catch(() => {}); }, []);
+  useEffect(() => () => { terminalDesligou(); parar.current?.(); term.current?.dispose(); void ponte.terminalFechar().catch(() => {}); }, []);
 
   const conectar = async () => {
     if (!escolhido || !tela.current) return;
@@ -44,10 +46,19 @@ export function Terminal() {
     try { ajuste.fit(); } catch { /* sem tamanho ainda */ }
     term.current = t;
     t.onData((d) => { void ponte.terminalEscrever(d).catch(() => {}); });
-    parar.current = await ponte.terminalOuvir((b) => t.write(b), () => { t.write("\r\n\x1b[90m[terminal encerrado]\x1b[0m\r\n"); });
-    try { await ponte.terminalAbrir(escolhido, Math.max(20, t.cols), Math.max(5, t.rows)); t.focus(); }
+    parar.current = await ponte.terminalOuvir((b) => t.write(b), () => { terminalDesligou(); t.write("\r\n\x1b[90m[terminal encerrado]\x1b[0m\r\n"); });
+    try { await ponte.terminalAbrir(escolhido, Math.max(20, t.cols), Math.max(5, t.rows)); await terminalLigou(escolhido); t.focus(); }
     catch (e) { setErro(String(e)); await fechar(); }
   };
+
+  // pedido vindo da ilha do Pixo com o terminal desligado: conecta sozinho e o pedido é escrito em seguida
+  const [pedido, setPedido] = useState(0);
+  useEffect(() => ouvirPixo(() => { if (temPendente()) setPedido((x) => x + 1); }), []);
+  useEffect(() => {
+    if (!temPendente()) return;
+    if (labs && !labs.length) { terminalDesligou(); return; }
+    if (labs && escolhido && !term.current) void conectar();
+  }, [pedido, labs, escolhido]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const botao = "min-h-11 rounded-xl border border-borda px-4 text-sm";
   return (

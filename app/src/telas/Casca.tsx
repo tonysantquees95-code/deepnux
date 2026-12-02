@@ -3,6 +3,7 @@ import { Logo } from "../logo";
 import { IconeApp, IconeGrade, IconeTelaCheia } from "../icones";
 import { ponte } from "../ponte";
 import { Faixa } from "./Faixa";
+import { Ilha } from "./Ilha";
 import { abertas, abrir, ajustarA, alternarMaximizada, ativa, fechar, focar, LARGURA_MINIMA_PARA_JANELAS, minimizar, mover, type Area, type IdApp, type Janela } from "../janelas";
 
 export const APPS: { id: IdApp; rotulo: string }[] = [
@@ -119,9 +120,10 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
     <div ref={raiz} className="flex h-full flex-col">
       <header className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-borda bg-painel px-2 sm:px-3">
         <div className="flex min-w-0 items-center gap-2">{tela.w >= 380 && <Logo tam={22} />}{!estreita && <b className="text-sm">Vynx OS</b>}</div>
+        <Ilha apps={APPS} abrirApp={abrirApp} />
         <div className="flex min-w-0 items-center gap-2 text-xs text-suave">
           <Faixa />
-          <button onClick={() => alternarCheia()} aria-label={cheia ? "Sair da tela cheia" : "Tela cheia"} aria-pressed={cheia} title={cheia ? "Sair da tela cheia (F11)" : "Tela cheia (F11): esconde a barra do Windows"} className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-borda text-texto"><IconeTelaCheia cheia={cheia} /></button>
+          {tela.w >= 360 && <button onClick={() => alternarCheia()} aria-label={cheia ? "Sair da tela cheia" : "Tela cheia"} aria-pressed={cheia} title={cheia ? "Sair da tela cheia (F11)" : "Tela cheia (F11): esconde a barra do Windows"} className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-borda text-texto"><IconeTelaCheia cheia={cheia} /></button>}
           {!estreita && <time dateTime={agora.toISOString()} className="mono shrink-0">{dataEHora(agora, false)}</time>}
           {!estreita && <span className="max-w-[18vw] truncate text-texto" title={usuario}>{usuario}{admin ? " · admin" : ""}</span>}
         </div>

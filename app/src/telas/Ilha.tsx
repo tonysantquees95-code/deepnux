@@ -1,0 +1,134 @@
+// Ilha do Pixo: pílula na barra do topo; ao tocar, abre a caixa para mandar pedidos ao laboratório.
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
+import { appPedido, linhaDoTerminal, situacao, umaLinha, type Builds, type Humor, type Modo } from "../ilha";
+import { API_GITHUB, APPS_DO_PAINEL, lerRodadas } from "../github";
+import { estadoDoApp, type ResumoApp } from "../painel";
+import { laboratorios } from "../laboratorio";
+import { ponte } from "../ponte";
+import { labLigado, mandarAoTerminal, ouvirPixo } from "../pixoBus";
+import type { IdApp } from "../janelas";
+
+const QUADROS = import.meta.glob("../pixo/pixo_*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const quadrosDe = (h: Humor) => Object.keys(QUADROS).filter((k) => k.includes(`pixo_${h}_`)).sort().map((k) => QUADROS[k]!);
+const COR: Record<Humor, string> = { ok: "bg-ok", rodando: "bg-aviso", falhou: "bg-erro", dormindo: "bg-suave" };
+const lerToken = (): string => { try { return localStorage.getItem("vynx.github.token") ?? ""; } catch { return ""; } };
+
+function Pixo({ humor, tam }: { humor: Humor; tam: number }) {
+  const [i, setI] = useState(0);
+  const quadros = quadrosDe(humor);
+  useEffect(() => {
+    setI(0);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setInterval(() => { if (document.visibilityState === "visible") setI((x) => x + 1); }, 220);
+    return () => window.clearInterval(t);
+  }, [humor]);
+  return <img src={quadros[i % quadros.length]} alt="" width={tam} height={tam} className="shrink-0" draggable={false} />;
+}
+
+async function lerBuilds(token: string): Promise<Builds> {
+  const rs = await Promise.all(APPS_DO_PAINEL.map(async (app): Promise<ResumoApp> => {
+    try {
+      const r = await fetch(`${API_GITHUB}/repos/${app.repo}/actions/runs?per_page=8`, { headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}` } });
+      if (!r.ok) throw new Error();
+      return { app, versao: null, rodadas: lerRodadas(await r.json()), erro: false };
+    } catch { return { app, versao: null, rodadas: [], erro: true }; }
+  }));
+  const com = (e: string) => rs.filter((r) => estadoDoApp(r) === e).map((r) => r.app.nome);
+  return { quebrados: com("falhou"), rodando: com("rodando"), semDados: rs.filter((r) => r.erro).length, total: rs.length };
+}
+
+export function Ilha({ apps, abrirApp }: { apps: readonly { id: IdApp; rotulo: string }[]; abrirApp: (id: IdApp) => void }) {
+  const [aberta, setAberta] = useState(false);
+  const [builds, setBuilds] = useState<Builds | null>(null);
+  const [token, setToken] = useState(lerToken);
+  const [lab, setLab] = useState(labLigado);
+  const [modo, setModo] = useState<Modo>("claude");
+  const [texto, setTexto] = useState("");
+  const [resposta, setResposta] = useState("");
+  const campo = useRef<HTMLInputElement>(null);
+  const s = situacao(builds, !!token);
+
+  useEffect(() => ouvirPixo(() => setLab(labLigado())), []);
+  useEffect(() => {
+    const t = window.setInterval(() => setToken(lerToken()), 5_000);
+    return () => window.clearInterval(t);
+  }, []);
+  useEffect(() => {
+    setBuilds(null);
+    if (!token) return;
+    let vivo = true;
+    const ler = () => { if (document.visibilityState === "visible") void lerBuilds(token).then((b) => { if (vivo) setBuilds(b); }); };
+    ler();
+    const t = window.setInterval(ler, 300_000);
+    return () => { vivo = false; window.clearInterval(t); };
+  }, [token]);
+  useEffect(() => {
+    if (!aberta) return;
+    setResposta("");
+    campo.current?.focus();
+    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") setAberta(false); };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [aberta]);
+
+  const enviar = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!umaLinha(texto)) return;
+    const destino = appPedido(texto, apps);
+    if (destino) { setTexto(""); setAberta(false); abrirApp(destino); return; }
+    try {
+      if (!labLigado()) {
+        const estado = await ponte.estadoWsl();
+        if (!estado.instalado || !laboratorios(estado.distros).length) { setResposta("Você ainda não tem um laboratório. Crie o laboratório principal na janela Laboratório."); return; }
+      }
+      const linha = linhaDoTerminal(texto, modo);
+      abrirApp("terminal");
+      await mandarAoTerminal(linha);
+      setTexto(""); setAberta(false);
+      // o Claude fica aberto no terminal: o próximo texto é continuação da conversa
+      if (modo === "claude") setModo("digitar");
+    } catch (x) { setResposta(x instanceof Error ? x.message : String(x)); }
+  };
+
+  const opcao = (id: Modo, rotulo: string) => (
+    <button type="button" role="radio" aria-checked={modo === id} onClick={() => setModo(id)}
+      className={`min-h-10 flex-1 rounded-full border px-3 text-xs ${modo === id ? "border-neon bg-neon font-bold text-fundo" : "border-borda text-texto"}`}>{rotulo}</button>
+  );
+
+  return (
+    <>
+      <button type="button" onClick={() => setAberta((a) => !a)} aria-expanded={aberta} aria-haspopup="dialog" aria-label={`Pixo: ${s.titulo}. Mandar um pedido`}
+        className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-borda bg-fundo text-xs text-texto lg:w-60 lg:justify-start lg:gap-1.5 lg:pl-1 lg:pr-2">
+        <Pixo humor={s.humor} tam={26} />
+        <span className="hidden min-w-0 flex-1 truncate text-left lg:block">{s.titulo}</span>
+        <span aria-hidden className={`absolute bottom-0 right-0 h-2 w-2 shrink-0 rounded-full lg:static ${COR[s.humor]}`} />
+      </button>
+      {aberta && createPortal(
+        <div className="fixed inset-0 flex items-start justify-center p-2" style={{ zIndex: 9500 }}>
+          <button type="button" aria-label="Fechar o Pixo" onClick={() => setAberta(false)} className="absolute inset-0 bg-black/60" />
+          <div role="dialog" aria-label="Pixo" className="rolagem relative flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto rounded-3xl border border-borda bg-painel p-4">
+            <div className="flex items-center gap-3">
+              <Pixo humor={s.humor} tam={56} />
+              <div className="min-w-0 flex-1"><b className="block">{s.titulo}</b><span className="block break-words text-xs text-suave">{s.detalhe}</span></div>
+              <button type="button" onClick={() => setAberta(false)} className="min-h-9 rounded-xl border border-borda px-3 text-sm">Fechar</button>
+            </div>
+            <div role="radiogroup" aria-label="Para onde vai o texto" className="flex gap-2">
+              {opcao("claude", "Novo pedido ao Claude")}
+              {opcao("digitar", "Digitar no terminal")}
+            </div>
+            <form onSubmit={(e) => void enviar(e)} className="flex gap-2">
+              <input ref={campo} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={2000} aria-label="Pedido para o Pixo" autoComplete="off" spellCheck={false}
+                placeholder={modo === "claude" ? "O que o Claude deve fazer?" : "Comando ou resposta"}
+                className="min-h-11 min-w-0 flex-1 rounded-xl border border-borda bg-fundo px-3 text-sm text-texto outline-none focus:border-neon" />
+              <button type="submit" className="min-h-11 rounded-xl bg-neon px-4 text-sm font-bold text-fundo">Enviar</button>
+            </form>
+            <p className="text-xs text-suave">{lab ? `Vai para o terminal ligado no laboratório ${lab}.` : "Abre o Terminal, conecta no laboratório e envia."} Para abrir uma janela, escreva, por exemplo, “abrir android”.</p>
+            {resposta && <p role="alert" className="text-sm text-aviso">{resposta}</p>}
+          </div>
+        </div>,
+        document.body
+      )}
+    </>
+  );
+}

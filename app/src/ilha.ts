@@ -1,0 +1,34 @@
+// Ilha do Pixo (lógica pura, testada em teste/ilha.test.mjs): o que a pílula mostra e o que vai para o terminal.
+export type Humor = "ok" | "rodando" | "falhou" | "dormindo";
+export type Modo = "claude" | "digitar";
+export interface Builds { quebrados: string[]; rodando: string[]; semDados: number; total: number }
+export interface Situacao { humor: Humor; titulo: string; detalhe: string }
+
+const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
+
+/** null = GitHub não conectado ou ainda não lido. Nunca diz "tudo certo" com app sem leitura. */
+export function situacao(b: Builds | null, temToken: boolean): Situacao {
+  if (!temToken) return { humor: "dormindo", titulo: "Pixo", detalhe: "Conecte o GitHub no Painel Dev para eu avisar dos builds." };
+  if (!b) return { humor: "dormindo", titulo: "Lendo builds", detalhe: "Buscando notícias no GitHub." };
+  if (b.quebrados.length) return { humor: "falhou", titulo: n(b.quebrados.length, "build falhou", "builds falharam"), detalhe: b.quebrados.join(", ") };
+  if (b.rodando.length) return { humor: "rodando", titulo: n(b.rodando.length, "build rodando", "builds rodando"), detalhe: b.rodando.join(", ") };
+  if (b.semDados || !b.total) return { humor: "dormindo", titulo: "Leitura incompleta", detalhe: n(b.semDados, "app sem resposta", "apps sem resposta") };
+  return { humor: "ok", titulo: "Tudo certo", detalhe: "Nada falhou nem está rodando." };
+}
+
+/** Uma linha só, sem caracteres de controle: um Enter ou Ctrl escondido no texto colado não vira outro comando. */
+export const umaLinha = (t: string): string => t.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").trim().slice(0, 2000);
+
+/** O que será escrito no terminal do laboratório. No modo "claude" o pedido vai entre aspas simples: o bash não interpreta nada dele. */
+export function linhaDoTerminal(texto: string, modo: Modo): string {
+  const t = umaLinha(texto);
+  if (!t) return "";
+  return modo === "claude" ? `claude -- '${t.replace(/'/g, "'\\''")}'` : t;
+}
+
+const simples = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+/** "abrir android" abre a janela; só vale com o nome exato, para não engolir um pedido ao Claude. */
+export function appPedido<T extends string>(texto: string, apps: readonly { id: T; rotulo: string }[]): T | null {
+  const m = /^(?:abrir|abre)(?: o| a)? (.+)$/.exec(simples(texto));
+  return m ? apps.find((a) => simples(a.rotulo) === m[1])?.id ?? null : null;
+}

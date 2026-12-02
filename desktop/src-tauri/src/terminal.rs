@@ -9,6 +9,32 @@ use tauri::{AppHandle, Emitter};
 struct Sessao { filho: Child, entrada: ChildStdin }
 static SESSAO: Mutex<Option<Sessao>> = Mutex::new(None);
 
+/// No Linux o Vynx roda direto no computador: o terminal é o da própria pessoa (nunca como root).
+pub fn linha_de_partida_local(colunas: u16, linhas: u16) -> String {
+    format!("stty cols {colunas} rows {linhas}; export TERM=xterm-256color; cd \"$HOME/vetorial\" 2>/dev/null || cd; clear\n")
+}
+
+/// Lê o `/proc/self/status`: o segundo número da linha `Uid:` é o usuário que vale (0 = root).
+pub fn eh_root(status: &str) -> bool {
+    status.lines().find_map(|l| l.strip_prefix("Uid:")).and_then(|r| r.split_whitespace().nth(1)).map(|u| u == "0").unwrap_or(true)
+}
+
+/// O comando que dá o terminal. `script` cria um pty de verdade; nenhum argumento tem espaço.
+fn comando(completo: &str) -> Result<Command, String> {
+    if cfg!(target_os = "linux") {
+        let status = std::fs::read_to_string("/proc/self/status").map_err(|e| e.to_string())?;
+        if eh_root(&status) { return Err("Abra o Vynx com o seu usuário comum, nunca como administrador.".into()); }
+        let mut c = Command::new("script");
+        c.args(["-qf", "/dev/null"]);
+        return Ok(c);
+    }
+    let mut c = Command::new("wsl.exe");
+    c.args(["-d", completo, "-u", "root", "--", "script", "-qf", "/dev/null"]);
+    #[cfg(windows)]
+    { use std::os::windows::process::CommandExt; c.creation_flags(0x0800_0000); }
+    Ok(c)
+}
+
 /// Limites do tamanho do terminal (colunas x linhas).
 pub fn tamanho_valido(colunas: u16, linhas: u16) -> bool { (20..=400).contains(&colunas) && (5..=200).contains(&linhas) }
 
@@ -26,17 +52,14 @@ pub fn fechar() {
 pub fn abrir(app: AppHandle, completo: String, colunas: u16, linhas: u16) -> Result<(), String> {
     if !tamanho_valido(colunas, linhas) { return Err("Tamanho de terminal inválido".into()); }
     fechar();
-    let mut c = Command::new("wsl.exe");
-    // `script` dá um terminal de verdade (pty) ao bash do laboratório; nenhum argumento tem espaço, então nada é reinterpretado.
-    c.args(["-d", &completo, "-u", "root", "--", "script", "-qf", "/dev/null"]);
+    let mut c = comando(&completo)?;
     c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
-    #[cfg(windows)]
-    { use std::os::windows::process::CommandExt; c.creation_flags(0x0800_0000); }
     let mut filho = c.spawn().map_err(|e| format!("Não consegui abrir o terminal: {e}"))?;
     let mut entrada = filho.stdin.take().ok_or("Terminal sem entrada")?;
     let saida = filho.stdout.take().ok_or("Terminal sem saída")?;
     let erro = filho.stderr.take().ok_or("Terminal sem saída de erro")?;
-    entrada.write_all(linha_de_partida(colunas, linhas).as_bytes()).map_err(|e| e.to_string())?;
+    let partida = if cfg!(target_os = "linux") { linha_de_partida_local(colunas, linhas) } else { linha_de_partida(colunas, linhas) };
+    entrada.write_all(partida.as_bytes()).map_err(|e| e.to_string())?;
     let _ = entrada.flush();
     if let Ok(mut g) = SESSAO.lock() { *g = Some(Sessao { filho, entrada }); }
     for mut fonte in [Box::new(saida) as Box<dyn Read + Send>, Box::new(erro)] {
@@ -66,6 +89,18 @@ pub fn escrever(dados: &str) -> Result<(), String> {
 #[cfg(test)]
 mod testes {
     use super::*;
+    #[test]
+    fn root_e_recusado() {
+        assert!(eh_root("Name:\tx\nUid:\t0\t0\t0\t0\n"));
+        assert!(eh_root("Uid:\t1000\t0\t0\t0\n"));
+        assert!(!eh_root("Uid:\t1000\t1000\t1000\t1000\n"));
+        assert!(eh_root(""));
+    }
+    #[test]
+    fn partida_local_fica_na_pasta_da_pessoa() {
+        let l = linha_de_partida_local(100, 30);
+        assert!(l.starts_with("stty cols 100 rows 30;")); assert!(!l.contains("/root")); assert_eq!(l.matches('\n').count(), 1);
+    }
     #[test]
     fn tamanho_dentro_dos_limites() {
         assert!(tamanho_valido(80, 24)); assert!(tamanho_valido(400, 200));

@@ -27,6 +27,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-02 | Versão Linux (.deb): sem laboratório; o terminal é o do computador, com o usuário comum (recusa root). Só Início, Terminal, Painel Dev, Documentos e Ajustes. Sem atualização por dentro ainda | `app/src/sistema.ts`, `desktop/src-tauri/src/terminal.rs`, `tauri.linux.conf.json`, `app.yml` |
 | 2026-12-02 | Ilha do Pixo na barra do topo: situação dos builds e caixa de pedidos que escreve no terminal do laboratório (nunca no Windows) | `app/src/telas/Ilha.tsx`, `ilha.ts`, `pixoBus.ts`, `pixo/` |
 | 2026-11-28 | Emojis usados como ícone de tela viraram desenhos no padrão de ícones do app (apresentação, permissões e botões). Regra: ícone novo nunca é emoji; o teclado de emojis do chat continua. | `app/src/icones.tsx` e telas |
 | 2026-11-27 | Manual criado | `MANUAL.md` |

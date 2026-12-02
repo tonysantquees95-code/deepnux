@@ -4,6 +4,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
 import { laboratorios, type Laboratorio } from "../laboratorio";
 import { ponte } from "../ponte";
+import { ESTE_COMPUTADOR, NO_LINUX } from "../sistema";
 import { ouvirPixo, temPendente, terminalDesligou, terminalLigou } from "../pixoBus";
 
 /** Terminal do laboratório: o Linux isolado numa janela do Vynx, com o visual do app. */
@@ -17,6 +18,7 @@ export function Terminal() {
   const parar = useRef<(() => void) | null>(null);
 
   useEffect(() => {
+    if (NO_LINUX) { setLabs([{ nome: ESTE_COMPUTADOR, completo: ESTE_COMPUTADOR, estado: "Running" } as Laboratorio]); setEscolhido(ESTE_COMPUTADOR); return; }
     ponte.estadoWsl().then((e) => {
       const l = laboratorios(e.distros);
       setLabs(l); setEscolhido((x) => x || (l.find((a) => a.nome === "principal") ?? l[0])?.nome || "");
@@ -63,20 +65,21 @@ export function Terminal() {
   const botao = "min-h-11 rounded-xl border border-borda px-4 text-sm";
   return (
     <div className="flex h-full min-h-[420px] flex-col gap-3">
-      <div><h1 className="text-2xl font-extrabold">Terminal</h1><p className="text-sm text-suave">O Linux do laboratório numa janela do Vynx. Não enxerga os arquivos do Windows.</p></div>
+      <div><h1 className="text-2xl font-extrabold">Terminal</h1><p className="text-sm text-suave">{NO_LINUX ? "O terminal deste computador, com o seu usuário. O que rodar aqui mexe nos seus arquivos de verdade." : "O Linux do laboratório numa janela do Vynx. Não enxerga os arquivos do Windows."}</p></div>
       {labs && labs.length === 0 && <p className="rounded-xl border border-borda bg-painel p-4 text-sm text-suave">Você ainda não tem um laboratório. Crie o laboratório principal na janela Laboratório.</p>}
       {labs && labs.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <div role="radiogroup" aria-label="Laboratório" className="flex flex-wrap gap-2">
+          {!NO_LINUX && <div role="radiogroup" aria-label="Laboratório" className="flex flex-wrap gap-2">
             {labs.map((l) => (
               <button key={l.nome} role="radio" aria-checked={escolhido === l.nome} disabled={aberto} onClick={() => setEscolhido(l.nome)}
                 className={`min-h-11 rounded-xl border px-4 text-sm disabled:opacity-60 ${escolhido === l.nome ? "border-neon bg-neon font-bold text-fundo" : "border-borda text-texto"}`}>{l.nome}</button>
             ))}
-          </div>
+          </div>}
           {!aberto
             ? <button onClick={() => void conectar()} className="min-h-11 rounded-xl bg-neon px-4 text-sm font-bold text-fundo">Conectar</button>
             : <>
               <button onClick={() => void ponte.terminalEscrever("claude\r")} className={botao}>Abrir o Claude</button>
+              {NO_LINUX && <button onClick={() => void ponte.terminalEscrever("curl -fsSL https://claude.ai/install.sh | bash")} className={botao} title="Escreve o comando oficial; aperte Enter para confirmar">Instalar o Claude</button>}
               <button onClick={() => void fechar()} className={`${botao} border-erro/60 text-erro`}>Fechar terminal</button>
             </>}
         </div>

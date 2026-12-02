@@ -199,7 +199,8 @@ async fn importar_cancelar(nome: String) -> Result<(), String> {
 #[tauri::command]
 fn abrir_link(url: String) -> Result<(), String> {
     if !url.starts_with("https://") || url.chars().any(|c| c.is_whitespace() || matches!(c, '"' | '^' | '&' | '|' | '<' | '>')) { return Err("Só abro links https".into()); }
-    Command::new("rundll32").args(["url.dll,FileProtocolHandler", &url]).spawn().map(|_| ()).map_err(|e| e.to_string())
+    let mut c = if cfg!(target_os = "linux") { Command::new("xdg-open") } else { let mut c = Command::new("rundll32"); c.arg("url.dll,FileProtocolHandler"); c };
+    c.arg(&url).spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
 // ---------- Arquivos: ver os projetos importados e abrir a pasta no Windows ----------
@@ -331,6 +332,7 @@ async fn android_captura() -> Result<String, String> {
 #[tauri::command]
 fn terminal_abrir(app: tauri::AppHandle, nome: String, colunas: u16, linhas: u16) -> Result<(), String> {
     if !nome_valido(&nome) { return Err("Nome inválido".into()); }
+    if cfg!(target_os = "linux") && nome != "local" { return Err("No Linux o terminal é o deste computador".into()); }
     terminal::abrir(app, format!("{PREFIXO}{nome}"), colunas, linhas)
 }
 #[tauri::command]

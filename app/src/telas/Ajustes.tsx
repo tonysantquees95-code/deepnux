@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { BUILD, haNovaVersao, procurarVersao, type InfoVersao } from "../atualizacao";
 import { ponte } from "../ponte";
+import { NO_LINUX } from "../sistema";
 import { guardarToken } from "./PainelDev";
 import type { Sessao } from "../conta";
 import { FeedbackDoApp } from "./FeedbackDoApp";
@@ -54,6 +55,12 @@ export function Ajustes({ aoDesconectarGithub, sessao, aoSair }: { aoDesconectar
         <button className={linha} onClick={() => setJanela("feedback")}>Enviar feedback<span aria-hidden>›</span></button>
         <button className={linha} onClick={() => setJanela("feedback")}>Reportar um erro<span aria-hidden>›</span></button>
       </div>
+      {NO_LINUX ? (
+        <section className="space-y-2 rounded-2xl border border-borda bg-painel p-4" aria-label="Atualização">
+          <h2 className="font-bold">Atualização</h2>
+          <p className="text-sm text-suave">No Linux a atualização por dentro ainda não existe: baixe o novo arquivo .deb e instale por cima.</p>
+        </section>
+      ) : (
       <section className="space-y-2 rounded-2xl border border-borda bg-painel p-4" aria-label="Atualização">
         <h2 className="font-bold">Atualização</h2>
         <div className="flex flex-wrap items-center gap-3">
@@ -69,6 +76,7 @@ export function Ajustes({ aoDesconectarGithub, sessao, aoSair }: { aoDesconectar
           </div>
         )}
       </section>
+      )}
       <section className="space-y-2 rounded-2xl border border-borda bg-painel p-4" aria-label="Conta">
         <h2 className="font-bold">Conta</h2>
         <p className="text-sm text-suave">Vetorial ID: <b className="text-texto">{sessao.email}</b>{sessao.admin ? " · administrador" : ""}</p>

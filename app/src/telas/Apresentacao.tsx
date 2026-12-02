@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { aceitarTermos, marcarTourVisto, TERMOS, TOUR } from "../apresentacao";
 import { marcarVisto, ultimoId } from "../novidades";
 import { Logo } from "../logo";
+import { NO_LINUX } from "../sistema";
 
 type Fase = "tour" | "permissoes" | "termos";
 
@@ -49,6 +50,18 @@ function Permissoes({ aoVoltar, aoContinuar }: { aoVoltar: () => void; aoContinu
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div><h1 className="text-2xl font-extrabold">Permissões</h1><p className="mt-1 text-sm text-suave">O Vynx pede o mínimo. Veja o que é usado e por quê:</p></div>
+      {NO_LINUX ? (
+      <ul className="rolagem min-h-0 flex-1 space-y-3 overflow-y-auto">
+        <li className="rounded-2xl border border-borda bg-painel p-4">
+          <div className="flex items-center justify-between gap-2"><b className="flex items-center gap-2"><IconeTour nome="terminal" tam={18} className="text-neon" />Terminal</b><span className="text-xs text-aviso">sem isolamento</span></div>
+          <p className="mt-1 text-sm text-suave">Os comandos rodam neste computador, com o seu usuário. É o que permite trabalhar nos seus projetos, e por isso podem alterar e apagar os seus arquivos.</p>
+        </li>
+        <li className="rounded-2xl border border-borda bg-painel p-4">
+          <div className="flex items-center justify-between gap-2"><b className="flex items-center gap-2"><IconeTour nome="velox" tam={18} className="text-neon" />Internet</b><span className="text-xs text-ok">liberada</span></div>
+          <p className="mt-1 text-sm text-suave">Para entrar com o Vetorial ID, abrir os Documentos e o Painel Dev falar com o GitHub.</p>
+        </li>
+      </ul>
+      ) : (
       <ul className="rolagem min-h-0 flex-1 space-y-3 overflow-y-auto">
         <li className="rounded-2xl border border-borda bg-painel p-4">
           <div className="flex items-center justify-between gap-2"><b className="flex items-center gap-2"><IconeTour nome="terminal" tam={18} className="text-neon" />WSL2 (Linux no Windows)</b><span className="text-xs text-aviso">precisa estar ligado</span></div>
@@ -67,6 +80,7 @@ function Permissoes({ aoVoltar, aoContinuar }: { aoVoltar: () => void; aoContinu
           <p className="mt-1 text-sm text-suave">Os laboratórios nascem sem acesso às suas pastas do Windows. O que acontece lá dentro fica lá dentro.</p>
         </li>
       </ul>
+      )}
       <div className="flex gap-3">
         <button onClick={aoVoltar} className="rounded-xl border border-borda px-5 py-3">‹ Voltar</button>
         <button onClick={aoContinuar} className="flex-1 rounded-xl bg-neon py-3 font-extrabold text-fundo">Continuar</button>

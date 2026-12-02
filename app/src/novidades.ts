@@ -33,6 +33,7 @@ export const NOVIDADES: Novidade[] = [
   { id: 26, data: "2026-11-25", tipo: "melhoria", titulo: "Painel Dev mais completo", texto: "Agora mostra todos os apps de uma vez: situação do build (verde, amarelo ou vermelho), última versão, os últimos builds e a atividade recente. Builds quebrados aparecem em destaque no topo." },
   { id: 27, data: "2026-11-26", tipo: "correcao", titulo: "Vynx acha o Velox já instalado", texto: "Se o Velox ou o Vindex já estavam instalados, o Vynx agora os encontra mesmo em outra pasta e abre direto. O botão “Já instalei, conferir de novo” agora mostra que está procurando e diz o que achou." },
   { id: 28, data: "2026-12-02", tipo: "novo", titulo: "Ilha do Pixo", texto: "No alto da tela o Pixo mostra se algum build falhou. Toque nele para mandar um pedido ao Claude ou um comando ao terminal do laboratório." },
+  { id: 29, data: "2026-12-02", tipo: "novo", titulo: "Vynx no Linux", texto: "O Vynx agora pode ser instalado no Linux. Lá o terminal é o do próprio computador, sem laboratório." },
 ];
 
 export const ROTULO: Record<TipoNovidade, string> = { novo: "Novo", melhoria: "Melhorou", correcao: "Corrigido" };

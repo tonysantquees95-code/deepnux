@@ -8,6 +8,7 @@ import { laboratorios } from "../laboratorio";
 import { ponte } from "../ponte";
 import { labLigado, mandarAoTerminal, ouvirPixo } from "../pixoBus";
 import type { IdApp } from "../janelas";
+import { NO_LINUX } from "../sistema";
 
 const QUADROS = import.meta.glob("../pixo/pixo_*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const quadrosDe = (h: Humor) => Object.keys(QUADROS).filter((k) => k.includes(`pixo_${h}_`)).sort().map((k) => QUADROS[k]!);
@@ -78,7 +79,7 @@ export function Ilha({ apps, abrirApp }: { apps: readonly { id: IdApp; rotulo: s
     const destino = appPedido(texto, apps);
     if (destino) { setTexto(""); setAberta(false); abrirApp(destino); return; }
     try {
-      if (!labLigado()) {
+      if (!NO_LINUX && !labLigado()) {
         const estado = await ponte.estadoWsl();
         if (!estado.instalado || !laboratorios(estado.distros).length) { setResposta("Você ainda não tem um laboratório. Crie o laboratório principal na janela Laboratório."); return; }
       }
@@ -123,7 +124,7 @@ export function Ilha({ apps, abrirApp }: { apps: readonly { id: IdApp; rotulo: s
                 className="min-h-11 min-w-0 flex-1 rounded-xl border border-borda bg-fundo px-3 text-sm text-texto outline-none focus:border-neon" />
               <button type="submit" className="min-h-11 rounded-xl bg-neon px-4 text-sm font-bold text-fundo">Enviar</button>
             </form>
-            <p className="text-xs text-suave">{lab ? `Vai para o terminal ligado no laboratório ${lab}.` : "Abre o Terminal, conecta no laboratório e envia."} Para abrir uma janela, escreva, por exemplo, “abrir android”.</p>
+            <p className="text-xs text-suave">{NO_LINUX ? "Roda neste computador, com o seu usuário." : lab ? `Vai para o terminal ligado no laboratório ${lab}.` : "Abre o Terminal, conecta no laboratório e envia."} Para abrir uma janela, escreva, por exemplo, “abrir {NO_LINUX ? "documentos" : "android"}”.</p>
             {resposta && <p role="alert" className="text-sm text-aviso">{resposta}</p>}
           </div>
         </div>,

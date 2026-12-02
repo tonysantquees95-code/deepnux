@@ -3,7 +3,7 @@ import { entrar, ErroConta, SITE_DA_CONTA, type Sessao } from "../conta";
 import { Logo } from "../logo";
 import { ponte } from "../ponte";
 
-/** Entrada do Vynx OS: o mesmo Vetorial ID dos outros apps. O administrador já abre com o GitHub conectado. */
+/** Entrada do DeepNux: o mesmo Vetorial ID dos outros apps. O administrador já abre com o GitHub conectado. */
 export function Entrar({ aoEntrar }: { aoEntrar: (s: Sessao) => void }) {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -21,7 +21,7 @@ export function Entrar({ aoEntrar }: { aoEntrar: (s: Sessao) => void }) {
   return (
     <div className="rolagem h-full overflow-y-auto p-5">
       <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center gap-5">
-        <div className="flex items-center gap-3"><Logo tam={44} /><div><h1 className="text-2xl font-extrabold">Vynx OS</h1><p className="text-sm text-suave">Entre com o seu Vetorial ID</p></div></div>
+        <div className="flex items-center gap-3"><Logo tam={44} /><div><h1 className="text-2xl font-extrabold">DeepNux</h1><p className="text-sm text-suave">Entre com o seu Vetorial ID</p></div></div>
         <form onSubmit={(e) => void enviar(e)} className="space-y-3 rounded-2xl border border-borda bg-painel p-5">
           <label className="block text-sm text-suave">E-mail
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" spellCheck={false} className="mt-1 w-full rounded-xl border border-borda bg-fundo px-3 py-3 text-texto outline-none focus:border-neon" />

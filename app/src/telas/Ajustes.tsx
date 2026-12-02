@@ -10,7 +10,7 @@ import { NOVIDADES } from "../novidades";
 
 type Janela = null | "tour" | "termos" | "novidades" | "feedback";
 
-/** Ajustes › Sobre o Vynx OS. */
+/** Ajustes › Sobre o DeepNux. */
 export function Ajustes({ aoDesconectarGithub, sessao, aoSair }: { aoDesconectarGithub: () => void; sessao: Sessao; aoSair: () => void }) {
   const [janela, setJanela] = useState<Janela>(null);
   const [msg, setMsg] = useState("");
@@ -46,9 +46,9 @@ export function Ajustes({ aoDesconectarGithub, sessao, aoSair }: { aoDesconectar
   const linha = "flex min-h-12 w-full items-center justify-between rounded-xl border border-borda bg-painel px-4 py-3 text-left";
   return (
     <div className="space-y-5">
-      <div><h1 className="text-2xl font-extrabold">Ajustes</h1><p className="text-sm text-suave">Sobre o Vynx OS{BUILD > 0 ? ` · versão 1.${BUILD}` : ""}</p></div>
+      <div><h1 className="text-2xl font-extrabold">Ajustes</h1><p className="text-sm text-suave">Sobre o DeepNux{BUILD > 0 ? ` · versão 1.${BUILD}` : ""}</p></div>
       <div className="space-y-2">
-        <button className={linha} onClick={() => setJanela("tour")}>Como o Vynx funciona<span aria-hidden>›</span></button>
+        <button className={linha} onClick={() => setJanela("tour")}>Como o DeepNux funciona<span aria-hidden>›</span></button>
         <button className={linha} onClick={() => setJanela("termos")}>Termos de uso<span aria-hidden>›</span></button>
         <button className={linha} onClick={() => setJanela("novidades")}>O que há de novo<span aria-hidden>›</span></button>
         <button className={linha} onClick={() => setJanela("feedback")}>Enviar feedback<span aria-hidden>›</span></button>

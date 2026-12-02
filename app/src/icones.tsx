@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { IdApp } from "./janelas";
 
-// Ícones do Vynx: traço fino arredondado (1.8), sem preenchimento, cor = currentColor.
+// Ícones do DeepNux: traço fino arredondado (1.8), sem preenchimento, cor = currentColor.
 const D: Record<IdApp, ReactNode> = {
   inicio: <path d="M4 11l8-7 8 7v8a2 2 0 0 1-2 2h-3v-6H9v6H6a2 2 0 0 1-2-2z" />,
   laboratorio: <><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" /><path d="M7.5 15h9" /></>,
@@ -30,7 +30,7 @@ export function IconeApp({ id, tam = 24 }: { id: IdApp; tam?: number }) {
   );
 }
 
-/** Ícones das telas de apresentação, no mesmo traço fino do Vynx. */
+/** Ícones das telas de apresentação, no mesmo traço fino do DeepNux. */
 const EXTRAS = {
   caixa: <><path d="M4 8.500 12 4l8 4.500v7L12 20l-8-4.500z" /><path d="M4 8.500 12 13l8-4.500M12 13v7" /></>,
   foguete: <><path d="M12 3c3.500 2.500 5 6 4 11H8c-1-5 .5-8.500 4-11z" /><path d="M8 11l-3 3v3l3.500-1.500M16 11l3 3v3l-3.500-1.500M10.500 17.500 12 21l1.500-3.500" /></>,

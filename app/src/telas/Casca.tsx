@@ -13,8 +13,8 @@ export const APPS: { id: IdApp; rotulo: string }[] = [
   { id: "arquivos", rotulo: "Arquivos" },
   { id: "painel", rotulo: "Painel Dev" },
   { id: "documentos", rotulo: "Documentos" },
-  { id: "vindex", rotulo: "Vindex" },
-  { id: "velox", rotulo: "Velox Pro" },
+  { id: "vindex", rotulo: "Vindexial" },
+  { id: "velox", rotulo: "Vixial Pro" },
   { id: "ajustes", rotulo: "Ajustes" },
 ];
 const NO_FUNDO: IdApp = "ajustes";
@@ -27,7 +27,7 @@ function dataEHora(d: Date, curta: boolean): string {
   return `${dia} ${hora}`;
 }
 
-/** A casca do Vynx OS: barra no topo, dock de apps e janelas. Em tela estreita cada app ocupa a tela toda. */
+/** A casca do DeepNux: barra no topo, dock de apps e janelas. Em tela estreita cada app ocupa a tela toda. */
 export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: boolean; renderizar: (id: IdApp, abrirApp: (id: IdApp) => void) => ReactNode }) {
   const raiz = useRef<HTMLDivElement>(null);
   const cheiaRef = useRef(false);
@@ -118,7 +118,7 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
   return (
     <div ref={raiz} className="flex h-full flex-col">
       <header className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-borda bg-painel px-2 sm:px-3">
-        <div className="flex min-w-0 items-center gap-2">{tela.w >= 380 && <Logo tam={22} />}{!estreita && <b className="text-sm">Vynx OS</b>}</div>
+        <div className="flex min-w-0 items-center gap-2">{tela.w >= 380 && <Logo tam={22} />}{!estreita && <b className="text-sm">DeepNux</b>}</div>
         <div className="flex min-w-0 items-center gap-2 text-xs text-suave">
           <Faixa />
           <button onClick={() => alternarCheia()} aria-label={cheia ? "Sair da tela cheia" : "Tela cheia"} aria-pressed={cheia} title={cheia ? "Sair da tela cheia (F11)" : "Tela cheia (F11): esconde a barra do Windows"} className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-borda text-texto"><IconeTelaCheia cheia={cheia} /></button>

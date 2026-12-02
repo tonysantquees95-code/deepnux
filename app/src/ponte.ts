@@ -28,7 +28,7 @@ export interface Ponte {
   /** Recebe as linhas do andamento da importação; devolve a função que para de ouvir. */
   importarOuvir(aoLinha: (linha: string) => void): Promise<() => void>;
   abrirLink(url: string): Promise<void>;
-  // Terminal do laboratório (dentro de uma janela do Vynx)
+  // Terminal do laboratório (dentro de uma janela do DeepNux)
   terminalAbrir(nome: string, colunas: number, linhas: number): Promise<void>;
   terminalEscrever(dados: string): Promise<void>;
   terminalFechar(): Promise<void>;
@@ -128,7 +128,7 @@ function demo(): Ponte {
     androidDesligar: async () => { a = { ...a, ligado: null, pronto: false }; },
     androidInstalar: async () => { void tarefaDemo("instalar", ["Baixando o APK…", "Instalando no celular virtual…"], () => {}); },
     ldEstado: async () => ({ ...ld }),
-    ldLigar: async () => { void tarefaDemo("ld-ligar", ["Criando o celular virtual do Vynx no LDPlayer…", "Ligando o LDPlayer…"], () => { ld = { ...ld, instancia: true, ligada: true, pronta: true }; }); },
+    ldLigar: async () => { void tarefaDemo("ld-ligar", ["Criando o celular virtual do DeepNux no LDPlayer…", "Ligando o LDPlayer…"], () => { ld = { ...ld, instancia: true, ligada: true, pronta: true }; }); },
     ldDesligar: async () => { ld = { ...ld, ligada: false, pronta: false }; },
     ldTestar: async () => { void tarefaDemo("ld-testar", ["Baixando o APK…", "Ligando o LDPlayer…", "Instalando no LDPlayer…", "Abrindo o app…"], () => { ld = { ...ld, instancia: true, ligada: true, pronta: true }; }); },
     androidCaptura: async () => "C:\\Users\\você\\Pictures\\Vynx\\captura-demo.png",

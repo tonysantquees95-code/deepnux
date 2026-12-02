@@ -69,16 +69,16 @@ export function tempoRelativo(iso: string, agora: number = Date.now()): string {
 /** Apps da suíte que o Painel Dev acompanha (só as versões publicadas, não todos os repositórios). */
 export interface AppDoPainel { id: string; nome: string; repo: string; plataforma: string }
 export const APPS_DO_PAINEL: AppDoPainel[] = [
-  { id: "venus", nome: "Vênus", repo: "tonysantquees95-code/Venus-core", plataforma: "Android" },
-  { id: "vindex", nome: "Vindex", repo: "tonysantquees95-code/Vindex-", plataforma: "Android e Windows" },
-  { id: "vortex", nome: "Vortex", repo: "tonysantquees95-code/Vortex", plataforma: "Android e Windows" },
+  { id: "venus", nome: "Valenial AI", repo: "tonysantquees95-code/Venus-core", plataforma: "Android" },
+  { id: "vindex", nome: "Vindexial", repo: "tonysantquees95-code/Vindex-", plataforma: "Android e Windows" },
+  { id: "vortex", nome: "Vortexial", repo: "tonysantquees95-code/Vortex", plataforma: "Android e Windows" },
   { id: "voxix", nome: "Voxix", repo: "tonysantquees95-code/voxix", plataforma: "Android e Windows" },
-  { id: "velox", nome: "Velox", repo: "tonysantquees95-code/velox-gaming-search", plataforma: "Android e Windows" },
-  { id: "vyntem", nome: "Vyntem", repo: "tonysantquees95-code/Vyntem", plataforma: "Android e Windows" },
+  { id: "velox", nome: "Vixial", repo: "tonysantquees95-code/velox-gaming-search", plataforma: "Android e Windows" },
+  { id: "vyntem", nome: "Vyntenial", repo: "tonysantquees95-code/Vyntem", plataforma: "Android e Windows" },
   { id: "drive", nome: "Vetorial Drive", repo: "tonysantquees95-code/vetorial-drive", plataforma: "Android" },
   { id: "vspace", nome: "V-Space", repo: "tonysantquees95-code/v-space", plataforma: "Android" },
   { id: "vetogoshi", nome: "Vetogoshi", repo: "tonysantquees95-code/vetogoshi", plataforma: "Android" },
-  { id: "vynx", nome: "Vynx OS", repo: "tonysantquees95-code/vynx", plataforma: "Windows" },
+  { id: "vynx", nome: "DeepNux", repo: "tonysantquees95-code/vynx", plataforma: "Windows" },
 ];
 
 export interface Arquivo { nome: string; url: string; api: string; tamanho: number }

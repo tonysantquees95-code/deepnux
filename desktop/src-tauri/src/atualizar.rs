@@ -1,4 +1,4 @@
-// Atualização do Vynx por dentro: baixa o instalador novo (com progresso), confere o arquivo e abre o instalador.
+// Atualização do DeepNux por dentro: baixa o instalador novo (com progresso), confere o arquivo e abre o instalador.
 // Só usa curl.exe e certutil.exe do Windows, sempre com argumentos separados (nunca por shell).
 use serde::Serialize;
 use std::path::PathBuf;
@@ -20,7 +20,7 @@ pub fn estado() -> EstadoAtualizacao { ESTADO.lock().ok().and_then(|g| g.clone()
 fn mudar(f: impl FnOnce(&mut EstadoAtualizacao)) { if let Ok(mut g) = ESTADO.lock() { f(g.get_or_insert_with(Default::default)); } }
 
 // ---------- validações e contas (puras, testadas) ----------
-/// Só o instalador do Vynx publicado nas releases do repositório da conta (o download segue o redirecionamento do GitHub).
+/// Só o instalador do DeepNux publicado nas releases do repositório da conta (o download segue o redirecionamento do GitHub).
 pub fn url_valida(u: &str) -> bool {
     u.starts_with("https://github.com/tonysantquees95-code/vynx/releases/download/") && u.ends_with("/VynxSetup.exe")
         && !u.chars().any(|c| c.is_whitespace() || matches!(c, '"' | '^' | '&' | '|' | '<' | '>' | '%'))

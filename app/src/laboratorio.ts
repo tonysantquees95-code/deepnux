@@ -17,7 +17,7 @@ export const nomeValido = (n: string): boolean => /^[a-z0-9][a-z0-9-]{0,23}$/.te
 export const limparNome = (n: string): string => n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24);
 
 export const laboratorios = (ds: Distro[]): Laboratorio[] => ds.filter((d) => d.nome.startsWith(PREFIXO)).map((d) => ({ nome: d.nome.slice(PREFIXO.length), completo: d.nome, estado: d.estado }));
-/** Distribuições que servem de base para criar um laboratório (as que o próprio Vynx não criou). */
+/** Distribuições que servem de base para criar um laboratório (as que o próprio DeepNux não criou). */
 export const bases = (ds: Distro[]): Distro[] => ds.filter((d) => !d.nome.startsWith(PREFIXO) && !/^docker-desktop/i.test(d.nome));
 
 /** Lê a saída de `wsl --list --verbose` (já sem os caracteres nulos do UTF-16). */

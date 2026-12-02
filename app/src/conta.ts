@@ -21,7 +21,7 @@ function aparelho(): { id: string; nome: string; plataforma: "windows" | "web" }
   const p = plataforma();
   try { const a = JSON.parse(localStorage.getItem(CHAVE_APARELHO) ?? "null") as { id: string; nome: string; plataforma: "windows" | "web" } | null; if (a?.id) return a; } catch { /* cria um novo */ }
   const id = `vynx-${p}-${Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("")}`;
-  const a = { id, nome: "Computador (Vynx OS)", plataforma: p };
+  const a = { id, nome: "Computador (DeepNux)", plataforma: p };
   try { localStorage.setItem(CHAVE_APARELHO, JSON.stringify(a)); } catch { /* ok */ }
   return a;
 }

@@ -24,7 +24,7 @@ export function Andamento({ titulo, etapa, detalhe, inicio, noticia, vivo = null
       {aviso && <p role="alert" className={`rounded-lg border p-2 text-xs ${s === "lento" ? "border-aviso/40 text-aviso" : "border-erro/40 text-erro"}`}>{aviso}</p>}
       {filhos}
       <div className="flex items-center justify-between gap-3">
-        <span className="text-xs text-suave">Última novidade há {formatarTempo(sem)}. Deixe o Vynx aberto.</span>
+        <span className="text-xs text-suave">Última novidade há {formatarTempo(sem)}. Deixe o DeepNux aberto.</span>
         {aoCancelar && <button onClick={aoCancelar} className="min-h-9 rounded-xl border border-erro/60 px-3 text-xs font-bold text-erro">{rotuloCancelar}</button>}
       </div>
     </div>

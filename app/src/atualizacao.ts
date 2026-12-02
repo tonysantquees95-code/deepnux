@@ -1,4 +1,4 @@
-// Atualização do Vynx: pergunta ao servidor da Vetorial qual é a versão mais nova e compara com a instalada.
+// Atualização do DeepNux: pergunta ao servidor da Vetorial qual é a versão mais nova e compara com a instalada.
 import { SERVIDOR, plataforma } from "./conta";
 
 export const BUILD: number = (() => {

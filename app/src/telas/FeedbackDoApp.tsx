@@ -7,7 +7,7 @@ export function FeedbackDoApp({ aoFechar }: { aoFechar: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-fundo">
       <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 px-5 py-3">
-        <span className="text-sm font-semibold tracking-wide text-suave">FEEDBACK · Vynx OS</span>
+        <span className="text-sm font-semibold tracking-wide text-suave">FEEDBACK · DeepNux</span>
         <button className="rounded-xl border border-borda px-4 py-2" onClick={aoFechar}>Fechar</button>
       </div>
       <iframe title="Feedback e relato de erro" src={endereco} className="mx-auto min-h-0 w-full max-w-2xl flex-1 border-0 bg-[#070a1c]" />

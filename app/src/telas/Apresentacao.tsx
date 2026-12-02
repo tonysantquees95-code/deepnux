@@ -48,19 +48,19 @@ export function Tour({ aoTerminar, rotuloFinal = "Continuar", aoFechar }: { aoTe
 function Permissoes({ aoVoltar, aoContinuar }: { aoVoltar: () => void; aoContinuar: () => void }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <div><h1 className="text-2xl font-extrabold">Permissões</h1><p className="mt-1 text-sm text-suave">O Vynx pede o mínimo. Veja o que é usado e por quê:</p></div>
+      <div><h1 className="text-2xl font-extrabold">Permissões</h1><p className="mt-1 text-sm text-suave">O DeepNux pede o mínimo. Veja o que é usado e por quê:</p></div>
       <ul className="rolagem min-h-0 flex-1 space-y-3 overflow-y-auto">
         <li className="rounded-2xl border border-borda bg-painel p-4">
           <div className="flex items-center justify-between gap-2"><b className="flex items-center gap-2"><IconeTour nome="terminal" tam={18} className="text-neon" />WSL2 (Linux no Windows)</b><span className="text-xs text-aviso">precisa estar ligado</span></div>
-          <p className="mt-1 text-sm text-suave">Os laboratórios são distribuições Linux do WSL2. Se ele ainda não estiver instalado, o Vynx mostra o passo a passo em Laboratório. Ligar a virtualização na BIOS pode ser necessário.</p>
+          <p className="mt-1 text-sm text-suave">Os laboratórios são distribuições Linux do WSL2. Se ele ainda não estiver instalado, o DeepNux mostra o passo a passo em Laboratório. Ligar a virtualização na BIOS pode ser necessário.</p>
         </li>
         <li className="rounded-2xl border border-borda bg-painel p-4">
           <div className="flex items-center justify-between gap-2"><b className="flex items-center gap-2"><IconeTour nome="android" tam={18} className="text-neon" />Emulador de Android</b><span className="text-xs text-aviso">só se você usar</span></div>
-          <p className="mt-1 text-sm text-suave">Na aba Android, o Vynx pede a sua licença antes de baixar o emulador (uns 3 GB) e usa a virtualização do computador. Se a virtualização estiver desligada na BIOS, o emulador fica lento ou não liga.</p>
+          <p className="mt-1 text-sm text-suave">Na aba Android, o DeepNux pede a sua licença antes de baixar o emulador (uns 3 GB) e usa a virtualização do computador. Se a virtualização estiver desligada na BIOS, o emulador fica lento ou não liga.</p>
         </li>
         <li className="rounded-2xl border border-borda bg-painel p-4">
           <div className="flex items-center justify-between gap-2"><b className="flex items-center gap-2"><IconeTour nome="velox" tam={18} className="text-neon" />Internet</b><span className="text-xs text-ok">liberada</span></div>
-          <p className="mt-1 text-sm text-suave">Para o Painel Dev falar com o GitHub (com o seu token), para procurar atualizações do Vynx e, se você usar o emulador, para baixá-lo e baixar os apps de teste.</p>
+          <p className="mt-1 text-sm text-suave">Para o Painel Dev falar com o GitHub (com o seu token), para procurar atualizações do DeepNux e, se você usar o emulador, para baixá-lo e baixar os apps de teste.</p>
         </li>
         <li className="rounded-2xl border border-borda bg-painel p-4">
           <div className="flex items-center justify-between gap-2"><b className="flex items-center gap-2"><IconeTour nome="arquivos" tam={18} className="text-neon" />Seus arquivos</b><span className="text-xs text-ok">fora do alcance</span></div>
@@ -86,7 +86,7 @@ export function Termos({ aoAceitar, aoVoltar, aoFechar }: { aoAceitar?: () => vo
       </div>
       {aoAceitar ? (
         <>
-          <label className="flex cursor-pointer items-center gap-3 text-sm"><input type="checkbox" className="size-5 accent-neon" checked={ok} onChange={(e) => setOk(e.target.checked)} />Li e aceito os termos de uso do Vynx OS.</label>
+          <label className="flex cursor-pointer items-center gap-3 text-sm"><input type="checkbox" className="size-5 accent-neon" checked={ok} onChange={(e) => setOk(e.target.checked)} />Li e aceito os termos de uso do DeepNux.</label>
           <div className="flex gap-3">
             {aoVoltar && <button onClick={aoVoltar} className="rounded-xl border border-borda px-5 py-3">‹ Voltar</button>}
             <button disabled={!ok} onClick={aoAceitar} className="flex-1 rounded-xl bg-neon py-3 font-extrabold text-fundo disabled:opacity-40">Aceitar e continuar</button>

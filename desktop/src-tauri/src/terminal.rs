@@ -1,4 +1,4 @@
-// Terminal do laboratório dentro de uma janela do Vynx.
+// Terminal do laboratório dentro de uma janela do DeepNux.
 // Fala só com o Linux do laboratório (wsl.exe -d vynx-lab-<nome>, argumentos separados, nunca shell do Windows).
 // O Linux ganha um terminal de verdade por `script` (pty dentro do laboratório); a tela é o xterm.js.
 use std::io::{Read, Write};

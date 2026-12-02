@@ -1,5 +1,5 @@
 // LDPlayer: emulador de Android leve (feito para PC fraco), controlado pelo `ldconsole.exe` que vem com ele.
-// O Vynx NÃO instala o LDPlayer (programa de terceiros, com licença própria): só acha, liga, instala APKs e abre apps.
+// O DeepNux NÃO instala o LDPlayer (programa de terceiros, com licença própria): só acha, liga, instala APKs e abre apps.
 // Sempre com argumentos separados (nunca por shell). Só mexe na instância "Vynx", que ele mesmo cria; as suas instâncias ficam intactas.
 use crate::android::{atualizar, baixar_apk, etapa, sem_janela, total_de_passos};
 use serde::Serialize;
@@ -54,7 +54,7 @@ pub fn estado() -> EstadoLd {
 /// Cria a instância "Vynx" já com configuração leve (2 núcleos, 2 GB, tela 540x960). Se já existe, não mexe.
 fn garantir_instancia(exe: &PathBuf) -> Result<u32, String> {
     if let Some(i) = minha(&lista(exe)?) { return Ok(i.indice); }
-    etapa("Criando o celular virtual do Vynx no LDPlayer…");
+    etapa("Criando o celular virtual do DeepNux no LDPlayer…");
     saida(exe, &["add", "--name", INSTANCIA])?;
     let i = minha(&lista(exe)?).map(|i| i.indice).ok_or("O LDPlayer não criou a instância. Abra o LDPlayer uma vez e tente de novo.")?;
     let _ = saida(exe, &["modify", "--index", &i.to_string(), "--resolution", "540,960,240", "--cpu", "2", "--memory", "2048"]);
@@ -113,7 +113,7 @@ mod testes {
     use super::*;
     #[test]
     fn le_a_lista_do_ldconsole() {
-        let t = "0,LDPlayer,0,0,0,-1,-1\r\n1,Vynx,5243222,3212644,1,8120,9004\r\n2,Outro,0,0,0,-1,-1\r\nlixo\r\n";
+        let t = "0,LDPlayer,0,0,0,-1,-1\r\n1,DeepNux,5243222,3212644,1,8120,9004\r\n2,Outro,0,0,0,-1,-1\r\nlixo\r\n";
         let l = ler_lista(t);
         assert_eq!(l.len(), 3);
         assert_eq!(minha(&l), Some(&Instancia { indice: 1, nome: "Vynx".into(), ligada: true, pronta: true }));
@@ -122,7 +122,7 @@ mod testes {
     }
     #[test]
     fn instancia_ligando_ainda_nao_esta_pronta() {
-        let l = ler_lista("1,Vynx,10,20,0,555,666");
+        let l = ler_lista("1,DeepNux,10,20,0,555,666");
         assert!(l[0].ligada && !l[0].pronta);
     }
     #[test]

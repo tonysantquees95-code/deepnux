@@ -29,7 +29,7 @@ test("apps: pacote tech.vetorial.*, repositório da conta e APK .apk, sem repeti
   const ids = APPS_ANDROID.map((a) => a.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const a of APPS_ANDROID) {
-    // a Vênus (privada) é a única com outro pacote, e só ela baixa pela API com o token
+    // a Valenial AI (privada) é a única com outro pacote, e só ela baixa pela API com o token
     if (a.id === "venus") { assert.equal(a.pacote, "com.tonimarques.sextafeira"); assert.equal(a.privado, true); }
     else { assert.match(a.pacote, /^tech\.vetorial\.[a-z0-9]+$/); assert.ok(!a.privado); }
     assert.match(a.repo, /^tonysantquees95-code\/[A-Za-z0-9_.-]+$/);

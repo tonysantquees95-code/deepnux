@@ -17,8 +17,8 @@ const TODOS: { id: IdApp; rotulo: string }[] = [
   { id: "arquivos", rotulo: "Arquivos" },
   { id: "painel", rotulo: "Painel Dev" },
   { id: "documentos", rotulo: "Documentos" },
-  { id: "vindex", rotulo: "Vindex" },
-  { id: "velox", rotulo: "Velox Pro" },
+  { id: "vindex", rotulo: "Vindexial" },
+  { id: "velox", rotulo: "Vixial Pro" },
   { id: "ajustes", rotulo: "Ajustes" },
 ];
 // no Linux ficam só as janelas que funcionam lá; as outras dependem do Windows

@@ -24,7 +24,7 @@ fi
 
 passo 2 "Conferindo a internet e a sua conta do GitHub"
 if ! curl -4 -sS --connect-timeout 15 --max-time 30 -o /dev/null https://api.github.com 2>/tmp/vynx-rede.txt; then
-  echo "ERRO: o laboratório não consegue acessar a internet ($(tail -n 1 /tmp/vynx-rede.txt | cut -c1-120)). No Windows, tente: fechar o Vynx, abrir o Terminal e rodar wsl --shutdown; depois abra o Vynx de novo. Antivírus e VPN também podem bloquear." >&2
+  echo "ERRO: o laboratório não consegue acessar a internet ($(tail -n 1 /tmp/vynx-rede.txt | cut -c1-120)). No Windows, tente: fechar o DeepNux, abrir o Terminal e rodar wsl --shutdown; depois abra o DeepNux de novo. Antivírus e VPN também podem bloquear." >&2
   exit 1
 fi
 mkdir -p "$PASTA" /root/.claude/commands
@@ -43,7 +43,7 @@ echo "Achei $TOTAL projetos na conta $DONO."
 passo 3 "Baixando os projetos, um por um"
 N=0; FALHAS=0; I=0
 {
-  echo "# Meus projetos (importado pelo Vynx em $(date '+%d/%m/%Y %H:%M'))"
+  echo "# Meus projetos (importado pelo DeepNux em $(date '+%d/%m/%Y %H:%M'))"
   echo
   echo "Cada pasta abaixo é um repositório clonado. Ao abrir o Claude dentro de uma pasta, ele lê o CLAUDE.md do projeto sozinho."
   echo

@@ -12,7 +12,7 @@ const TOUR_LINUX: PassoDoTour[] = [
   { icone: "terminal", titulo: "DeepNux no Linux", texto: "Aqui o DeepNux roda direto no seu computador: o terminal, o Claude e o Painel Dev num lugar só.", como: ["Em Terminal, toque em Conectar.", "O que rodar ali mexe nos seus arquivos de verdade."] },
   { icone: "laboratorio", titulo: "Pixo, no alto da tela", texto: "A ilha do Pixo avisa quando um build falha e leva os seus pedidos direto ao terminal.", como: ["Toque no Pixo, escreva o que quer e toque em Enviar.", "O Claude pede permissão antes de alterar algo: leia antes de aceitar."] },
   { icone: "painel", titulo: "Painel Dev", texto: "Veja os seus repositórios do GitHub, as builds que quebraram e os últimos resultados.", como: ["O token fica só neste computador, nunca vai para os servidores da Vetorial."] },
-  { icone: "documentos", titulo: "Documentos", texto: "Vindex (PDF e documentos) numa janela do DeepNux.", como: ["Conte o que achou em Ajustes › Enviar feedback."] },
+  { icone: "documentos", titulo: "Documentos", texto: "Vindexial (PDF e documentos) numa janela do DeepNux.", como: ["Conte o que achou em Ajustes › Enviar feedback."] },
 ];
 
 const TOUR_WINDOWS: PassoDoTour[] = [
@@ -21,7 +21,7 @@ const TOUR_WINDOWS: PassoDoTour[] = [
   { icone: "caixa", titulo: "Laboratório descartável", texto: "Cada teste roda num Linux isolado, criado em segundos. Quando terminar, é só descartar: não sobra nada.", como: ["Em Laboratório, toque em Criar laboratório e dê um nome.", "O laboratório nasce sem acesso aos arquivos do Windows.", "Terminou? Toque em Descartar e ele some por inteiro."] },
   { icone: "android", titulo: "Emulador de Android", texto: "Teste os apps Android num celular virtual, sem instalar no telefone. O DeepNux baixa e prepara tudo para você.", como: ["Abra a aba Android e aceite a licença.", "Toque em Preparar emulador (baixa uns 3 GB, só uma vez).", "Crie um celular virtual, ligue e instale um app."] },
   { icone: "painel", titulo: "Painel Dev", texto: "Veja os seus repositórios do GitHub, as builds que quebraram e os últimos resultados, num lugar só.", como: ["Cole o seu token do GitHub uma vez.", "O token fica só neste computador, nunca vai para os servidores da Vetorial."] },
-  { icone: "documentos", titulo: "Ferramentas da suíte", texto: "Vindex (PDF e documentos) e Velox Pro (navegador) já têm atalho aqui, e o app Arquivos mostra os seus projetos. Em cima você vê o uso do processador, da placa de vídeo e da memória.", como: ["Toque na faixa do topo para ver detalhes e liberar memória.", "F11 liga e desliga a tela cheia."] },
+  { icone: "documentos", titulo: "Ferramentas da suíte", texto: "Vindexial (PDF e documentos) e Vixial Pro (navegador) já têm atalho aqui, e o app Arquivos mostra os seus projetos. Em cima você vê o uso do processador, da placa de vídeo e da memória.", como: ["Toque na faixa do topo para ver detalhes e liberar memória.", "F11 liga e desliga a tela cheia."] },
   { icone: "foguete", titulo: "Fase de testes", texto: "O DeepNux está no começo. Estão a caminho: atualizador de drivers, Vetorial Office e a versão em ISO para instalar como sistema.", como: ["Conte o que achou em Ajustes › Enviar feedback."] },
 ];
 

@@ -99,7 +99,7 @@ pub fn ler() -> Metricas {
     Metricas { cpu, ram_usada_mb: usada, ram_total_mb: total, gpu: ULTIMA_GPU.lock().ok().and_then(|g| *g) }
 }
 
-/// Encolhe a memória do próprio Vynx. (Os laboratórios e o emulador são encerrados pelo `main.rs`, só se a pessoa pedir.)
+/// Encolhe a memória do próprio DeepNux. (Os laboratórios e o emulador são encerrados pelo `main.rs`, só se a pessoa pedir.)
 pub fn encolher() { sys::encolher_este_programa(); }
 
 #[cfg(test)]

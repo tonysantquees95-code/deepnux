@@ -1,4 +1,4 @@
-// Terminal do laboratório dentro de uma janela do Vynx.
+// Terminal do laboratório dentro de uma janela do DeepNux.
 // Fala só com o Linux do laboratório (wsl.exe -d vynx-lab-<nome>, argumentos separados, nunca shell do Windows).
 // O Linux ganha um terminal de verdade por `script` (pty dentro do laboratório); a tela é o xterm.js.
 use std::io::{Read, Write};
@@ -9,7 +9,7 @@ use tauri::{AppHandle, Emitter};
 struct Sessao { filho: Child, entrada: ChildStdin }
 static SESSAO: Mutex<Option<Sessao>> = Mutex::new(None);
 
-/// No Linux o Vynx roda direto no computador: o terminal é o da própria pessoa (nunca como root).
+/// No Linux o DeepNux roda direto no computador: o terminal é o da própria pessoa (nunca como root).
 pub fn linha_de_partida_local(colunas: u16, linhas: u16) -> String {
     format!("stty cols {colunas} rows {linhas}; export TERM=xterm-256color; cd \"$HOME/vetorial\" 2>/dev/null || cd; clear\n")
 }
@@ -23,7 +23,7 @@ pub fn eh_root(status: &str) -> bool {
 fn comando(completo: &str) -> Result<Command, String> {
     if cfg!(target_os = "linux") {
         let status = std::fs::read_to_string("/proc/self/status").map_err(|e| e.to_string())?;
-        if eh_root(&status) { return Err("Abra o Vynx com o seu usuário comum, nunca como administrador.".into()); }
+        if eh_root(&status) { return Err("Abra o DeepNux com o seu usuário comum, nunca como administrador.".into()); }
         let mut c = Command::new("script");
         c.args(["-qf", "/dev/null"]);
         return Ok(c);

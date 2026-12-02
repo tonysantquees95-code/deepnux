@@ -45,12 +45,12 @@ export function Inicio({ ir, githubConectado }: { ir: (a: Aba) => void; githubCo
         <button onClick={() => ir("documentos")} className={cartao}>
           <span className="text-neon"><IconeApp id="documentos" tam={32} /></span>
           <b className="mt-2 block text-lg">Documentos</b>
-          <span className="text-sm text-suave">Vindex: PDF, Word e Excel numa janela do DeepNux.</span>
+          <span className="text-sm text-suave">Vindexial: PDF, Word e Excel numa janela do DeepNux.</span>
         </button>
       </div>
       {!NO_LINUX && <section className="rounded-2xl border border-dashed border-borda p-5" aria-label="Em breve">
         <h2 className="font-bold">Chegando</h2>
-        <ul className="mt-2 grid gap-1 text-sm text-suave sm:grid-cols-2"><li>• Velox (janela de navegador)</li><li>• Claude dentro do laboratório</li><li>• Atualizador de drivers</li><li>• Vetorial Office</li><li>• DeepNux em ISO (instalar como sistema)</li></ul>
+        <ul className="mt-2 grid gap-1 text-sm text-suave sm:grid-cols-2"><li>• Vixial (janela de navegador)</li><li>• Claude dentro do laboratório</li><li>• Atualizador de drivers</li><li>• Vetorial Office</li><li>• DeepNux em ISO (instalar como sistema)</li></ul>
       </section>}
     </div>
   );

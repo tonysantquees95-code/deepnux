@@ -1,4 +1,4 @@
-// Vynx OS (Windows): laboratórios Linux descartáveis em cima do WSL2.
+// DeepNux (Windows): laboratórios Linux descartáveis em cima do WSL2.
 // Tudo passa por `wsl.exe` com argumentos separados (nunca por shell) e nomes validados.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -122,7 +122,7 @@ async fn descartar_laboratorio(nome: String) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || {
         if !nome_valido(&nome) { return Err("Nome inválido".to_string()); }
         let completo = format!("{PREFIXO}{nome}");
-        // só descarta o que o Vynx criou
+        // só descarta o que o DeepNux criou
         if !lista().ok_or("O WSL2 não está disponível")?.iter().any(|d| d.nome == completo) { return Err("Esse laboratório não existe".into()); }
         rodar(wsl().args(["--unregister", &completo]), "Não consegui descartar")?;
         let _ = pasta_dos_labs().map(|p| std::fs::remove_dir_all(p.join(&nome)));
@@ -238,7 +238,7 @@ fn ld_testar(url: String, pacote: String, token: Option<String>) -> Result<(), S
     android::tarefa("ld-testar", move || ldplayer::testar(&url, &pacote, token.as_deref()))
 }
 
-// ---------- Apps da suíte (abrem como janelas do Windows, ao lado do Vynx) ----------
+// ---------- Apps da suíte (abrem como janelas do Windows, ao lado do DeepNux) ----------
 /// Onde procurar cada app da suíte: o lugar padrão do instalador (só para o usuário ou para todos) e, se a pessoa instalou em outra pasta,
 /// o lugar que o próprio instalador anotou no registro do Windows. Só estes dois nomes de programa são aceitos.
 fn nomes_externo(id: &str) -> Option<(&'static str, &'static str)> {
@@ -355,7 +355,7 @@ fn atualizar_instalar(app: tauri::AppHandle) -> Result<(), String> {
 #[tauri::command]
 fn metricas() -> metricas::Metricas { metricas::ler() }
 
-/// Libera memória: encolhe o próprio Vynx e, só se a pessoa pediu, encerra os laboratórios ligados (`wsl --terminate`, só os `vynx-lab-*`).
+/// Libera memória: encolhe o próprio DeepNux e, só se a pessoa pediu, encerra os laboratórios ligados (`wsl --terminate`, só os `vynx-lab-*`).
 #[tauri::command]
 async fn liberar_ram(encerrar_labs: bool) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
@@ -378,7 +378,7 @@ fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![estado_wsl, criar_laboratorio, descartar_laboratorio, abrir_terminal, instalar_claude, importar_projetos, importar_cancelar, metricas, liberar_ram, ld_estado, ld_ligar, ld_desligar, ld_testar, projetos_listar, pasta_abrir, externo_instalado, externo_abrir, tela_cheia, tela_cheia_estado, abrir_link, android_estado, android_progresso, android_preparar, android_criar, android_ligar, android_desligar, android_instalar, android_captura, atualizar_baixar, atualizar_progresso, atualizar_instalar, terminal_abrir, terminal_escrever, terminal_fechar])
         .run(tauri::generate_context!())
-        .expect("erro ao abrir o Vynx OS");
+        .expect("erro ao abrir o DeepNux");
 }
 
 #[cfg(test)]

@@ -1,4 +1,4 @@
-// Emulador de Android do Vynx: baixa um JDK e as ferramentas oficiais do Android (SDK), cria celulares virtuais,
+// Emulador de Android do DeepNux: baixa um JDK e as ferramentas oficiais do Android (SDK), cria celulares virtuais,
 // liga o emulador e instala os APKs das releases. Tudo fica em %LOCALAPPDATA%\VynxOS\android (nada é instalado no sistema).
 // Só usa programas já presentes no Windows (curl.exe e tar.exe) e sempre com argumentos separados (nunca por shell).
 use serde::Serialize;
@@ -268,7 +268,7 @@ pub fn desligar() -> Result<(), String> {
     if e.status.success() { Ok(()) } else { Err("Não consegui desligar o emulador".into()) }
 }
 
-/// APK de repositório privado (a Vênus): endereço da API do GitHub para um arquivo de release da conta, que só baixa com o token.
+/// APK de repositório privado (a Valenial AI): endereço da API do GitHub para um arquivo de release da conta, que só baixa com o token.
 pub fn url_asset_valida(u: &str) -> bool {
     u.strip_prefix("https://api.github.com/repos/tonysantquees95-code/").and_then(|r| r.split_once("/releases/assets/"))
         .map(|(repo, id)| !repo.is_empty() && repo.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')) && !id.is_empty() && id.chars().all(|c| c.is_ascii_digit()))

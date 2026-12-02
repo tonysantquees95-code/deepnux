@@ -113,7 +113,7 @@ mod testes {
     use super::*;
     #[test]
     fn le_a_lista_do_ldconsole() {
-        let t = "0,LDPlayer,0,0,0,-1,-1\r\n1,DeepNux,5243222,3212644,1,8120,9004\r\n2,Outro,0,0,0,-1,-1\r\nlixo\r\n";
+        let t = "0,LDPlayer,0,0,0,-1,-1\r\n1,Vynx,5243222,3212644,1,8120,9004\r\n2,Outro,0,0,0,-1,-1\r\nlixo\r\n";
         let l = ler_lista(t);
         assert_eq!(l.len(), 3);
         assert_eq!(minha(&l), Some(&Instancia { indice: 1, nome: "Vynx".into(), ligada: true, pronta: true }));
@@ -122,7 +122,7 @@ mod testes {
     }
     #[test]
     fn instancia_ligando_ainda_nao_esta_pronta() {
-        let l = ler_lista("1,DeepNux,10,20,0,555,666");
+        let l = ler_lista("1,Vynx,10,20,0,555,666");
         assert!(l[0].ligada && !l[0].pronta);
     }
     #[test]

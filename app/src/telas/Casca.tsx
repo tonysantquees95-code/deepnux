@@ -114,7 +114,7 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
   const classeFerramenta = estreita ? "flex min-h-14 min-w-[68px] shrink-0 flex-col items-center justify-center gap-0.5 text-[10px]" : "grid h-11 w-11 shrink-0 place-items-center rounded-xl";
   const ferramentas = (
     <>
-      <button aria-label="Aplicativos" aria-expanded={grade} title="Aplicativos" onClick={() => { setFocarBusca(false); abrirGrade(); }} className={`${classeFerramenta} ${grade ? "bg-neon/20" : "bg-white/5 hover:bg-white/10"}`}><Logo tam={estreita ? 26 : 32} />{estreita && <span>Apps</span>}</button>
+      <button aria-label="Aplicativos" aria-expanded={grade} title="Aplicativos" onClick={() => { setFocarBusca(false); abrirGrade(); }} className={`${classeFerramenta} ${grade ? "bg-neon/20" : "bg-white/5 hover:bg-white/10"}`}><Logo tam={estreita ? 32 : 40} />{estreita && <span>Apps</span>}</button>
       <button aria-label="Buscar" title="Buscar" onClick={() => { setFocarBusca(true); setBusca(""); setMenu(false); setGrade(true); }} className={`${classeFerramenta} text-suave hover:bg-white/10 hover:text-texto`}><IconeBusca tam={22} />{estreita && <span>Buscar</span>}</button>
     </>
   );
@@ -134,7 +134,7 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
     <div ref={raiz} className={`ceu relative flex h-full flex-col ${leve ? "leve" : ""}`}>
       <header className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 sm:px-3">
         <div className="flex min-w-0 items-center gap-2">
-          {tela.w >= 380 && <Logo tam={30} />}
+          {tela.w >= 380 && <Logo tam={36} />}
           <button aria-label="Abrir menu" aria-expanded={menu} title="Menu" onClick={() => { setGrade(false); setMenu((m) => !m); }} className="grid h-10 w-11 shrink-0 place-items-center rounded-xl border border-white/15 bg-painel text-texto"><IconeMenu tam={22} /></button>
           {tela.w >= 1100 && <b className="truncate text-sm">DeepNux</b>}
         </div>

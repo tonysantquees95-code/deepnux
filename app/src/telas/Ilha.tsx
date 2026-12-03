@@ -1,7 +1,7 @@
 // Ilha do Pixo: pílula na barra do topo; ao tocar, abre a caixa para mandar pedidos ao laboratório.
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { appPedido, linhaDoTerminal, situacao, umaLinha, type Builds, type Humor, type Modo } from "../ilha";
+import { appPedido, ATUALIZAR_NO_LINUX, linhaDoTerminal, situacao, umaLinha, type Builds, type Humor, type Modo } from "../ilha";
 import { API_GITHUB, APPS_DO_PAINEL, lerRodadas } from "../github";
 import { estadoDoApp, type ResumoApp } from "../painel";
 import { laboratorios } from "../laboratorio";
@@ -92,6 +92,14 @@ export function Ilha({ apps, abrirApp }: { apps: readonly { id: IdApp; rotulo: s
     } catch (x) { setResposta(x instanceof Error ? x.message : String(x)); }
   };
 
+  const atualizar = async () => {
+    try {
+      abrirApp("terminal");
+      await mandarAoTerminal(ATUALIZAR_NO_LINUX);
+      setAberta(false);
+    } catch (x) { setResposta(x instanceof Error ? x.message : String(x)); }
+  };
+
   const opcao = (id: Modo, rotulo: string) => (
     <button type="button" role="radio" aria-checked={modo === id} onClick={() => setModo(id)}
       className={`min-h-10 flex-1 rounded-full border px-3 text-xs ${modo === id ? "border-neon bg-neon font-bold text-fundo" : "border-borda text-texto"}`}>{rotulo}</button>
@@ -125,6 +133,12 @@ export function Ilha({ apps, abrirApp }: { apps: readonly { id: IdApp; rotulo: s
               <button type="submit" className="min-h-11 rounded-xl bg-neon px-4 text-sm font-bold text-fundo">Enviar</button>
             </form>
             <p className="text-xs text-suave">{NO_LINUX ? "Roda neste computador, com o seu usuário." : lab ? `Vai para o terminal ligado no laboratório ${lab}.` : "Abre o Terminal, conecta no laboratório e envia."} Para abrir uma janela, escreva, por exemplo, “abrir {NO_LINUX ? "documentos" : "android"}”.</p>
+            {NO_LINUX && (
+              <div className="flex flex-col gap-1 border-t border-borda pt-3">
+                <button type="button" onClick={() => void atualizar()} className="min-h-11 rounded-xl border border-neon px-4 text-sm font-bold text-texto">Atualizar o DeepNux</button>
+                <span className="text-xs text-suave">Use com o terminal livre, sem o Claude aberto. Digite sua senha se pedir e, ao terminar, feche e abra o app.</span>
+              </div>
+            )}
             {resposta && <p role="alert" className="text-sm text-aviso">{resposta}</p>}
           </div>
         </div>,

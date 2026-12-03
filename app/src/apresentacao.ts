@@ -10,7 +10,7 @@ export interface PassoDoTour { icone: NomeTour; titulo: string; texto: string; c
 
 const TOUR_LINUX: PassoDoTour[] = [
   { icone: "terminal", titulo: "DeepNux no Linux", texto: "Aqui o DeepNux roda direto no seu computador: o terminal, o Claude e o Painel Dev num lugar só.", como: ["Em Terminal, toque em Conectar.", "O que rodar ali mexe nos seus arquivos de verdade."] },
-  { icone: "laboratorio", titulo: "Pixo, no alto da tela", texto: "A ilha do Pixo avisa quando um build falha e leva os seus pedidos direto ao terminal.", como: ["Toque no Pixo, escreva o que quer e toque em Enviar.", "O Claude pede permissão antes de alterar algo: leia antes de aceitar."] },
+  { icone: "laboratorio", titulo: "Pixo, no alto da tela", texto: "A ilha do Pixo avisa quando um build falha e leva os seus pedidos direto ao terminal.", como: ["Toque no Pixo, escreva o que quer e toque em Enviar.", "O Claude pede permissão antes de alterar algo: leia antes de aceitar.", "Para atualizar o DeepNux, toque no Pixo e em Atualizar o DeepNux."] },
   { icone: "painel", titulo: "Painel Dev", texto: "Veja os seus repositórios do GitHub, as builds que quebraram e os últimos resultados.", como: ["O token fica só neste computador, nunca vai para os servidores da Vetorial."] },
   { icone: "documentos", titulo: "Documentos", texto: "Vindexial (PDF e documentos) numa janela do DeepNux.", como: ["Conte o que achou em Ajustes › Enviar feedback."] },
 ];

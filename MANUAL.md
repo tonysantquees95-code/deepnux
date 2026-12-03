@@ -27,6 +27,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-02 | No Linux, o Pixo tem o botão Atualizar o DeepNux (comando fixo que baixa o .deb da última publicação). Ícone sem fundo | `app/src/ilha.ts`, `app/src/telas/Ilha.tsx`, `desktop/app-icon.png` |
 | 2026-12-02 | Barra das janelas no formato do Linux Mint (título no centro, botões à direita). Testado no Linux Mint com terminal e Claude | `app/src/telas/Casca.tsx` |
 | 2026-12-02 | Nome DeepNux, ícone e banner novos; ilha centralizada, barra de apps embaixo e menu ☰ (do desenho "V-Space OS: ilha e barra centralizada"). Chaves internas e pastas seguem "vynx" | `app/src/telas/Casca.tsx`, `Menu.tsx`, `app/src/marca/`, `desktop/app-icon.png` |
 | 2026-12-02 | Versão Linux (.deb): sem laboratório; o terminal é o do computador, com o usuário comum (recusa root). Só Início, Terminal, Painel Dev, Documentos e Ajustes. Sem atualização por dentro ainda | `app/src/sistema.ts`, `desktop/src-tauri/src/terminal.rs`, `tauri.linux.conf.json`, `app.yml` |

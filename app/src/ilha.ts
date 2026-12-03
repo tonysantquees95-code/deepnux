@@ -26,6 +26,9 @@ export function linhaDoTerminal(texto: string, modo: Modo): string {
   return modo === "claude" ? `claude -- '${t.replace(/'/g, "'\\''")}'` : t;
 }
 
+/** Texto fixo (nada digitado pela pessoa entra aqui): baixa o último DeepNux e instala. A senha é pedida pelo próprio sudo. */
+export const ATUALIZAR_NO_LINUX = "mkdir -p ~/.cache && wget -O ~/.cache/deepnux.deb https://github.com/tonysantquees95-code/vynx/releases/latest/download/VynxOS.deb && sudo apt install --reinstall ~/.cache/deepnux.deb";
+
 const simples = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 /** "abrir android" abre a janela; só vale com o nome exato, para não engolir um pedido ao Claude. */
 export function appPedido<T extends string>(texto: string, apps: readonly { id: T; rotulo: string }[]): T | null {

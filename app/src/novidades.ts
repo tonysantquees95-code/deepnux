@@ -35,6 +35,7 @@ export const NOVIDADES: Novidade[] = [
   { id: 28, data: "2026-12-02", tipo: "novo", titulo: "Ilha do Pixo", texto: "No alto da tela o Pixo mostra se algum build falhou. Toque nele para mandar um pedido ao Claude ou um comando ao terminal do laboratório." },
   { id: 29, data: "2026-12-02", tipo: "novo", titulo: "DeepNux no Linux", texto: "O DeepNux agora pode ser instalado no Linux. Lá o terminal é o do próprio computador, sem laboratório." },
   { id: 30, data: "2026-12-02", tipo: "melhoria", titulo: "Agora é DeepNux, de cara nova", texto: "Novo nome, ícone e banner. A ilha do Pixo ficou no centro do alto, os apps numa barra embaixo e os ajustes no menu do canto." },
+  { id: 31, data: "2026-12-02", tipo: "melhoria", titulo: "Janelas no formato do Linux Mint", texto: "O nome da janela fica no centro e os botões de minimizar, maximizar e fechar ficam à direita." },
 ];
 
 export const ROTULO: Record<TipoNovidade, string> = { novo: "Novo", melhoria: "Melhorou", correcao: "Corrigido" };

@@ -184,16 +184,18 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
             return (
               <section key={j.id} aria-label={`Janela ${rotuloDe(j.id)}`} hidden={escondida} onPointerDownCapture={() => { if (!foco) setLista((l) => focar(l, j.id)); }}
                 style={{ ...pos, zIndex: j.z }}
-                className={`absolute flex flex-col overflow-hidden bg-painel ${cheia ? "" : `rounded-2xl border shadow-2xl shadow-black/50 ${foco ? "border-neon/60" : "border-borda"}`}`}>
+                className={`absolute flex flex-col overflow-hidden bg-painel ${cheia ? "" : `rounded-xl border shadow-2xl shadow-black/50 ${foco ? "border-neon/60" : "border-borda"}`}`}>
                 {!estreita && (
                   <div onPointerDown={(e) => arrastar(j.id, e)} onDoubleClick={() => setLista((l) => alternarMaximizada(l, j.id))}
                     className="flex h-10 shrink-0 cursor-grab touch-none select-none items-center gap-3 border-b border-borda bg-fundo px-3 active:cursor-grabbing">
-                    <div className="flex items-center gap-1.5">
-                      <button aria-label={`Fechar ${rotuloDe(j.id)}`} title="Fechar" onClick={() => setLista((l) => fechar(l, j.id))} className="grid h-6 w-6 place-items-center rounded-full"><span className="h-3.5 w-3.5 rounded-full bg-erro" /></button>
-                      <button aria-label={`Minimizar ${rotuloDe(j.id)}`} title="Minimizar" onClick={() => setLista((l) => minimizar(l, j.id))} className="grid h-6 w-6 place-items-center rounded-full"><span className="h-3.5 w-3.5 rounded-full bg-aviso" /></button>
-                      <button aria-label={`${j.max ? "Restaurar" : "Maximizar"} ${rotuloDe(j.id)}`} title={j.max ? "Restaurar" : "Maximizar"} onClick={() => setLista((l) => alternarMaximizada(l, j.id))} className="grid h-6 w-6 place-items-center rounded-full"><span className="h-3.5 w-3.5 rounded-full bg-ok" /></button>
+                    {/* barra no formato do Linux Mint: título no centro; minimizar, maximizar e fechar à direita */}
+                    <span aria-hidden className="w-[92px] shrink-0" />
+                    <span className="min-w-0 flex-1 truncate text-center text-sm font-bold text-texto">{rotuloDe(j.id)}</span>
+                    <div className="flex w-[92px] shrink-0 items-center justify-end gap-1">
+                      <button aria-label={`Minimizar ${rotuloDe(j.id)}`} title="Minimizar" onClick={() => setLista((l) => minimizar(l, j.id))} className="grid h-7 w-7 place-items-center rounded-full text-texto hover:bg-white/10"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h8" /></svg></button>
+                      <button aria-label={`${j.max ? "Restaurar" : "Maximizar"} ${rotuloDe(j.id)}`} title={j.max ? "Restaurar" : "Maximizar"} onClick={() => setLista((l) => alternarMaximizada(l, j.id))} className="grid h-7 w-7 place-items-center rounded-full text-texto hover:bg-white/10"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.5 3.5h3v3M12.5 3.5L9 7M6.5 12.5h-3v-3M3.5 12.5L7 9" /></svg></button>
+                      <button aria-label={`Fechar ${rotuloDe(j.id)}`} title="Fechar" onClick={() => setLista((l) => fechar(l, j.id))} className="grid h-7 w-7 place-items-center rounded-full"><span className="grid h-6 w-6 place-items-center rounded-full bg-neon text-fundo"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg></span></button>
                     </div>
-                    <span className="mono truncate text-sm text-suave">{rotuloDe(j.id)}</span>
                   </div>
                 )}
                 <div className="rolagem min-h-0 flex-1 overflow-y-auto p-4 md:p-6">{renderizar(j.id, abrirApp)}</div>

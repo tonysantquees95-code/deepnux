@@ -11,7 +11,7 @@ static SESSAO: Mutex<Option<Sessao>> = Mutex::new(None);
 
 /// No Linux o DeepNux roda direto no computador: o terminal é o da própria pessoa (nunca como root).
 pub fn linha_de_partida_local(colunas: u16, linhas: u16) -> String {
-    format!("stty cols {colunas} rows {linhas}; export TERM=xterm-256color; cd \"$HOME/vetorial\" 2>/dev/null || cd; clear\n")
+    format!("stty cols {colunas} rows {linhas}; export TERM=xterm-256color; export PATH=\"$HOME/.local/bin:$PATH\"; cd \"$HOME/vetorial\" 2>/dev/null || cd; clear\n")
 }
 
 /// Lê o `/proc/self/status`: o segundo número da linha `Uid:` é o usuário que vale (0 = root).
@@ -99,7 +99,7 @@ mod testes {
     #[test]
     fn partida_local_fica_na_pasta_da_pessoa() {
         let l = linha_de_partida_local(100, 30);
-        assert!(l.starts_with("stty cols 100 rows 30;")); assert!(!l.contains("/root")); assert_eq!(l.matches('\n').count(), 1);
+        assert!(l.starts_with("stty cols 100 rows 30;")); assert!(!l.contains("/root")); assert!(l.contains(".local/bin:$PATH")); assert_eq!(l.matches('\n').count(), 1);
     }
     #[test]
     fn tamanho_dentro_dos_limites() {

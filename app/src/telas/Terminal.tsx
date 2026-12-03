@@ -62,6 +62,8 @@ export function Terminal() {
     if (labs && escolhido && !term.current) void conectar();
   }, [pedido, labs, escolhido]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Ctrl+U limpa a linha (tocar duas vezes não repete o comando) e o foco volta ao terminal, para o Enter não apertar o botão de novo
+  const escrever = (texto: string) => { void ponte.terminalEscrever(`\x15${texto}`); term.current?.focus(); };
   const botao = "min-h-11 rounded-xl border border-borda px-4 text-sm";
   return (
     <div className="flex h-full min-h-[420px] flex-col gap-3">
@@ -78,8 +80,8 @@ export function Terminal() {
           {!aberto
             ? <button onClick={() => void conectar()} className="min-h-11 rounded-xl bg-neon px-4 text-sm font-bold text-fundo">Conectar</button>
             : <>
-              <button onClick={() => void ponte.terminalEscrever("claude\r")} className={botao}>Abrir o Claude</button>
-              {NO_LINUX && <button onClick={() => void ponte.terminalEscrever("curl -fsSL https://claude.ai/install.sh | bash")} className={botao} title="Escreve o comando oficial; aperte Enter para confirmar">Instalar o Claude</button>}
+              <button onClick={() => escrever("claude\r")} className={botao}>Abrir o Claude</button>
+              {NO_LINUX && <button onClick={() => escrever("curl -fsSL https://claude.ai/install.sh | bash")} className={botao} title="Escreve o comando oficial; aperte Enter para confirmar">Instalar o Claude</button>}
               <button onClick={() => void fechar()} className={`${botao} border-erro/60 text-erro`}>Fechar terminal</button>
             </>}
         </div>

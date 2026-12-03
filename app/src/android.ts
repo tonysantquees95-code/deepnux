@@ -14,10 +14,10 @@ export type PerfilId = (typeof PERFIS)[number]["id"];
 export const nomeDoCelular = (perfil: PerfilId): string => `vynx-${perfil}`;
 export const rotuloDoCelular = (nome: string): string => PERFIS.find((p) => nomeDoCelular(p.id) === nome)?.rotulo ?? nome;
 
-/** Apps da suíte que têm APK nas releases do GitHub (a Valenial AI é privada: baixa pela API com o token). */
+/** Apps da suíte que têm APK nas releases do GitHub (a Valeny AI é privada: baixa pela API com o token). */
 export interface AppAndroid { id: string; nome: string; repo: string; apk: string; pacote: string; privado?: true }
 export const APPS_ANDROID: AppAndroid[] = [
-  { id: "venus", nome: "Valenial AI", repo: "tonysantquees95-code/Venus-core", apk: "Venus.apk", pacote: "com.tonimarques.sextafeira", privado: true },
+  { id: "venus", nome: "Valeny AI", repo: "tonysantquees95-code/Venus-core", apk: "Venus.apk", pacote: "com.tonimarques.sextafeira", privado: true },
   { id: "vindex", nome: "Vindexial", repo: "tonysantquees95-code/Vindex", apk: "Vindex.apk", pacote: "tech.vetorial.vindex" },
   { id: "vortex", nome: "Vortexial", repo: "tonysantquees95-code/Vortex", apk: "Vortex.apk", pacote: "tech.vetorial.vortex" },
   { id: "voxix", nome: "Voxix", repo: "tonysantquees95-code/voxix", apk: "Voxix.apk", pacote: "tech.vetorial.voxix" },

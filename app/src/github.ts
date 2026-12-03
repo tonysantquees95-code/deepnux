@@ -69,7 +69,7 @@ export function tempoRelativo(iso: string, agora: number = Date.now()): string {
 /** Apps da suíte que o Painel Dev acompanha (só as versões publicadas, não todos os repositórios). */
 export interface AppDoPainel { id: string; nome: string; repo: string; plataforma: string }
 export const APPS_DO_PAINEL: AppDoPainel[] = [
-  { id: "venus", nome: "Valenial AI", repo: "tonysantquees95-code/Venus-core", plataforma: "Android" },
+  { id: "venus", nome: "Valeny AI", repo: "tonysantquees95-code/Venus-core", plataforma: "Android" },
   { id: "vindex", nome: "Vindexial", repo: "tonysantquees95-code/Vindex", plataforma: "Android e Windows" },
   { id: "vortex", nome: "Vortexial", repo: "tonysantquees95-code/Vortex", plataforma: "Android e Windows" },
   { id: "voxix", nome: "Voxix", repo: "tonysantquees95-code/voxix", plataforma: "Android e Windows" },

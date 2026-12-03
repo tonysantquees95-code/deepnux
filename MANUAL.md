@@ -27,6 +27,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-02 | Nome novo é só o que aparece na tela: repositórios e arquivos continuam `Vindex`, `Vindex.apk` e `Velox.apk` | `app/src/android.ts`, `app/src/github.ts` |
 | 2026-12-02 | Estúdio (menu), Cenas, modo claro, personalização da barra e do Pixo, atalhos do terminal no Pixo; legenda do menu do Linux sem o nome antigo | `app/src/aparencia.ts`, `app/src/estiloAtual.ts`, `app/src/telas/Estudio.tsx`, `app/src/atalhos.ts`, `desktop/src-tauri/Cargo.toml` |
 | 2026-12-02 | No Linux, o Pixo tem o botão Atualizar o DeepNux (comando fixo que baixa o .deb da última publicação). Ícone sem fundo | `app/src/ilha.ts`, `app/src/telas/Ilha.tsx`, `desktop/app-icon.png` |
 | 2026-12-02 | Barra das janelas no formato do Linux Mint (título no centro, botões à direita). Testado no Linux Mint com terminal e Claude | `app/src/telas/Casca.tsx` |

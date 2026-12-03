@@ -40,6 +40,7 @@ export const NOVIDADES: Novidade[] = [
   { id: 33, data: "2026-12-02", tipo: "novo", titulo: "Estúdio e Cenas", texto: "No menu: escolha cores, modo claro, papel de parede, cantos, a barra de baixo e o Pixo. As cenas Programar, Testar e Foco trocam os apps e as cores com um toque." },
   { id: 34, data: "2026-12-02", tipo: "novo", titulo: "Atalhos do terminal no Pixo", texto: "Toque no Pixo e em Atalhos do terminal. Cada atalho abre uma explicação." },
   { id: 35, data: "2026-12-02", tipo: "correcao", titulo: "Legenda certa no menu do Linux", texto: "No menu de aplicativos, o DeepNux agora aparece com a descrição certa, sem o nome antigo." },
+  { id: 36, data: "2026-12-02", tipo: "correcao", titulo: "Vindexial volta a aparecer", texto: "O Painel Dev e a aba Android voltam a achar a versão do Vindexial e o arquivo do Vixial, e o aviso de leitura incompleta deixa de aparecer por causa disso." },
 ];
 
 export const ROTULO: Record<TipoNovidade, string> = { novo: "Novo", melhoria: "Melhorou", correcao: "Corrigido" };

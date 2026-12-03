@@ -59,3 +59,9 @@ test("escolher o emulador: o preferido se estiver pronto, senão o outro, senão
   assert.equal(escolherMotor("oficial", true, false), "ldplayer");
   assert.equal(escolherMotor("oficial", false, false), null);
 });
+
+test("nome novo não muda repositório nem arquivo publicado", () => {
+  const de = (id) => APPS_ANDROID.find((a) => a.id === id);
+  assert.deepEqual([de("vindex").repo, de("vindex").apk], ["tonysantquees95-code/Vindex", "Vindex.apk"]);
+  assert.equal(de("velox").apk, "Velox.apk");
+});

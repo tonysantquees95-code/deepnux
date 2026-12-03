@@ -18,10 +18,10 @@ export const rotuloDoCelular = (nome: string): string => PERFIS.find((p) => nome
 export interface AppAndroid { id: string; nome: string; repo: string; apk: string; pacote: string; privado?: true }
 export const APPS_ANDROID: AppAndroid[] = [
   { id: "venus", nome: "Valenial AI", repo: "tonysantquees95-code/Venus-core", apk: "Venus.apk", pacote: "com.tonimarques.sextafeira", privado: true },
-  { id: "vindex", nome: "Vindexial", repo: "tonysantquees95-code/Vindexial-", apk: "Vindexial.apk", pacote: "tech.vetorial.vindex" },
+  { id: "vindex", nome: "Vindexial", repo: "tonysantquees95-code/Vindex", apk: "Vindex.apk", pacote: "tech.vetorial.vindex" },
   { id: "vortex", nome: "Vortexial", repo: "tonysantquees95-code/Vortex", apk: "Vortex.apk", pacote: "tech.vetorial.vortex" },
   { id: "voxix", nome: "Voxix", repo: "tonysantquees95-code/voxix", apk: "Voxix.apk", pacote: "tech.vetorial.voxix" },
-  { id: "velox", nome: "Vixial", repo: "tonysantquees95-code/velox-gaming-search", apk: "Vixial.apk", pacote: "tech.vetorial.velox" },
+  { id: "velox", nome: "Vixial", repo: "tonysantquees95-code/velox-gaming-search", apk: "Velox.apk", pacote: "tech.vetorial.velox" },
   { id: "vyntem", nome: "Vyntenial", repo: "tonysantquees95-code/Vyntem", apk: "Vyntem.apk", pacote: "tech.vetorial.vyntem" },
   { id: "vspace", nome: "V-Space", repo: "tonysantquees95-code/v-space", apk: "V-Space.apk", pacote: "tech.vetorial.vspace" },
   { id: "drive", nome: "Vetorial Drive", repo: "tonysantquees95-code/vetorial-drive", apk: "VetorialDrive.apk", pacote: "tech.vetorial.drive" },

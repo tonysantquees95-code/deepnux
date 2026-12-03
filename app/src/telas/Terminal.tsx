@@ -87,7 +87,7 @@ export function Terminal() {
         </div>
       )}
       {erro && <p role="alert" className="text-sm text-erro">{erro}</p>}
-      <div ref={tela} aria-label="Tela do terminal" className={`min-h-0 flex-1 overflow-auto rounded-xl border border-borda bg-fundo p-2 ${aberto ? "" : "hidden"}`} style={{ minHeight: aberto ? 300 : 0 }} />
+      <div ref={tela} aria-label="Tela do terminal" className={`min-h-0 flex-1 overflow-auto rounded-xl border border-borda bg-[#070b12] p-2 ${aberto ? "" : "hidden"}`} style={{ minHeight: aberto ? 300 : 0 }} />
     </div>
   );
 }

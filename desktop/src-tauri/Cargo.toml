@@ -2,7 +2,7 @@
 name = "vynx-desktop"
 version = "1.0.0"
 edition = "2021"
-description = "Vynx OS para Windows (Tauri)"
+description = "DeepNux: seu espaço para desenvolver (Vetorial Tech)"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

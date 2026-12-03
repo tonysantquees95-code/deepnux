@@ -38,6 +38,12 @@
 - Nome visível: DeepNux. Identificadores continuam `vynx` (chaves do localStorage, `vynx-lab-`, `tech.vetorial.vynx`, instalador `VynxSetup.exe`): não renomeie, quebraria a atualização.
 - App novo: acrescente o id em `IdApp` e `TAMANHO` (`janelas.ts`), o ícone em `icones.tsx` (traço fino 1.8), a linha em `APPS` (`Casca.tsx`) e o `renderizar` em `App.tsx`. Cenários `casca-*` no teste visual. Ícone do app: `desktop/app-icon.png` (1024 px) e `src/marca/icone.png`.
 
+## Estúdio, Cenas e modo claro
+- Escolhas em `app/src/aparencia.ts` (puro, testado em `teste/aparencia.test.mjs`) e `estiloAtual.ts` (guarda em `vynx.aparencia`, aplica variáveis CSS no `:root` e as classes `claro`/`leve`). Tela: `telas/Estudio.tsx`, aberta pelo menu (não fica na barra). Cena troca cores, apps da barra e atalhos da mesa.
+- Cor nova na tela: use as variáveis do tema (`texto`, `painel`, `borda`…), nunca `white`/`black` fixos, senão quebra o modo claro.
+- Janelas: barra no formato do Linux Mint (título no centro; minimizar, maximizar, fechar à direita).
+- Atalhos do Pixo: `app/src/atalhos.ts`.
+
 ## Terminal embutido
 - `desktop/src-tauri/src/terminal.rs` (`terminal_abrir/escrever/fechar`): `wsl.exe -d vynx-lab-<nome> -u root -- script -qf /dev/null` (pty dentro do laboratório, argumentos sem espaço, nunca shell do Windows); a saída chega por eventos `terminal-saida`/`terminal-fim` e a tela é o xterm.js em `telas/Terminal.tsx`. Uma sessão por vez; o tamanho (colunas x linhas) vale da abertura: redimensionar a janela depois NÃO muda o `stty`. Demo em `ponte.ts` (`terminalOuvir`). Só dá para testar de verdade no Windows.
 

@@ -9,21 +9,22 @@ import { ponte } from "../ponte";
 import { labLigado, mandarAoTerminal, ouvirPixo } from "../pixoBus";
 import type { IdApp } from "../janelas";
 import { NO_LINUX } from "../sistema";
+import { ATALHOS } from "../atalhos";
 
 const QUADROS = import.meta.glob("../pixo/pixo_*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const quadrosDe = (h: Humor) => Object.keys(QUADROS).filter((k) => k.includes(`pixo_${h}_`)).sort().map((k) => QUADROS[k]!);
 const COR: Record<Humor, string> = { ok: "bg-ok", rodando: "bg-aviso", falhou: "bg-erro", dormindo: "bg-suave" };
 const lerToken = (): string => { try { return localStorage.getItem("vynx.github.token") ?? ""; } catch { return ""; } };
 
-function Pixo({ humor, tam }: { humor: Humor; tam: number }) {
+function Pixo({ humor, tam, animado }: { humor: Humor; tam: number; animado: boolean }) {
   const [i, setI] = useState(0);
   const quadros = quadrosDe(humor);
   useEffect(() => {
     setI(0);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!animado || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = window.setInterval(() => { if (document.visibilityState === "visible") setI((x) => x + 1); }, 220);
     return () => window.clearInterval(t);
-  }, [humor]);
+  }, [humor, animado]);
   return <img src={quadros[i % quadros.length]} alt="" width={tam} height={tam} className="shrink-0" draggable={false} />;
 }
 
@@ -39,7 +40,9 @@ async function lerBuilds(token: string): Promise<Builds> {
   return { quebrados: com("falhou"), rodando: com("rodando"), semDados: rs.filter((r) => r.erro).length, total: rs.length };
 }
 
-export function Ilha({ apps, abrirApp }: { apps: readonly { id: IdApp; rotulo: string }[]; abrirApp: (id: IdApp) => void }) {
+export function Ilha({ apps, abrirApp, compacta, animado }: { apps: readonly { id: IdApp; rotulo: string }[]; abrirApp: (id: IdApp) => void; compacta: boolean; animado: boolean }) {
+  const [atalhos, setAtalhos] = useState(false);
+  const [atalho, setAtalho] = useState("");
   const [aberta, setAberta] = useState(false);
   const [builds, setBuilds] = useState<Builds | null>(null);
   const [token, setToken] = useState(lerToken);
@@ -108,17 +111,17 @@ export function Ilha({ apps, abrirApp }: { apps: readonly { id: IdApp; rotulo: s
   return (
     <>
       <button type="button" onClick={() => setAberta((a) => !a)} aria-expanded={aberta} aria-haspopup="dialog" aria-label={`Pixo: ${s.titulo}. Mandar um pedido`}
-        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black text-sm font-semibold text-texto md:w-72 md:justify-start md:gap-3 md:pl-2 md:pr-4">
-        <Pixo humor={s.humor} tam={34} />
-        <span className="hidden min-w-0 flex-1 truncate text-left md:block">{s.titulo}</span>
-        <span aria-hidden className={`absolute bottom-0 right-0 h-2 w-2 shrink-0 rounded-full md:static ${COR[s.humor]}`} />
+        className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black text-sm font-semibold text-white ${compacta ? "" : "md:w-72 md:justify-start md:gap-3 md:pl-2 md:pr-4"}`}>
+        <Pixo humor={s.humor} tam={34} animado={animado} />
+        {!compacta && <span className="hidden min-w-0 flex-1 truncate text-left md:block">{s.titulo}</span>}
+        <span aria-hidden className={`absolute bottom-0 right-0 h-2 w-2 shrink-0 rounded-full ${compacta ? "" : "md:static"} ${COR[s.humor]}`} />
       </button>
       {aberta && createPortal(
         <div className="fixed inset-0 flex items-start justify-center p-2" style={{ zIndex: 9500 }}>
           <button type="button" aria-label="Fechar o Pixo" onClick={() => setAberta(false)} className="absolute inset-0 bg-black/60" />
           <div role="dialog" aria-label="Pixo" className="rolagem relative flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto rounded-3xl border border-borda bg-painel p-4">
             <div className="flex items-center gap-3">
-              <Pixo humor={s.humor} tam={56} />
+              <Pixo humor={s.humor} tam={56} animado={animado} />
               <div className="min-w-0 flex-1"><b className="block">{s.titulo}</b><span className="block break-words text-xs text-suave">{s.detalhe}</span></div>
               <button type="button" onClick={() => setAberta(false)} className="min-h-9 rounded-xl border border-borda px-3 text-sm">Fechar</button>
             </div>
@@ -139,6 +142,22 @@ export function Ilha({ apps, abrirApp }: { apps: readonly { id: IdApp; rotulo: s
                 <span className="text-xs text-suave">Use com o terminal livre, sem o Claude aberto. Digite sua senha se pedir e, ao terminar, feche e abra o app.</span>
               </div>
             )}
+            <div className="flex flex-col gap-2 border-t border-borda pt-3">
+              <button type="button" aria-expanded={atalhos} onClick={() => setAtalhos((v) => !v)} className="min-h-11 rounded-xl border border-borda px-4 text-sm font-bold text-texto">{atalhos ? "Esconder os atalhos" : "Atalhos do terminal"}</button>
+              {atalhos && <>
+                <p className="text-xs text-suave">Toque para ler. Dentro do Claude alguns mudam de função.</p>
+                <ul className="space-y-1.5">
+                  {ATALHOS.map((x) => (
+                    <li key={x.tecla} className="rounded-xl border border-borda bg-fundo">
+                      <button type="button" aria-expanded={atalho === x.tecla} onClick={() => setAtalho((v) => (v === x.tecla ? "" : x.tecla))} className="flex min-h-11 w-full flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 text-left text-sm">
+                        <kbd className="mono rounded-md border border-neon/50 px-2 py-0.5 text-xs text-neon">{x.tecla}</kbd><span>{x.titulo}</span>
+                      </button>
+                      {atalho === x.tecla && <p className="px-3 pb-3 text-xs text-suave">{x.texto}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </>}
+            </div>
             {resposta && <p role="alert" className="text-sm text-aviso">{resposta}</p>}
           </div>
         </div>,

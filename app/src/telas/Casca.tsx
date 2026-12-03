@@ -7,6 +7,8 @@ import { ponte } from "../ponte";
 import { Faixa } from "./Faixa";
 import { Ilha } from "./Ilha";
 import { NO_LINUX } from "../sistema";
+import { CENAS, naBarra, naMesa } from "../aparencia";
+import { irParaAba, mudar, useAparencia, type AbaDoEstudio } from "../estiloAtual";
 import { abertas, abrir, ajustarA, alternarMaximizada, ativa, fechar, focar, LARGURA_MINIMA_PARA_JANELAS, minimizar, mover, type Area, type IdApp, type Janela } from "../janelas";
 
 const TODOS: { id: IdApp; rotulo: string }[] = [
@@ -19,12 +21,12 @@ const TODOS: { id: IdApp; rotulo: string }[] = [
   { id: "documentos", rotulo: "Documentos" },
   { id: "vindex", rotulo: "Vindexial" },
   { id: "velox", rotulo: "Vixial Pro" },
+  { id: "estudio", rotulo: "Estúdio" },
   { id: "ajustes", rotulo: "Ajustes" },
 ];
 // no Linux ficam só as janelas que funcionam lá; as outras dependem do Windows
-const NO_LINUX_VALEM: IdApp[] = ["inicio", "terminal", "painel", "documentos", "ajustes"];
+const NO_LINUX_VALEM: IdApp[] = ["inicio", "terminal", "painel", "documentos", "estudio", "ajustes"];
 export const APPS = NO_LINUX ? TODOS.filter((a) => NO_LINUX_VALEM.includes(a.id)) : TODOS;
-const NO_FUNDO: IdApp = "ajustes";
 const rotuloDe = (id: IdApp): string => APPS.find((a) => a.id === id)!.rotulo;
 
 function dataEHora(d: Date, curta: boolean): string {
@@ -47,8 +49,8 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
   const [grade, setGrade] = useState(false);
   const [busca, setBusca] = useState("");
   const [menu, setMenu] = useState(false);
-  const [leve, setLeve] = useState(() => { try { return localStorage.getItem("vynx.leve") === "1"; } catch { return false; } });
-  const alternarLeve = () => setLeve((v) => { try { localStorage.setItem("vynx.leve", v ? "0" : "1"); } catch { /* sem guardar */ } return !v; });
+  const ap = useAparencia();
+  const alternarLeve = () => mudar((x) => ({ ...x, leve: !x.leve }));
   const abrirGrade = () => { setBusca(""); setMenu(false); setGrade((g) => !g); };
   const campoBusca = useRef<HTMLInputElement>(null);
   const [focarBusca, setFocarBusca] = useState(false);
@@ -99,14 +101,17 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
     alvo.addEventListener("pointermove", mexer); alvo.addEventListener("pointerup", soltar); alvo.addEventListener("pointercancel", soltar);
   };
 
+  const lado = { pequenos: 18, medios: 22, grandes: 28 }[ap.icones];
+  const caixa = ap.nomes ? "min-h-14 min-w-[68px] flex-col gap-0.5 px-1 text-[10px]" : { pequenos: "h-9 w-9", medios: "h-11 w-11", grandes: "h-14 w-14" }[ap.icones];
+  const comNomes = estreita || ap.nomes;
   const botao = (a: { id: IdApp; rotulo: string }) => {
     const foco = naFrente === a.id, aberta = abertas(lista, a.id);
     return (
       <button key={a.id} aria-label={a.rotulo} aria-current={foco ? "page" : undefined} title={a.rotulo}
         onClick={() => { setGrade(false); if (foco) setLista((l) => minimizar(l, a.id)); else setLista((l) => abrir(l, a.id, area)); }}
-        className={`relative flex shrink-0 items-center justify-center rounded-xl border ${estreita ? "min-h-14 min-w-[68px] flex-col gap-0.5 rounded-none border-transparent text-[10px]" : "h-11 w-11"} ${foco ? "border-neon bg-neon font-bold text-fundo" : aberta ? "border-neon/50 bg-fundo text-texto" : "border-transparent text-suave hover:bg-fundo hover:text-texto"}`}>
-        <IconeApp id={a.id} tam={estreita ? 22 : 22} />
-        {estreita && <span className="max-w-full truncate px-0.5">{a.rotulo}</span>}
+        className={`relative flex shrink-0 items-center justify-center rounded-xl border ${estreita ? "min-h-14 min-w-[68px] flex-col gap-0.5 rounded-none border-transparent text-[10px]" : caixa} ${foco ? "border-neon bg-neon font-bold text-fundo" : aberta ? "border-neon/50 bg-fundo text-texto" : "border-transparent text-suave hover:bg-fundo hover:text-texto"}`}>
+        <IconeApp id={a.id} tam={lado} />
+        {comNomes && <span className="max-w-full truncate px-0.5">{a.rotulo}</span>}
         {aberta && !foco && <span aria-hidden className={`absolute h-1 w-1 rounded-full bg-neon ${estreita ? "bottom-1" : "left-0.5 top-1/2 -translate-y-1/2"}`} />}
       </button>
     );
@@ -114,14 +119,17 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
   const classeFerramenta = estreita ? "flex min-h-14 min-w-[68px] shrink-0 flex-col items-center justify-center gap-0.5 text-[10px]" : "grid h-11 w-11 shrink-0 place-items-center rounded-xl";
   const ferramentas = (
     <>
-      <button aria-label="Aplicativos" aria-expanded={grade} title="Aplicativos" onClick={() => { setFocarBusca(false); abrirGrade(); }} className={`${classeFerramenta} ${grade ? "bg-neon/20" : "bg-white/5 hover:bg-white/10"}`}><Logo tam={estreita ? 32 : 40} />{estreita && <span>Apps</span>}</button>
-      <button aria-label="Buscar" title="Buscar" onClick={() => { setFocarBusca(true); setBusca(""); setMenu(false); setGrade(true); }} className={`${classeFerramenta} text-suave hover:bg-white/10 hover:text-texto`}><IconeBusca tam={22} />{estreita && <span>Buscar</span>}</button>
+      <button aria-label="Aplicativos" aria-expanded={grade} title="Aplicativos" onClick={() => { setFocarBusca(false); abrirGrade(); }} className={`${classeFerramenta} ${grade ? "bg-neon/20" : "bg-texto/5 hover:bg-texto/10"}`}><Logo tam={estreita ? 32 : 40} />{estreita && <span>Apps</span>}</button>
+      <button aria-label="Buscar" title="Buscar" onClick={() => { setFocarBusca(true); setBusca(""); setMenu(false); setGrade(true); }} className={`${classeFerramenta} text-suave hover:bg-texto/10 hover:text-texto`}><IconeBusca tam={22} />{estreita && <span>Buscar</span>}</button>
     </>
   );
-  const noDock = APPS.filter((a) => a.id !== NO_FUNDO);
+  const ids = APPS.map((a) => a.id);
+  const porId = (id: IdApp) => APPS.find((a) => a.id === id)!;
+  const noDock = naBarra(ap, ids, ids.filter((id) => abertas(lista, id))).map(porId);
+  const fundoDaBarra = ap.barra === "solida" ? "bg-painel" : "bg-painel/75 backdrop-blur";
   const dock = (
     <div className={estreita ? "order-3 shrink-0" : "order-3 flex shrink-0 justify-center px-3 pb-3 pt-1"}>
-      <nav aria-label="Seções" className={estreita ? "flex overflow-x-auto border-t border-borda bg-painel" : "rolagem flex max-w-full items-center gap-1 overflow-x-auto rounded-2xl border border-white/15 bg-painel/90 p-1.5 shadow-2xl shadow-black/50"}>
+      <nav aria-label="Seções" className={estreita ? `flex overflow-x-auto border-t border-borda ${fundoDaBarra}` : `rolagem flex max-w-full items-center gap-1 overflow-x-auto rounded-2xl border border-texto/15 ${fundoDaBarra} p-1.5 shadow-2xl shadow-black/30`}>
         {ferramentas}
         {!estreita && <span aria-hidden className="mx-1 h-8 w-px shrink-0 bg-borda" />}
         {noDock.map(botao)}
@@ -131,14 +139,14 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
   const achados = APPS.filter((a) => a.rotulo.toLowerCase().includes(busca.trim().toLowerCase()));
 
   return (
-    <div ref={raiz} className={`ceu relative flex h-full flex-col ${leve ? "leve" : ""}`}>
+    <div ref={raiz} className="ceu relative flex h-full flex-col">
       <header className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 sm:px-3">
         <div className="flex min-w-0 items-center gap-2">
           {tela.w >= 380 && <Logo tam={36} />}
-          <button aria-label="Abrir menu" aria-expanded={menu} title="Menu" onClick={() => { setGrade(false); setMenu((m) => !m); }} className="grid h-10 w-11 shrink-0 place-items-center rounded-xl border border-white/15 bg-painel text-texto"><IconeMenu tam={22} /></button>
+          <button aria-label="Abrir menu" aria-expanded={menu} title="Menu" onClick={() => { setGrade(false); setMenu((m) => !m); }} className="grid h-10 w-11 shrink-0 place-items-center rounded-xl border border-texto/15 bg-painel text-texto"><IconeMenu tam={22} /></button>
           {tela.w >= 1100 && <b className="truncate text-sm">DeepNux</b>}
         </div>
-        <Ilha apps={APPS} abrirApp={abrirApp} />
+        <Ilha apps={APPS} abrirApp={abrirApp} compacta={ap.pixo === "compacto" || ap.cena === "foco"} animado={ap.pixoAnimado && !ap.leve} />
         <div className="flex min-w-0 items-center justify-end gap-2 text-xs text-suave">
           {!NO_LINUX && tela.w >= 1200 && <Faixa />}
           {tela.w >= 360 && <button onClick={() => alternarCheia()} aria-label={cheia ? "Sair da tela cheia" : "Tela cheia"} aria-pressed={cheia} title={cheia ? "Sair da tela cheia (F11)" : "Tela cheia (F11)"} className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-borda text-texto"><IconeTelaCheia cheia={cheia} /></button>}
@@ -150,10 +158,13 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
       <div className="flex min-h-0 flex-1 flex-col">
         <div ref={areaRef} className="relative order-1 min-h-0 min-w-0 flex-1 overflow-hidden">
           <section aria-label="Mesa de trabalho" className="rolagem absolute inset-0 overflow-y-auto p-5" style={{ zIndex: 0 }}>
-            <img src={banner} alt="DeepNux, Vetorial Tech" className="marca-banner mx-auto mb-2 max-h-[34vh] w-full max-w-xl object-contain" />
-            <p className="mb-4 text-center text-sm text-suave">Mesa de trabalho · toque num atalho para abrir</p>
+            {ap.papel === "banner" && ap.cena !== "foco" && <img src={banner} alt="DeepNux, Vetorial Tech" className="marca-banner mx-auto mb-2 max-h-[34vh] w-full max-w-xl object-contain" />}
+            <p className="mb-3 text-center text-sm text-suave">Mesa de trabalho · toque num atalho para abrir</p>
+            <div role="radiogroup" aria-label="Cena" className="mb-4 flex flex-wrap justify-center gap-2">
+              {CENAS.map((x) => <button key={x.id} type="button" role="radio" aria-checked={ap.cena === x.id} onClick={() => mudar((v) => ({ ...v, cena: x.id }))} className={`min-h-9 rounded-full border px-4 text-xs ${ap.cena === x.id ? "border-neon bg-neon font-bold text-fundo" : "border-borda bg-painel/70 text-texto"}`}>{x.rotulo}</button>)}
+            </div>
             <div className="mx-auto grid max-w-3xl content-start justify-center gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(92px, 130px))" }}>
-              {APPS.map((a) => (
+              {naMesa(ap, ids).map(porId).map((a) => (
                 <button key={a.id} aria-label={`Abrir ${a.rotulo}`} onClick={() => abrirApp(a.id)}
                   className="relative flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-2xl border border-borda bg-painel/70 px-1 py-3 text-xs text-texto hover:border-neon/60">
                   <span className="text-neon"><IconeApp id={a.id} tam={34} /></span>
@@ -192,8 +203,8 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
                     <span aria-hidden className="w-[92px] shrink-0" />
                     <span className="min-w-0 flex-1 truncate text-center text-sm font-bold text-texto">{rotuloDe(j.id)}</span>
                     <div className="flex w-[92px] shrink-0 items-center justify-end gap-1">
-                      <button aria-label={`Minimizar ${rotuloDe(j.id)}`} title="Minimizar" onClick={() => setLista((l) => minimizar(l, j.id))} className="grid h-7 w-7 place-items-center rounded-full text-texto hover:bg-white/10"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h8" /></svg></button>
-                      <button aria-label={`${j.max ? "Restaurar" : "Maximizar"} ${rotuloDe(j.id)}`} title={j.max ? "Restaurar" : "Maximizar"} onClick={() => setLista((l) => alternarMaximizada(l, j.id))} className="grid h-7 w-7 place-items-center rounded-full text-texto hover:bg-white/10"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.5 3.5h3v3M12.5 3.5L9 7M6.5 12.5h-3v-3M3.5 12.5L7 9" /></svg></button>
+                      <button aria-label={`Minimizar ${rotuloDe(j.id)}`} title="Minimizar" onClick={() => setLista((l) => minimizar(l, j.id))} className="grid h-7 w-7 place-items-center rounded-full text-texto hover:bg-texto/10"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h8" /></svg></button>
+                      <button aria-label={`${j.max ? "Restaurar" : "Maximizar"} ${rotuloDe(j.id)}`} title={j.max ? "Restaurar" : "Maximizar"} onClick={() => setLista((l) => alternarMaximizada(l, j.id))} className="grid h-7 w-7 place-items-center rounded-full text-texto hover:bg-texto/10"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.5 3.5h3v3M12.5 3.5L9 7M6.5 12.5h-3v-3M3.5 12.5L7 9" /></svg></button>
                       <button aria-label={`Fechar ${rotuloDe(j.id)}`} title="Fechar" onClick={() => setLista((l) => fechar(l, j.id))} className="grid h-7 w-7 place-items-center rounded-full"><span className="grid h-6 w-6 place-items-center rounded-full bg-neon text-fundo"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg></span></button>
                     </div>
                   </div>
@@ -205,7 +216,7 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
         </div>
         {dock}
       </div>
-      {menu && <Menu apps={APPS} abrirApp={abrirApp} fechar={() => setMenu(false)} leve={leve} alternarLeve={alternarLeve} cheia={cheia} alternarCheia={() => alternarCheia()} usuario={usuario} />}
+      {menu && <Menu apps={APPS} abrirApp={abrirApp} fechar={() => setMenu(false)} leve={ap.leve} alternarLeve={alternarLeve} abrirEstudio={(aba: AbaDoEstudio) => { irParaAba(aba); abrirApp("estudio"); }} cheia={cheia} alternarCheia={() => alternarCheia()} usuario={usuario} />}
     </div>
   );
 }

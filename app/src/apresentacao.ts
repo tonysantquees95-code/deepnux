@@ -13,6 +13,7 @@ const TOUR_LINUX: PassoDoTour[] = [
   { icone: "laboratorio", titulo: "Pixo, no alto da tela", texto: "A ilha do Pixo avisa quando um build falha e leva os seus pedidos direto ao terminal.", como: ["Toque no Pixo, escreva o que quer e toque em Enviar.", "O Claude pede permissão antes de alterar algo: leia antes de aceitar.", "Para atualizar o DeepNux, toque no Pixo e em Atualizar o DeepNux."] },
   { icone: "painel", titulo: "Painel Dev", texto: "Veja os seus repositórios do GitHub, as builds que quebraram e os últimos resultados.", como: ["O token fica só neste computador, nunca vai para os servidores da Vetorial."] },
   { icone: "documentos", titulo: "Documentos", texto: "Vindexial (PDF e documentos) numa janela do DeepNux.", como: ["Conte o que achou em Ajustes › Enviar feedback."] },
+  { icone: "documentos", titulo: "Estúdio e Cenas", texto: "Deixe a tela do seu jeito e troque de ambiente com um toque.", como: ["Abra o menu no alto e toque em Estúdio.", "Na mesa, escolha a cena: Tudo, Programar, Testar ou Foco.", "No Pixo há uma lista de atalhos do terminal."] },
 ];
 
 const TOUR_WINDOWS: PassoDoTour[] = [
@@ -22,6 +23,7 @@ const TOUR_WINDOWS: PassoDoTour[] = [
   { icone: "android", titulo: "Emulador de Android", texto: "Teste os apps Android num celular virtual, sem instalar no telefone. O DeepNux baixa e prepara tudo para você.", como: ["Abra a aba Android e aceite a licença.", "Toque em Preparar emulador (baixa uns 3 GB, só uma vez).", "Crie um celular virtual, ligue e instale um app."] },
   { icone: "painel", titulo: "Painel Dev", texto: "Veja os seus repositórios do GitHub, as builds que quebraram e os últimos resultados, num lugar só.", como: ["Cole o seu token do GitHub uma vez.", "O token fica só neste computador, nunca vai para os servidores da Vetorial."] },
   { icone: "documentos", titulo: "Ferramentas da suíte", texto: "Vindexial (PDF e documentos) e Vixial Pro (navegador) já têm atalho aqui, e o app Arquivos mostra os seus projetos. Em cima você vê o uso do processador, da placa de vídeo e da memória.", como: ["Toque na faixa do topo para ver detalhes e liberar memória.", "F11 liga e desliga a tela cheia."] },
+  { icone: "documentos", titulo: "Estúdio e Cenas", texto: "Deixe a tela do seu jeito e troque de ambiente com um toque.", como: ["Abra o menu no alto e toque em Estúdio.", "Na mesa, escolha a cena: Tudo, Programar, Testar ou Foco.", "No Pixo há uma lista de atalhos do terminal."] },
   { icone: "foguete", titulo: "Fase de testes", texto: "O DeepNux está no começo. Estão a caminho: atualizador de drivers, Vetorial Office e a versão em ISO para instalar como sistema.", como: ["Conte o que achou em Ajustes › Enviar feedback."] },
 ];
 

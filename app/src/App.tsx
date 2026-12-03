@@ -4,7 +4,8 @@ import { lerVisto, NOVIDADES, novasDesde, ultimoId } from "./novidades";
 import { Apresentacao } from "./telas/Apresentacao";
 import { Novidades } from "./telas/Novidades";
 import { Inicio } from "./telas/Inicio";
-import { Casca } from "./telas/Casca";
+import { APPS, Casca } from "./telas/Casca";
+import { Estudio } from "./telas/Estudio";
 import { Laboratorio } from "./telas/Laboratorio";
 import { Terminal } from "./telas/Terminal";
 import { Android } from "./telas/Android";
@@ -36,6 +37,7 @@ export default function App() {
       if (id === "terminal") return <Terminal />;
       if (id === "android") return <Android />;
       if (id === "painel") return <PainelDev aoMudarConexao={() => setGithub(temToken())} />;
+      if (id === "estudio") return <Estudio apps={APPS} />;
       if (id === "arquivos") return <Arquivos ir={abrirApp} />;
       if (id === "documentos") return <Documentos />;
       if (id === "vindex" || id === "velox") return <Externo id={id} />;

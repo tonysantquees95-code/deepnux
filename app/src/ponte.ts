@@ -1,6 +1,7 @@
 // Ponte com o Windows (Tauri). No navegador e no teste visual vale o modo de demonstração, que só mexe na memória.
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { claudeDeDemonstracao } from "./claudeDemo";
 import { PREFIXO, type EstadoWsl } from "./laboratorio";
 import type { Metricas } from "./metricas";
 import type { EstadoLd, EstadoAndroid, ProgressoAndroid, PerfilId } from "./android";
@@ -34,6 +35,18 @@ export interface Ponte {
   terminalFechar(): Promise<void>;
   /** Recebe a saída do terminal; devolve a função que para de ouvir. */
   terminalOuvir(aoSaida: (bytes: Uint8Array) => void, aoFim: () => void): Promise<() => void>;
+  // Claude ao vivo (só Linux)
+  claudeProjetos(): Promise<string[]>;
+  claudeAbrir(vez: number, projeto: string, modo: string, modelo: string, retomar: string | null, equipe: boolean): Promise<void>;
+  claudeEnviar(linha: string): Promise<void>;
+  claudeFechar(): Promise<void>;
+  claudeOuvir(aoLinha: (vez: number, linha: string) => void, aoFim: (vez: number, motivo: string) => void): Promise<() => void>;
+  claudePlugins(): Promise<string>;
+  claudeInstalarPlugin(id: string): Promise<void>;
+  previaLigar(projeto: string): Promise<string>;
+  previaDesligar(): Promise<void>;
+  tradutorEstado(): Promise<boolean>;
+  traduzir(texto: string): Promise<string>;
   // Atualização por dentro
   atualizarBaixar(url: string, tamanho: number, sha256: string): Promise<void>;
   atualizarProgresso(): Promise<EstadoAtualizacao>;
@@ -75,6 +88,21 @@ const real: Ponte = {
   terminalAbrir: (nome, colunas, linhas) => invoke("terminal_abrir", { nome, colunas, linhas }),
   terminalEscrever: (dados) => invoke("terminal_escrever", { dados }),
   terminalFechar: () => invoke("terminal_fechar"),
+  claudeProjetos: () => invoke("claude_projetos"),
+  claudeAbrir: (vez, projeto, modo, modelo, retomar, equipe) => invoke("claude_abrir", { vez, projeto, modo, modelo, retomar, equipe }),
+  claudeEnviar: (linha) => invoke("claude_enviar", { linha }),
+  claudeFechar: () => invoke("claude_fechar"),
+  claudeOuvir: async (aoLinha, aoFim) => {
+    const a = await listen<[number, string]>("claude-linha", (e) => aoLinha(...e.payload));
+    const b = await listen<[number, string]>("claude-fim", (e) => aoFim(...e.payload));
+    return () => { a(); b(); };
+  },
+  claudePlugins: () => invoke("claude_plugins"),
+  claudeInstalarPlugin: (id) => invoke("claude_instalar_plugin", { id }),
+  previaLigar: (projeto) => invoke("previa_ligar", { projeto }),
+  previaDesligar: () => invoke("previa_desligar"),
+  tradutorEstado: () => invoke("tradutor_estado"),
+  traduzir: (texto) => invoke("traduzir", { texto }),
   terminalOuvir: async (aoSaida, aoFim) => {
     const a = await listen<number[]>("terminal-saida", (e) => aoSaida(new Uint8Array(e.payload)));
     const b = await listen("terminal-fim", () => aoFim());
@@ -157,6 +185,7 @@ function demo(): Ponte {
     pastaAbrir: async () => { /* só no Windows */ },
     importarOuvir: async (aoLinha) => { ouvintes.importar = aoLinha; return () => { ouvintes.importar = undefined; }; },
     abrirLink: async (url) => { window.open(url, "_blank", "noopener"); },
+    ...claudeDeDemonstracao(),
     terminalAbrir: async (nome) => { ouvintes.saida = ouvintes.saida ?? (() => {}); setTimeout(() => ouvintes.saida?.(txt(nome === "local" ? "Terminal de demonstração.\r\nvoce@computador:~$ " : `Terminal de demonstração do laboratório ${nome}.\r\nNo Windows isto é o Linux de verdade.\r\nroot@${nome}:~# `)), 50); },
     terminalEscrever: async (dados) => { ouvintes.saida?.(txt(dados.replace(/\r/g, "\r\n"))); },
     terminalFechar: async () => { ouvintes.fim?.(); },

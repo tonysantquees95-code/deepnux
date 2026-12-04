@@ -47,6 +47,12 @@
 ## Terminal embutido
 - `desktop/src-tauri/src/terminal.rs` (`terminal_abrir/escrever/fechar`): `wsl.exe -d vynx-lab-<nome> -u root -- script -qf /dev/null` (pty dentro do laboratório, argumentos sem espaço, nunca shell do Windows); a saída chega por eventos `terminal-saida`/`terminal-fim` e a tela é o xterm.js em `telas/Terminal.tsx`. Uma sessão por vez; o tamanho (colunas x linhas) vale da abertura: redimensionar a janela depois NÃO muda o `stty`. Demo em `ponte.ts` (`terminalOuvir`). Só dá para testar de verdade no Windows.
 
+## Claude ao vivo (só Linux)
+- Tela `telas/ClaudeAoVivo.tsx`, lógica pura em `claude.ts` (testada em `teste/claude.test.mjs`), parte nativa em `desktop/src-tauri/src/claude.rs`: roda o `claude` com `stream-json`, sem shell, recusa root e só aceita modo/modelo/projeto conhecidos. Projetos = pastas com git em `~/vetorial`.
+- Nunca use `--dangerously-skip-permissions`. O gancho PreToolUse responde "ask" para `git commit/push` e `gh release/merge`, mesmo com o Bash liberado nas configurações. É uma trava por texto do comando, não uma caixa de areia.
+- Prévia: `npm run dev` (ou `http.server`) do projeto na porta 4321 (está no CSP `frame-src`). Tradução: `traduzir.py` (CTranslate2 + modelo Argos) em `~/.local/share/deepnux/tradutor`, instalada pelo Terminal.
+- Demonstração: `claudeDemo.ts`; cenários `claude-*` no teste visual.
+
 ## Entrada (Vetorial ID)
 - O app abre na tela `telas/Entrar.tsx` (e-mail e senha do Vetorial ID, `app: "vynx"`); sessão em `localStorage "vynx.sessao"` (`conta.ts`). Administrador: `GET /id/github` (servidor) entrega o token de LEITURA do GitHub e o Painel Dev já abre conectado. Sair (Ajustes › Conta) apaga sessão e token. Teste visual: cenário `entrar` (modo `sem-conta`).
 

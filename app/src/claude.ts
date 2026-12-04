@@ -95,6 +95,30 @@ export function ler(e: Estado, linha: string): Estado {
   return e;
 }
 
+// ---------- formatação do que o Claude escreve ----------
+export type Trecho = { tipo: "texto" | "negrito" | "codigo"; texto: string };
+export type Bloco = { tipo: "bloco"; texto: string } | { tipo: "linha" | "titulo"; trechos: Trecho[] };
+const trechosDe = (l: string): Trecho[] => l.split(/(`[^`]+`|\*\*(?:(?!\*\*).)+\*\*)/).filter(Boolean).map((p): Trecho =>
+  p.length > 2 && p.startsWith("`") && p.endsWith("`") ? { tipo: "codigo", texto: p.slice(1, -1) }
+    : p.length > 4 && p.startsWith("**") && p.endsWith("**") ? { tipo: "negrito", texto: p.slice(2, -2).replace(/`/g, "") }
+      : { tipo: "texto", texto: p });
+/** Markdown simples: negrito, código, títulos e listas. O resto passa como veio. */
+export function formatar(t: string): Bloco[] {
+  const saida: Bloco[] = [];
+  let codigo: string[] | null = null;
+  for (const l of t.split("\n")) {
+    if (l.trim().startsWith("```")) {
+      if (codigo) { saida.push({ tipo: "bloco", texto: codigo.join("\n") }); codigo = null; } else codigo = [];
+    } else if (codigo) codigo.push(l);
+    else {
+      const titulo = /^#{1,6}\s+(.*)$/.exec(l);
+      saida.push(titulo ? { tipo: "titulo", trechos: trechosDe(titulo[1]!) } : { tipo: "linha", trechos: trechosDe(l.replace(/^(\s*)[-*]\s+/, "$1• ")) });
+    }
+  }
+  if (codigo) saida.push({ tipo: "bloco", texto: codigo.join("\n") });
+  return saida;
+}
+
 // ---------- o que vai para o Claude (uma linha de JSON cada) ----------
 export const iniciar = (): string => JSON.stringify({ type: "control_request", request_id: "inicio", request: { subtype: "initialize", hooks: { PreToolUse: [{ matcher: "Bash", hookCallbackIds: ["cofre"] }] } } });
 export const mensagem = (t: string): string => JSON.stringify({ type: "user", message: { role: "user", content: t }, parent_tool_use_id: null, session_id: "default" });

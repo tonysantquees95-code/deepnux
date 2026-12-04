@@ -74,3 +74,12 @@ test("tradutor local preserva código e marcadores", () => {
   try { saida = execFileSync("python3", ["-I", "-c", prova, py], { encoding: "utf8" }); } catch (e) { if (e.code === "ENOENT") return; throw e; }
   assert.equal(saida.replace(/\r/g, ""), "- RUN `npm test` NOW. THEN STOP.\n```\nkeep me\n```");
 });
+
+test("o texto do Claude aparece formatado, sem asteriscos soltos", () => {
+  const b = c.formatar("## Pendências\n10. **Renomear os repositórios:** antes\n- rode `git pull`\n```\n**cru**\n```\n2 * 3 e a**b");
+  assert.deepEqual(b.map((x) => x.tipo), ["titulo", "linha", "linha", "bloco", "linha"]);
+  assert.deepEqual(b[1].trechos, [{ tipo: "texto", texto: "10. " }, { tipo: "negrito", texto: "Renomear os repositórios:" }, { tipo: "texto", texto: " antes" }]);
+  assert.deepEqual(b[2].trechos, [{ tipo: "texto", texto: "• rode " }, { tipo: "codigo", texto: "git pull" }]);
+  assert.equal(b[3].texto, "**cru**");
+  assert.deepEqual(b[4].trechos, [{ tipo: "texto", texto: "2 * 3 e a**b" }]);
+});

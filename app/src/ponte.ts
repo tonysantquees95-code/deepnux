@@ -40,6 +40,7 @@ export interface Ponte {
   claudeAbrir(vez: number, projeto: string, modo: string, modelo: string, retomar: string | null, equipe: boolean): Promise<void>;
   claudeEnviar(linha: string): Promise<void>;
   claudeFechar(): Promise<void>;
+  memoriaAtualizar(): Promise<boolean>;
   claudeOuvir(aoLinha: (vez: number, linha: string) => void, aoFim: (vez: number, motivo: string) => void): Promise<() => void>;
   claudePlugins(): Promise<string>;
   claudeInstalarPlugin(id: string): Promise<void>;
@@ -92,6 +93,7 @@ const real: Ponte = {
   claudeAbrir: (vez, projeto, modo, modelo, retomar, equipe) => invoke("claude_abrir", { vez, projeto, modo, modelo, retomar, equipe }),
   claudeEnviar: (linha) => invoke("claude_enviar", { linha }),
   claudeFechar: () => invoke("claude_fechar"),
+  memoriaAtualizar: () => invoke("memoria_atualizar"),
   claudeOuvir: async (aoLinha, aoFim) => {
     const a = await listen<[number, string]>("claude-linha", (e) => aoLinha(...e.payload));
     const b = await listen<[number, string]>("claude-fim", (e) => aoFim(...e.payload));

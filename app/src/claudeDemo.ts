@@ -1,7 +1,7 @@
 // Claude de mentira para o navegador e o teste visual: mesmas mensagens do Claude Code, sem chamar ninguém.
 import type { Ponte } from "./ponte";
 
-type Parte = Pick<Ponte, "claudeProjetos" | "claudeAbrir" | "claudeEnviar" | "claudeFechar" | "claudeOuvir" | "claudePlugins" | "claudeInstalarPlugin" | "previaLigar" | "previaDesligar" | "tradutorEstado" | "traduzir">;
+type Parte = Pick<Ponte, "claudeProjetos" | "claudeAbrir" | "claudeEnviar" | "claudeFechar" | "claudeOuvir" | "claudePlugins" | "claudeInstalarPlugin" | "previaLigar" | "previaDesligar" | "tradutorEstado" | "traduzir" | "memoriaAtualizar">;
 export function claudeDeDemonstracao(): Parte {
   let vez = 0, ouvir: ((v: number, l: string) => void) | undefined;
   const feitos = new Set<string>();
@@ -10,6 +10,7 @@ export function claudeDeDemonstracao(): Parte {
   const fim = (t: string, ms: number) => { manda({ type: "assistant", message: { content: [{ type: "text", text: t }] } }, ms); manda({ type: "result", session_id: "00000000-0000-4000-8000-000000000000" }, ms + 20); };
   return {
     claudeProjetos: async () => ["", "vindex", "vynx"],
+    memoriaAtualizar: async () => true,
     claudeAbrir: async (v) => { vez = v; },
     claudeEnviar: async (linha) => {
       const m = JSON.parse(linha);
@@ -22,7 +23,7 @@ export function claudeDeDemonstracao(): Parte {
       usa("a1", "Write", { file_path: "/projeto/app/pedido.tsx", content: "<main class=\"pedido\">\n  <input name=\"cliente\" />\n</main>" }, "a", 80);
       usa("b1", "Edit", { file_path: "/projeto/app/textos.ts", new_string: "titulo: \"Novo pedido\"" }, "b", 90);
       if (pedido.includes("devagar")) return;
-      fim("Pronto. Role, toque e digite na prévia.", 900);
+      fim("Pronto. Role, toque e digite na **prévia**.\n- Tela `pedido.tsx` criada", 900);
     },
     claudeFechar: async () => { vez++; },
     claudeOuvir: async (aoLinha) => { ouvir = aoLinha; return () => { ouvir = undefined; }; },

@@ -62,6 +62,19 @@ fn memoria(base: &Path) -> Option<PathBuf> {
     [base.join("vetorial-cerebro"), base.to_path_buf()].into_iter().find(|p| p.join("ESTADO.md").is_file())
 }
 
+/// Baixa a versão nova do Second Mind antes de cada pedido. Só avança (`--ff-only`), nunca pede senha e desiste em 15 s.
+/// Ok(true) = conferido; Ok(false) = não há cópia com git para atualizar.
+pub fn atualizar_memoria() -> Result<bool, String> {
+    let Some(c) = memoria(&casa()?.join("vetorial")) else { return Ok(false) };
+    puxar(&c)
+}
+fn puxar(c: &Path) -> Result<bool, String> {
+    if !c.join(".git").exists() { return Ok(false); }
+    let mut g = Command::new("timeout");
+    g.args(["15", "git", "-C"]).arg(c).args(["pull", "--ff-only", "--quiet"]).env("GIT_TERMINAL_PROMPT", "0");
+    saida_de(g, "Não consegui atualizar a memória").map(|_| true)
+}
+
 pub fn argumentos(modo: &str, modelo: &str, retomar: Option<&str>, equipe: bool, cerebro: Option<&Path>) -> Result<Vec<String>, String> {
     if !modo_valido(modo) { return Err("Modo inválido".into()); }
     if !modelo_valido(modelo) { return Err("Modelo inválido".into()); }
@@ -69,7 +82,7 @@ pub fn argumentos(modo: &str, modelo: &str, retomar: Option<&str>, equipe: bool,
     if equipe { regras.push_str(EQUIPE); }
     let mut a: Vec<String> = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--permission-prompt-tool", "stdio", "--permission-mode", modo, "--model", modelo].iter().map(|s| s.to_string()).collect();
     if let Some(c) = cerebro {
-        regras.push_str(&format!(" Antes de mexer em um app, leia {}/ESTADO.md; ao terminar, atualize o item como o CLAUDE.md de lá manda.", c.display()));
+        regras.push_str(&format!(" Antes de mexer em um app, leia {}/ESTADO.md; ao terminar, atualize o item como o CLAUDE.md de lá manda. Se perguntarem onde paramos ou o que falta, leia o ESTADO.md de novo antes de responder: ele muda entre um pedido e outro.", c.display()));
         a.push(format!("--add-dir={}", c.display()));
     }
     a.push(format!("--append-system-prompt={regras}"));
@@ -207,6 +220,27 @@ mod testes {
         assert!(a.contains("--permission-prompt-tool stdio") && a.contains("subagentes") && !a.contains("dangerously") && !a.contains("--resume"));
         assert!(argumentos("bypassPermissions", "sonnet", None, false, None).is_err());
         assert!(argumentos("plan", "opus", Some("x"), false, None).is_err());
+    }
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn memoria_puxa_a_versao_nova() {
+        let d = std::env::temp_dir().join(format!("dn-memoria-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let git = |onde: &Path, a: &[&str]| assert!(Command::new("git").arg("-C").arg(onde).args(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]).args(a).status().unwrap().success());
+        let (origem, copia) = (d.join("origem"), d.join("copia"));
+        std::fs::create_dir_all(&origem).unwrap();
+        assert_eq!(puxar(&origem), Ok(false));
+        git(&origem, &["init", "-q"]);
+        std::fs::write(origem.join("ESTADO.md"), "velho").unwrap();
+        git(&origem, &["add", "."]); git(&origem, &["commit", "-qm", "1"]);
+        git(&d, &["clone", "-q", "origem", "copia"]);
+        std::fs::write(origem.join("ESTADO.md"), "novo").unwrap();
+        git(&origem, &["commit", "-qam", "2"]);
+        assert_eq!(puxar(&copia), Ok(true));
+        assert_eq!(std::fs::read_to_string(copia.join("ESTADO.md")).unwrap(), "novo");
+        std::fs::remove_dir_all(&origem).unwrap();
+        assert!(puxar(&copia).is_err());
+        std::fs::remove_dir_all(&d).unwrap();
     }
     #[test]
     fn plano_da_previa_acha_o_site() {

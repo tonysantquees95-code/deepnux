@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { ponte } from "../ponte";
 import { IconeMenu } from "../icones";
 import {
-  APROVADO, INSTALAR_TRADUTOR, MODELOS, MODOS, comandoDe, controle, descrever, falar, guardar, iniciar, ler, lerPlugins, mensagem, negar, nomeDoProjeto, pareceIngles, pedir, permitir, precisaDoOk, responderGancho, vazio,
-  type Comando, type Conversa, type Estado, type Modelo, type Modo, type Pedido, type Pixo, type Plugin,
+  APROVADO, INSTALAR_TRADUTOR, MODELOS, MODOS, comandoDe, controle, descrever, falar, formatar, guardar, iniciar, ler, lerPlugins, mensagem, negar, nomeDoProjeto, pareceIngles, pedir, permitir, precisaDoOk, responderGancho, vazio,
+  type Comando, type Conversa, type Estado, type Modelo, type Modo, type Pedido, type Pixo, type Plugin, type Trecho,
 } from "../claude";
 import { mandarAoTerminal } from "../pixoBus";
 import type { IdApp } from "../janelas";
@@ -32,6 +32,14 @@ function Boneco({ cor, ativo, tam }: { cor: string; ativo: boolean; tam: number 
       <rect x="21" y="29" width="8" height="6" rx="3" fill="#5de6ff" /><rect x="35" y="29" width="8" height="6" rx="3" fill="#5de6ff" />
     </svg>
   );
+}
+
+const Trechos = ({ lista }: { lista: Trecho[] }) => <>{lista.map((t, i) => t.tipo === "negrito" ? <b key={i}>{t.texto}</b> : t.tipo === "codigo" ? <code key={i} className="mono rounded bg-fundo px-1 text-[0.9em]">{t.texto}</code> : t.texto)}</>;
+/** Texto do Claude formatado só com elementos do React (nunca HTML montado). */
+function Formatado({ texto }: { texto: string }) {
+  return <>{formatar(texto).map((b, i) => b.tipo === "bloco"
+    ? <pre key={i} className="mono rolagem my-1 overflow-x-auto rounded-lg bg-fundo p-2 text-[11px] whitespace-pre">{b.texto}</pre>
+    : <div key={i} className={`min-h-[1lh] ${b.tipo === "titulo" ? "font-bold" : ""}`}><Trechos lista={b.trechos} /></div>)}</>;
 }
 
 function CartaoDoPixo({ p }: { p: Pixo }) {
@@ -96,6 +104,7 @@ export function ClaudeAoVivo({ abrirApp }: { abrirApp: (id: IdApp) => void }) {
   const [vista, setVista] = useState<"web" | "linux" | "celular">("celular");
   const [recarga, setRecarga] = useState(0);
   const vez = useRef(0), aberto = useRef(false), seqControle = useRef(0), traduzindo = useRef(false);
+  const preparando = useRef(false);
   const campo = useRef<HTMLInputElement>(null);
   const rolo = useRef<HTMLDivElement>(null);
 
@@ -147,7 +156,14 @@ export function ClaudeAoVivo({ abrirApp }: { abrirApp: (id: IdApp) => void }) {
   };
 
   const mandar = async (t: string) => {
-    setErro("");
+    if (preparando.current) return;
+    preparando.current = true; setErro("");
+    const antes = vez.current;
+    // memória nova antes de cada pedido; sem internet o pedido segue, com aviso
+    const falha = await ponte.memoriaAtualizar().then(() => "", (x) => String(x));
+    preparando.current = false;
+    if (antes !== vez.current) return; // trocou de conversa ou saiu da tela enquanto atualizava
+    if (falha) aviso(`${falha.slice(0, 200)}. Pendências podem estar desatualizadas.`);
     try {
       if (!aberto.current) {
         const v = ++vez.current;
@@ -232,7 +248,7 @@ export function ClaudeAoVivo({ abrirApp }: { abrirApp: (id: IdApp) => void }) {
             {!estado.falas.length && <p className="text-sm text-suave">Escreva o que quer criar ou mudar. Os Pixos mostram aqui o que estão fazendo.</p>}
             {estado.falas.map((f) => (
               <div key={f.id} className={`max-w-[92%] shrink-0 whitespace-pre-wrap break-words rounded-2xl border border-borda px-3 py-2 text-sm ${f.de === "eu" ? "self-end bg-neon/15" : f.de === "aviso" ? "text-aviso" : ""}`}>
-                {f.traducao || f.texto}
+                {f.de === "claude" ? <Formatado texto={f.traducao || f.texto} /> : f.texto}
                 {f.traducao && <details className="mt-1 text-xs text-suave"><summary className="cursor-pointer">Ver o original em inglês</summary>{f.texto}</details>}
               </div>
             ))}

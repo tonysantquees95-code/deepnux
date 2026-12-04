@@ -30,8 +30,8 @@ export interface Aparencia extends Escolhas {
 
 const FORA_DA_BARRA: IdApp[] = ["ajustes", "estudio"];
 const FAVS: Record<Cena, IdApp[]> = {
-  tudo: ["inicio", "claude", "laboratorio", "terminal", "android", "arquivos", "painel", "documentos", "vindex", "velox"],
-  programar: ["inicio", "claude", "laboratorio", "terminal", "arquivos", "painel", "velox"],
+  tudo: ["inicio", "claude", "entrada", "laboratorio", "terminal", "android", "arquivos", "painel", "documentos", "vindex", "velox"],
+  programar: ["inicio", "claude", "entrada", "laboratorio", "terminal", "arquivos", "painel", "velox"],
   testar: ["android", "painel", "arquivos", "terminal"],
   foco: ["terminal", "documentos"],
 };

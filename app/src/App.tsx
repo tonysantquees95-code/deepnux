@@ -15,6 +15,7 @@ import { Externo } from "./telas/Externo";
 import { PainelDev } from "./telas/PainelDev";
 import { Ajustes } from "./telas/Ajustes";
 import { ClaudeAoVivo } from "./telas/ClaudeAoVivo";
+import { Entrada } from "./telas/Entrada";
 import { Entrar } from "./telas/Entrar";
 import { sair, sessaoGuardada, type Sessao } from "./conta";
 
@@ -36,6 +37,7 @@ export default function App() {
       if (id === "inicio") return <Inicio ir={abrirApp} githubConectado={github} />;
       if (id === "laboratorio") return <Laboratorio />;
       if (id === "claude") return <ClaudeAoVivo abrirApp={abrirApp} />;
+      if (id === "entrada") return <Entrada />;
       if (id === "terminal") return <Terminal />;
       if (id === "android") return <Android />;
       if (id === "painel") return <PainelDev aoMudarConexao={() => setGithub(temToken())} />;

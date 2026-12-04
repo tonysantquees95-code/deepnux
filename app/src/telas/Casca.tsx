@@ -14,6 +14,7 @@ import { abertas, abrir, ajustarA, alternarMaximizada, ativa, fechar, focar, LAR
 const TODOS: { id: IdApp; rotulo: string }[] = [
   { id: "inicio", rotulo: "Início" },
   { id: "claude", rotulo: "Claude ao vivo" },
+  { id: "entrada", rotulo: "Caixa de entrada" },
   { id: "laboratorio", rotulo: "Laboratório" },
   { id: "terminal", rotulo: "Terminal" },
   { id: "android", rotulo: "Android" },
@@ -26,8 +27,8 @@ const TODOS: { id: IdApp; rotulo: string }[] = [
   { id: "ajustes", rotulo: "Ajustes" },
 ];
 // no Linux ficam só as janelas que funcionam lá; as outras dependem do Windows
-const NO_LINUX_VALEM: IdApp[] = ["inicio", "claude", "terminal", "painel", "documentos", "estudio", "ajustes"];
-export const APPS = NO_LINUX ? TODOS.filter((a) => NO_LINUX_VALEM.includes(a.id)) : TODOS.filter((a) => a.id !== "claude");
+const NO_LINUX_VALEM: IdApp[] = ["inicio", "claude", "entrada", "terminal", "painel", "documentos", "estudio", "ajustes"];
+export const APPS = NO_LINUX ? TODOS.filter((a) => NO_LINUX_VALEM.includes(a.id)) : TODOS.filter((a) => a.id !== "claude" && a.id !== "entrada");
 const rotuloDe = (id: IdApp): string => APPS.find((a) => a.id === id)!.rotulo;
 
 function dataEHora(d: Date, curta: boolean): string {

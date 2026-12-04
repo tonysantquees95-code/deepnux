@@ -10,6 +10,7 @@ import { labLigado, mandarAoTerminal, ouvirPixo } from "../pixoBus";
 import type { IdApp } from "../janelas";
 import { NO_LINUX } from "../sistema";
 import { ATALHOS } from "../atalhos";
+import { listar, MUDOU } from "../entrada";
 
 const QUADROS = import.meta.glob("../pixo/pixo_*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const quadrosDe = (h: Humor) => Object.keys(QUADROS).filter((k) => k.includes(`pixo_${h}_`)).sort().map((k) => QUADROS[k]!);
@@ -51,7 +52,19 @@ export function Ilha({ apps, abrirApp, compacta, animado }: { apps: readonly { i
   const [texto, setTexto] = useState("");
   const [resposta, setResposta] = useState("");
   const campo = useRef<HTMLInputElement>(null);
-  const s = situacao(builds, !!token);
+  const [chegou, setChegou] = useState(0);
+  const base = situacao(builds, !!token);
+  // build quebrado continua em primeiro lugar; fora isso o Pixo avisa o que chegou na Caixa de entrada
+  const s = chegou && base.humor !== "falhou" ? { ...base, titulo: `Chegou do celular (${chegou})`, detalhe: "Veio do celular. Nada abre sozinho." } : base;
+  useEffect(() => {
+    if (!NO_LINUX) return;
+    let vivo = true;
+    const olhar = () => { if (document.visibilityState === "visible") void listar().then((c) => { if (vivo) setChegou(c.itens.length); }).catch(() => { if (vivo) setChegou(0); }); };
+    olhar();
+    const t = window.setInterval(olhar, 60_000);
+    window.addEventListener(MUDOU, olhar);
+    return () => { vivo = false; window.clearInterval(t); window.removeEventListener(MUDOU, olhar); };
+  }, []);
 
   useEffect(() => ouvirPixo(() => setLab(labLigado())), []);
   useEffect(() => {
@@ -125,6 +138,7 @@ export function Ilha({ apps, abrirApp, compacta, animado }: { apps: readonly { i
               <div className="min-w-0 flex-1"><b className="block">{s.titulo}</b><span className="block break-words text-xs text-suave">{s.detalhe}</span></div>
               <button type="button" onClick={() => setAberta(false)} className="min-h-9 rounded-xl border border-borda px-3 text-sm">Fechar</button>
             </div>
+            {chegou > 0 && <button type="button" onClick={() => { setAberta(false); abrirApp("entrada"); }} className="min-h-11 shrink-0 rounded-xl border border-neon/60 px-3 text-sm font-bold text-neon">Abrir a Caixa de entrada ({chegou})</button>}
             <div role="radiogroup" aria-label="Para onde vai o texto" className="flex gap-2">
               {opcao("claude", "Novo pedido ao Claude")}
               {opcao("digitar", "Digitar no terminal")}

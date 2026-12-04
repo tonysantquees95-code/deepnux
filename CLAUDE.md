@@ -53,6 +53,9 @@
 - Prévia: `npm run dev` (ou `http.server`) do projeto na porta 4321 (está no CSP `frame-src`). Tradução: `traduzir.py` (CTranslate2 + modelo Argos) em `~/.local/share/deepnux/tradutor`, instalada pelo Terminal.
 - Demonstração: `claudeDemo.ts`; cenários `claude-*` no teste visual.
 
+## Caixa de entrada (só Linux)
+- Tela `telas/Entrada.tsx`, lógica em `entrada.ts`, gravação em `desktop/src-tauri/src/entrada.rs` (Downloads/DeepNux; nunca sobrescreve; só abre sozinho os tipos da lista `ABRE`; não acrescente tipo que executa). Servidor: `vetorial-servidor` `servidor/src/entrada/` (só administrador, 25 MB, 100 MB, 7 dias). O Pixo olha a caixa a cada 60 s. Demo: `localStorage "vynx.demo.entrada"`.
+
 ## Entrada (Vetorial ID)
 - O app abre na tela `telas/Entrar.tsx` (e-mail e senha do Vetorial ID, `app: "vynx"`); sessão em `localStorage "vynx.sessao"` (`conta.ts`). Administrador: `GET /id/github` (servidor) entrega o token de LEITURA do GitHub e o Painel Dev já abre conectado. Sair (Ajustes › Conta) apaga sessão e token. Teste visual: cenário `entrar` (modo `sem-conta`).
 

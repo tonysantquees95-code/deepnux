@@ -27,6 +27,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-04 | Caixa de entrada no Linux: o que o celular manda aparece numa janela e vai para Downloads/DeepNux (pacote 1.0.6) | `app/src/telas/Entrada.tsx`, `app/src/entrada.ts`, `desktop/src-tauri/src/entrada.rs` |
 | 2026-12-09 | Painel Dev interno com os nomes novos (Mayvis AI, Vlop Clean, RoyalHub); saem V-Space, Voxix e Vetogoshi; entram Brazzuca e Aetheris. Teste `nomes.test.mjs` barra nome antigo em texto visível (igual ao dos outros repositórios) | `app/src/github.ts`, `app/src/android.ts`, `app/teste/nomes.test.mjs` |
 | 2026-12-04 | Claude ao vivo atualiza o vetorial-cerebro (`git pull --ff-only`) antes de cada pedido e mostra o texto formatado | `claude.rs`, `claude.ts`, `ClaudeAoVivo.tsx` |
 | 2026-12-04 | Claude ao vivo no Linux: Claude Code dentro do DeepNux, Pixos em paralelo, prévia na porta 4321, commit só com ok, tradutor local opcional | `app/src/claude.ts`, `app/src/telas/ClaudeAoVivo.tsx`, `desktop/src-tauri/src/claude.rs`, `traduzir.py` |

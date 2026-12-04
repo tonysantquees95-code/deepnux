@@ -7,6 +7,10 @@ const semWsl = JSON.stringify({ instalado: false });
 const andPronto = JSON.stringify({ preparado: true, celulares: ["vynx-celular"], ligado: true, pronto: true });
 const andCelular = JSON.stringify({ preparado: true, celulares: [] });
 const andDesligado = JSON.stringify({ preparado: true, celulares: ["vynx-celular", "vynx-tablet"] });
+const caixa = JSON.stringify([
+  { id: "a1", nome: "comprovante-de-entrega.pdf", tipo: "arquivo", bytes: 482113, criado: Date.now() - 60e3 },
+  { id: "a2", nome: "Link", tipo: "link", bytes: 28, criado: Date.now() - 3600e3, texto: "https://vetorial.tech/ideias" },
+]);
 const comLab = JSON.stringify({ instalado: true, distros: [{ nome: "Ubuntu", estado: "Running", versao: 2 }, { nome: "vynx-lab-teste", estado: "Stopped", versao: 2 }] });
 
 export default {
@@ -23,6 +27,7 @@ export default {
     ...(modo === "android-desligado" ? { "vynx.demo.android": andDesligado } : {}),
     ...(modo === "com-lab" ? { "vynx.demo.wsl": comLab } : {}),
     ...(modo === "linux" ? { "vynx.demo.sistema": "linux" } : {}),
+    ...(modo === "caixa" ? { "vynx.demo.sistema": "linux", "vynx.demo.entrada": caixa } : {}),
     ...(modo === "claro" ? { "vynx.demo.sistema": "linux", "vynx.aparencia": JSON.stringify({ modo: "claro", nomes: true, icones: "grandes" }) } : {}),
     ...(modo === "com-projetos" ? { "vynx.demo.wsl": comLab, "vynx.demo.projetos": JSON.stringify(["venus-core", "vindex", "vortex", "voxix", "vynx"]), "vynx.demo.velox": "1" } : {}),
     ...(modo === "ld-sem" ? { "vynx.demo.ld": JSON.stringify({ instalado: false }) } : {}),
@@ -86,6 +91,10 @@ export default {
     ["ld-pronto", "ld-pronto", async (p, a) => { await a.aba(p, "Android"); await p.getByRole("heading", { name: "Testar um app" }).waitFor(); await p.getByRole("button", { name: "Testar" }).first().waitFor(); }],
     ["painel-dev-conectado", "painel-conectado", async (p, a) => { await a.aba(p, "Painel Dev"); await p.getByRole("region", { name: "Resumo" }).waitFor(); await p.getByText("Builds quebrados").first().waitFor(); await p.getByRole("button", { name: /^RoyalHub/ }).click(); await p.getByRole("region", { name: "Versões" }).waitFor(); }],
     ["feedback", "normal", async (p, a) => { await a.aba(p, "Ajustes"); await p.getByRole("button", { name: "Enviar feedback" }).click(); await p.getByText(/^FEEDBACK/).waitFor(); await p.waitForTimeout(300); }],
+    ["entrada-vazia", "linux", async (p, a) => { await a.aba(p, "Caixa de entrada"); await p.getByText("Nada por aqui", { exact: false }).waitFor(); }],
+    ["entrada-itens", "caixa", async (p, a) => { await a.aba(p, "Caixa de entrada"); await p.getByText("comprovante-de-entrega.pdf").waitFor(); await p.getByText("https://vetorial.tech/ideias").waitFor(); await p.getByRole("button", { name: "Apagar" }).first().click(); await p.getByRole("button", { name: "Apagar de vez?" }).waitFor(); }],
+    ["entrada-receber", "caixa", async (p, a) => { await a.aba(p, "Caixa de entrada"); await p.getByRole("button", { name: "Abrir", exact: true }).click(); await p.getByRole("region", { name: "Já recebidos" }).waitFor(); }],
+    ["entrada-pixo", "caixa", async (p) => { await p.getByRole("button", { name: /^Pixo: Chegou do celular/ }).click(); await p.getByRole("button", { name: /Abrir a Caixa de entrada/ }).click(); await p.getByRole("region", { name: "Janela Caixa de entrada" }).waitFor(); }],
     ["claude-vazio", "linux", async (p, a) => { await a.aba(p, "Claude ao vivo"); await p.getByRole("button", { name: "Ligar a prévia" }).waitFor(); }],
     ["claude-pixos", "linux", async (p, a) => { await a.aba(p, "Claude ao vivo"); await p.getByLabel("Seu pedido").fill("crie a tela devagar"); await p.getByRole("button", { name: "Pedir", exact: true }).click(); await p.getByText("Pixo dos textos").waitFor(); }],
     ["claude-ok", "linux", async (p, a) => { await a.aba(p, "Claude ao vivo"); await p.getByLabel("Seu pedido").fill("crie a tela"); await p.getByRole("button", { name: "Pedir", exact: true }).click(); await p.getByText("Pronto. Role, toque").waitFor(); await p.getByRole("button", { name: "OK, testar e subir" }).click(); await p.getByRole("group", { name: "Pedido de permissão" }).waitFor(); await p.getByText("Você dá o ok?", { exact: false }).waitFor(); }],

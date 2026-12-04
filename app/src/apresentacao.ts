@@ -2,7 +2,7 @@
 // Mudou o texto dos termos: suba VERSAO_DOS_TERMOS e a pessoa aceita de novo.
 import type { NomeTour } from "./icones.tsx";
 import { NO_LINUX } from "./sistema.ts";
-export const VERSAO_DOS_TERMOS = 4;
+export const VERSAO_DOS_TERMOS = 5;
 const CHAVE_TERMOS = "vynx.termos";
 const CHAVE_TOUR = "vynx.tour";
 
@@ -10,6 +10,7 @@ export interface PassoDoTour { icone: NomeTour; titulo: string; texto: string; c
 
 const TOUR_LINUX: PassoDoTour[] = [
   { icone: "terminal", titulo: "DeepNux no Linux", texto: "Aqui o DeepNux roda direto no seu computador: o terminal, o Claude e o Painel Dev num lugar só.", como: ["Em Terminal, toque em Conectar.", "O que rodar ali mexe nos seus arquivos de verdade."] },
+  { icone: "entrada", titulo: "Caixa de entrada", texto: "Mandou no celular, chegou no DeepNux. O que vier passa pelo servidor da Vetorial até este computador baixar.", como: ["Abra a Caixa de entrada na barra de baixo.", "Nada abre sozinho: toque em Abrir ou em Copiar texto."] },
   { icone: "claude", titulo: "Claude ao vivo", texto: "Peça em português, veja os Pixos trabalhando e teste a prévia antes de aprovar.", como: ["Escolha o projeto, escreva o pedido e toque em Pedir.", "Commit e envio só saem com o seu ok.", "Escreva modo, modelo ou plugins para abrir as opções."] },
   { icone: "laboratorio", titulo: "Pixo, no alto da tela", texto: "A ilha do Pixo avisa quando um build falha e leva os seus pedidos direto ao terminal.", como: ["Toque no Pixo, escreva o que quer e toque em Enviar.", "O Claude pede permissão antes de alterar algo: leia antes de aceitar.", "Para atualizar o DeepNux, toque no Pixo e em Atualizar o DeepNux."] },
   { icone: "painel", titulo: "Painel Dev", texto: "Veja os seus repositórios do GitHub, as builds que quebraram e os últimos resultados.", como: ["O token fica só neste computador, nunca vai para os servidores da Vetorial."] },
@@ -47,7 +48,7 @@ const TROCAS_LINUX: Record<number, { titulo: string; texto: string }> = {
   1: { titulo: "2. Terminal sem isolamento", texto: "No Linux o terminal do DeepNux é o do seu computador, com o seu usuário. Tudo o que você ou o Claude rodarem ali pode ler, alterar e apagar os seus arquivos. Não há laboratório isolado: leia cada pedido de permissão e tenha cópia do que é importante." },
   3: { titulo: "4. Programas de terceiros", texto: "O Claude Code é da Anthropic, tem os próprios termos e só é instalado se você pedir e confirmar no terminal. O que você escreve no Claude ao vivo e os arquivos que ele lê vão para a Anthropic, pela sua conta. Plugins e o tradutor local (Argos/CTranslate2) são de terceiros e só são instalados se você pedir." },
   4: { titulo: "5. Uso responsável", texto: "Você é responsável pelo que executa no seu computador. É proibido usar o DeepNux para atacar sistemas de terceiros, espalhar código malicioso ou qualquer atividade ilegal." },
-  5: { titulo: "6. Privacidade", texto: "O DeepNux não envia o conteúdo dos seus arquivos nem dos seus repositórios para a Vetorial Tech. Só o feedback que você escolher enviar e a verificação de novas versões passam pelo nosso servidor." },
+  5: { titulo: "6. Privacidade", texto: "O DeepNux não envia o conteúdo dos seus arquivos nem dos seus repositórios para a Vetorial Tech. Pelo nosso servidor passam o feedback que você escolher enviar, a verificação de novas versões e o que você mandar para a Caixa de entrada (guardado até este computador baixar, no máximo 7 dias)." },
   6: { titulo: "7. Garantias", texto: "O DeepNux é oferecido como está, sem garantia de funcionamento contínuo. A Vetorial Tech não se responsabiliza por perdas de dados causadas por comandos executados no seu computador." },
 };
 export const TERMOS = NO_LINUX ? TERMOS_WINDOWS.map((t, i) => TROCAS_LINUX[i] ?? t) : TERMOS_WINDOWS;

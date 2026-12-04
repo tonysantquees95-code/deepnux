@@ -41,6 +41,10 @@ export interface Ponte {
   claudeEnviar(linha: string): Promise<void>;
   claudeFechar(): Promise<void>;
   memoriaAtualizar(): Promise<boolean>;
+  // Caixa de entrada (só Linux): grava em Downloads/DeepNux e devolve o nome que ficou
+  entradaSalvar(nome: string, dados: Uint8Array): Promise<string>;
+  /** Abre o arquivo se for de um tipo seguro (senão, só a pasta e devolve false). Nome vazio = a pasta. */
+  entradaAbrir(nome: string): Promise<boolean>;
   claudeOuvir(aoLinha: (vez: number, linha: string) => void, aoFim: (vez: number, motivo: string) => void): Promise<() => void>;
   claudePlugins(): Promise<string>;
   claudeInstalarPlugin(id: string): Promise<void>;
@@ -94,6 +98,8 @@ const real: Ponte = {
   claudeEnviar: (linha) => invoke("claude_enviar", { linha }),
   claudeFechar: () => invoke("claude_fechar"),
   memoriaAtualizar: () => invoke("memoria_atualizar"),
+  entradaSalvar: (nome, dados) => invoke("entrada_salvar", dados, { headers: { nome: encodeURIComponent(nome) } }),
+  entradaAbrir: (nome) => invoke("entrada_abrir", { nome }),
   claudeOuvir: async (aoLinha, aoFim) => {
     const a = await listen<[number, string]>("claude-linha", (e) => aoLinha(...e.payload));
     const b = await listen<[number, string]>("claude-fim", (e) => aoFim(...e.payload));
@@ -186,6 +192,8 @@ function demo(): Ponte {
     projetosListar: async () => { try { return JSON.parse(localStorage.getItem("vynx.demo.projetos") ?? "[]"); } catch { return []; } },
     pastaAbrir: async () => { /* só no Windows */ },
     importarOuvir: async (aoLinha) => { ouvintes.importar = aoLinha; return () => { ouvintes.importar = undefined; }; },
+    entradaSalvar: async (nome) => nome,
+    entradaAbrir: async (nome) => !/\.(sh|desktop)$/i.test(nome),
     abrirLink: async (url) => { window.open(url, "_blank", "noopener"); },
     ...claudeDeDemonstracao(),
     terminalAbrir: async (nome) => { ouvintes.saida = ouvintes.saida ?? (() => {}); setTimeout(() => ouvintes.saida?.(txt(nome === "local" ? "Terminal de demonstração.\r\nvoce@computador:~$ " : `Terminal de demonstração do laboratório ${nome}.\r\nNo Windows isto é o Linux de verdade.\r\nroot@${nome}:~# `)), 50); },

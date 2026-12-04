@@ -44,6 +44,7 @@ export const NOVIDADES: Novidade[] = [
   { id: 37, data: "2026-12-04", tipo: "novo", titulo: "Claude ao vivo", texto: "No Linux, converse com o Claude Code dentro do DeepNux: os Pixos mostram o trabalho, você testa a prévia ao lado e o commit só sai com o seu ok. O botão Instalar tradutor traduz as respostas em inglês no próprio computador, sem gastar tokens." },
   { id: 38, data: "2026-12-04", tipo: "correcao", titulo: "Pendências em dia e texto formatado", texto: "No Claude ao vivo, o DeepNux atualiza o Second Mind antes de cada pedido e avisa se não conseguir. Negrito, listas e código aparecem formatados, sem asteriscos soltos." },
   { id: 39, data: "2026-12-09", tipo: "correcao", titulo: "Nomes novos no Painel Dev", texto: "O Painel Dev do DeepNux agora usa os nomes atuais dos apps (Mayvis AI, Vlop Clean, RoyalHub). Saíram da lista os apps que não são mais usados e entraram o Brazzuca e o Aetheris." },
+  { id: 40, data: "2026-12-09", tipo: "novo", titulo: "Caixa de entrada", texto: "No Linux, o que você mandar do celular aparece numa janela: toque em Abrir ou em Copiar texto. Fica em Downloads/DeepNux e sai do servidor depois de baixado ou em 7 dias." },
 ];
 
 export const ROTULO: Record<TipoNovidade, string> = { novo: "Novo", melhoria: "Melhorou", correcao: "Corrigido" };

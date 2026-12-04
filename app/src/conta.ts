@@ -8,7 +8,7 @@ const CHAVE_TOKEN_GITHUB = "vynx.github.token";
 export const SITE_DA_CONTA = `${SERVIDOR}/conta.html`;
 
 export interface Sessao { token: string; email: string; nome: string; admin: boolean }
-export class ErroConta extends Error { constructor(mensagem: string, public codigo = "") { super(mensagem); } }
+export class ErroConta extends Error { codigo: string; constructor(mensagem: string, codigo = "") { super(mensagem); this.codigo = codigo; } }
 
 export function sessaoGuardada(): Sessao | null {
   try { const s = JSON.parse(localStorage.getItem(CHAVE_SESSAO) ?? "null") as Sessao | null; return s && typeof s.token === "string" && s.token ? s : null; } catch { return null; }

@@ -5,6 +5,7 @@
 mod android;
 mod atualizar;
 mod claude;
+mod entrada;
 mod ldplayer;
 mod metricas;
 mod terminal;
@@ -387,6 +388,17 @@ fn claude_fechar() { claude::fechar() }
 #[tauri::command]
 async fn memoria_atualizar() -> Result<bool, String> { tauri::async_runtime::spawn_blocking(claude::atualizar_memoria).await.map_err(|e| e.to_string())? }
 #[tauri::command]
+fn entrada_salvar(app: tauri::AppHandle, pedido: tauri::ipc::Request<'_>) -> Result<String, String> {
+    let tauri::ipc::InvokeBody::Raw(dados) = pedido.body() else { return Err("Pedido inválido.".into()) };
+    let nome = pedido.headers().get("nome").and_then(|v| v.to_str().ok()).ok_or("Falta o nome do arquivo.")?;
+    entrada::salvar(&pasta_da_entrada(&app)?, &entrada::decodificar(nome), dados)
+}
+#[tauri::command]
+fn entrada_abrir(app: tauri::AppHandle, nome: String) -> Result<bool, String> { entrada::abrir(&pasta_da_entrada(&app)?, &nome) }
+fn pasta_da_entrada(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    Ok(app.path().download_dir().map_err(|e| format!("Não achei a pasta de downloads: {e}"))?.join("DeepNux"))
+}
+#[tauri::command]
 async fn claude_plugins() -> Result<String, String> { tauri::async_runtime::spawn_blocking(claude::plugins).await.map_err(|e| e.to_string())? }
 #[tauri::command]
 async fn claude_instalar_plugin(id: String) -> Result<(), String> { tauri::async_runtime::spawn_blocking(move || claude::instalar_plugin(&id)).await.map_err(|e| e.to_string())? }
@@ -401,7 +413,7 @@ async fn traduzir(texto: String) -> Result<String, String> { tauri::async_runtim
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![estado_wsl, criar_laboratorio, descartar_laboratorio, abrir_terminal, instalar_claude, importar_projetos, importar_cancelar, metricas, liberar_ram, ld_estado, ld_ligar, ld_desligar, ld_testar, projetos_listar, pasta_abrir, externo_instalado, externo_abrir, tela_cheia, tela_cheia_estado, abrir_link, android_estado, android_progresso, android_preparar, android_criar, android_ligar, android_desligar, android_instalar, android_captura, atualizar_baixar, atualizar_progresso, atualizar_instalar, terminal_abrir, terminal_escrever, terminal_fechar, claude_projetos, claude_abrir, claude_enviar, claude_fechar, claude_plugins, claude_instalar_plugin, previa_ligar, previa_desligar, tradutor_estado, traduzir, memoria_atualizar])
+        .invoke_handler(tauri::generate_handler![estado_wsl, criar_laboratorio, descartar_laboratorio, abrir_terminal, instalar_claude, importar_projetos, importar_cancelar, metricas, liberar_ram, ld_estado, ld_ligar, ld_desligar, ld_testar, projetos_listar, pasta_abrir, externo_instalado, externo_abrir, tela_cheia, tela_cheia_estado, abrir_link, android_estado, android_progresso, android_preparar, android_criar, android_ligar, android_desligar, android_instalar, android_captura, atualizar_baixar, atualizar_progresso, atualizar_instalar, terminal_abrir, terminal_escrever, terminal_fechar, claude_projetos, claude_abrir, claude_enviar, claude_fechar, claude_plugins, claude_instalar_plugin, previa_ligar, previa_desligar, tradutor_estado, traduzir, memoria_atualizar, entrada_salvar, entrada_abrir])
         .on_window_event(|w, e| { if w.label() == "main" && matches!(e, tauri::WindowEvent::Destroyed) { claude::fechar(); claude::desligar_previa(); } })
         .run(tauri::generate_context!())
         .expect("erro ao abrir o DeepNux");

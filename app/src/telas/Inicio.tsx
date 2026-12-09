@@ -45,7 +45,7 @@ export function Inicio({ ir, githubConectado }: { ir: (a: Aba) => void; githubCo
         <button onClick={() => ir("documentos")} className={cartao}>
           <span className="text-neon"><IconeApp id="documentos" tam={32} /></span>
           <b className="mt-2 block text-lg">Documentos</b>
-          <span className="text-sm text-suave">Vindexial: PDF, Word e Excel numa janela do DeepNux.</span>
+          <span className="text-sm text-suave">Vlop Clean: PDF, Word e Excel numa janela do DeepNux.</span>
         </button>
       </div>
       {!NO_LINUX && <section className="rounded-2xl border border-dashed border-borda p-5" aria-label="Em breve">

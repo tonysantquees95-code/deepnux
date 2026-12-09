@@ -43,6 +43,7 @@ export const NOVIDADES: Novidade[] = [
   { id: 36, data: "2026-12-02", tipo: "correcao", titulo: "Vindexial volta a aparecer", texto: "O Painel Dev e a aba Android voltam a achar a versão do Vindexial e o arquivo do Vixial, e o aviso de leitura incompleta deixa de aparecer por causa disso." },
   { id: 37, data: "2026-12-04", tipo: "novo", titulo: "Claude ao vivo", texto: "No Linux, converse com o Claude Code dentro do DeepNux: os Pixos mostram o trabalho, você testa a prévia ao lado e o commit só sai com o seu ok. O botão Instalar tradutor traduz as respostas em inglês no próprio computador, sem gastar tokens." },
   { id: 38, data: "2026-12-04", tipo: "correcao", titulo: "Pendências em dia e texto formatado", texto: "No Claude ao vivo, o DeepNux atualiza o Second Mind antes de cada pedido e avisa se não conseguir. Negrito, listas e código aparecem formatados, sem asteriscos soltos." },
+  { id: 39, data: "2026-12-09", tipo: "correcao", titulo: "Nomes novos no Painel Dev", texto: "O Painel Dev do DeepNux agora usa os nomes atuais dos apps (Mayvis AI, Vlop Clean, RoyalHub). Saíram da lista os apps que não são mais usados e entraram o Brazzuca e o Aetheris." },
 ];
 
 export const ROTULO: Record<TipoNovidade, string> = { novo: "Novo", melhoria: "Melhorou", correcao: "Corrigido" };

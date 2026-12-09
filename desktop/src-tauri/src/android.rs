@@ -268,7 +268,7 @@ pub fn desligar() -> Result<(), String> {
     if e.status.success() { Ok(()) } else { Err("Não consegui desligar o emulador".into()) }
 }
 
-/// APK de repositório privado (a Valeny AI): endereço da API do GitHub para um arquivo de release da conta, que só baixa com o token.
+/// APK de repositório privado (a Mayvis AI): endereço da API do GitHub para um arquivo de release da conta, que só baixa com o token.
 pub fn url_asset_valida(u: &str) -> bool {
     u.strip_prefix("https://api.github.com/repos/tonysantquees95-code/").and_then(|r| r.split_once("/releases/assets/"))
         .map(|(repo, id)| !repo.is_empty() && repo.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')) && !id.is_empty() && id.chars().all(|c| c.is_ascii_digit()))

@@ -50,5 +50,5 @@ test("versões: pega a última e a anterior, ignora rascunho, release sem arquiv
   assert.equal(v[0].arquivos[0].nome, "App.apk");
   assert.deepEqual(lerVersoes({}), []);
   assert.equal(tamanhoLegivel(3145728), "3.0 MB");
-  assert.ok(APPS_DO_PAINEL.length >= 10 && APPS_DO_PAINEL.every((a) => /^tonysantquees95-code\/[\w.-]+$/.test(a.repo)));
+  assert.ok(APPS_DO_PAINEL.length >= 9 && !APPS_DO_PAINEL.some((a) => ["voxix", "vspace", "vetogoshi"].includes(a.id)) && APPS_DO_PAINEL.some((a) => a.id === "brazzuca") && APPS_DO_PAINEL.some((a) => a.id === "aetheris") && APPS_DO_PAINEL.every((a) => /^tonysantquees95-code\/[\w.-]+$/.test(a.repo)));
 });

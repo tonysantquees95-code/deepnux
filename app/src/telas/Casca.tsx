@@ -20,7 +20,7 @@ const TODOS: { id: IdApp; rotulo: string }[] = [
   { id: "arquivos", rotulo: "Arquivos" },
   { id: "painel", rotulo: "Painel Dev" },
   { id: "documentos", rotulo: "Documentos" },
-  { id: "vindex", rotulo: "Vindexial" },
+  { id: "vindex", rotulo: "Vlop Clean" },
   { id: "velox", rotulo: "Vixial Pro" },
   { id: "estudio", rotulo: "Estúdio" },
   { id: "ajustes", rotulo: "Ajustes" },

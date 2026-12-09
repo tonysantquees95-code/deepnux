@@ -29,16 +29,28 @@ function Pixo({ humor, tam, animado }: { humor: Humor; tam: number; animado: boo
   return <img src={quadros[i % quadros.length]} alt="" width={tam} height={tam} className="shrink-0" draggable={false} />;
 }
 
-async function lerBuilds(token: string): Promise<Builds> {
-  const rs = await Promise.all(APPS_DO_PAINEL.map(async (app): Promise<ResumoApp> => {
+/** Última leitura boa de cada app: uma falha passageira do GitHub não vira "Leitura incompleta". */
+const ULTIMAS = new Map<string, ResumoApp["rodadas"]>();
+const esperar = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
+
+async function lerApp(app: ResumoApp["app"], token: string): Promise<ResumoApp> {
+  for (let tentativa = 0; tentativa < 2; tentativa++) {
     try {
       const r = await fetch(`${API_GITHUB}/repos/${app.repo}/actions/runs?per_page=8`, { headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}` } });
-      if (!r.ok) throw new Error();
-      return { app, versao: null, rodadas: lerRodadas(await r.json()), erro: false };
-    } catch { return { app, versao: null, rodadas: [], erro: true }; }
-  }));
+      if (r.ok) { const rodadas = lerRodadas(await r.json()); ULTIMAS.set(app.id, rodadas); return { app, versao: null, rodadas, erro: false }; }
+      if (r.status === 401 || r.status === 403 || r.status === 404) break; // token sem acesso ou limite do GitHub: repetir não adianta
+    } catch { /* sem rede agora: tenta mais uma vez */ }
+    await esperar(800);
+  }
+  const guardadas = ULTIMAS.get(app.id);
+  return guardadas ? { app, versao: null, rodadas: guardadas, erro: false } : { app, versao: null, rodadas: [], erro: true };
+}
+
+async function lerBuilds(token: string): Promise<Builds> {
+  const rs = await Promise.all(APPS_DO_PAINEL.map((app) => lerApp(app, token)));
   const com = (e: string) => rs.filter((r) => estadoDoApp(r) === e).map((r) => r.app.nome);
-  return { quebrados: com("falhou"), rodando: com("rodando"), semDados: rs.filter((r) => r.erro).length, total: rs.length };
+  const sem = rs.filter((r) => r.erro).map((r) => r.app.nome);
+  return { quebrados: com("falhou"), rodando: com("rodando"), semDados: sem.length, semResposta: sem, total: rs.length };
 }
 
 export function Ilha({ apps, abrirApp, compacta, animado }: { apps: readonly { id: IdApp; rotulo: string }[]; abrirApp: (id: IdApp) => void; compacta: boolean; animado: boolean }) {
@@ -73,6 +85,7 @@ export function Ilha({ apps, abrirApp, compacta, animado }: { apps: readonly { i
   }, []);
   useEffect(() => {
     setBuilds(null);
+    ULTIMAS.clear();
     if (!token) return;
     let vivo = true;
     const ler = () => { if (document.visibilityState === "visible") void lerBuilds(token).then((b) => { if (vivo) setBuilds(b); }); };

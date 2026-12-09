@@ -24,7 +24,8 @@
 - Tarefas longas (preparar, instalar APK) rodam numa thread e a tela acompanha por `android_progresso`. Só uma tarefa por vez.
 - APK: só de release da conta (`url_apk_valida`), pacote só `tech.vetorial.*`. App novo na suíte: acrescente em `APPS_ANDROID` (`android.ts`) com repositório, nome do APK e `appId`. Imagem do sistema: `IMAGEM` (Android 35, x86_64). Celulares: `vynx-celular|pequeno|tablet`.
 - Demonstração (navegador e teste visual): `localStorage "vynx.demo.android"` = `{preparado, celulares, ligado, pronto}`. Mudou a interface do plugin? Ajuste `ponte.ts`.
-- Só dá para testar de verdade no Windows com virtualização ligada (WHPX/Hyper-V).
+- Linux (`cfg(not(windows))` no mesmo `android.rs`): tudo em `~/.local/share/deepnux/android` (`raiz_no_linux`), JDK em `.tar.gz` e ferramentas em `.zip` (`unzip`, com `python3 -m zipfile` de reserva; `tornar_executavel` devolve o `x` dos programas), `curl` do sistema, emulador solto em grupo próprio (`process_group(0)`), aceleração = KVM (`/dev/kvm` abrível; o aviso mostra `sudo apt install qemu-kvm …` e `adduser $USER kvm`), fotos em `~/Imagens/DeepNux`. Só o emulador oficial: no Linux a aba não tem o seletor LDPlayer e `testar.ts` usa só ele. Mudou algo no Windows? Confira o ramo do Linux (constantes `EXE_*`, `URL_*`).
+- Só dá para testar de verdade com virtualização ligada (Windows: WHPX/Hyper-V; Linux: KVM).
 
 ## LDPlayer e "Testar no Android"
 - `desktop/src-tauri/src/ldplayer.rs`: acha o `ldconsole.exe` (C:\LDPlayer\LDPlayer9 etc.), cria a instância "Vynx" (2 núcleos, 2 GB, 540x960; nunca mexe nas outras), liga e espera o Android (`list2`), `installapp` e `runapp`. O Vynx NÃO instala o LDPlayer (terceiro, licença própria): a tela leva ao site. Andamento pelo mesmo `android_progresso`. Lógica pura testada (`ler_lista`, `candidatos`).
@@ -64,9 +65,13 @@
 
 ## Faixa de uso, tela cheia, Arquivos e apps da suíte
 - Faixa no topo (`telas/Faixa.tsx`, lógica pura em `metricas.ts`): CPU/RAM vêm de kernel32 e a GPU de um `typeperf` ligado (`desktop/src-tauri/src/metricas.rs`); `liberar_ram` encolhe o próprio Vynx e, só se a pessoa marcar, encerra labs `vynx-lab-*` ligados. Nunca mexe em programas de fora.
+- Faixa no Linux: fica no canto de cima à direita, logo abaixo da data (`Casca.tsx`, versão `miudo`; abaixo de 640 px vai para uma linha própria sob a barra), sem botão Liberar. CPU de `/proc/stat`, RAM de `/proc/meminfo` (usada = total − disponível), GPU de `gpu_busy_percent` (AMD) ou `nvidia-smi -l 2` (NVIDIA); placa Intel não informa e mostra "—". Funções puras com teste em `metricas.rs`.
 - Tela cheia (`tela_cheia` no `main.rs`, F11 e botão no topo): abre assim na primeira vez, a escolha fica em `vynx.telacheia`.
 - Arquivos (`telas/Arquivos.tsx`): `projetos_listar` (`ls /root/projetos` no lab) e `pasta_abrir` (Explorador em `\\wsl.localhost\...`). Vindex e Velox Pro (`telas/Externo.tsx`): `externo_instalado/abrir` só aceitam esses dois, em `%LOCALAPPDATA%\Programs\`. Abrem como janelas do Windows, não embutidos.
 - Andamento (`andamento.ts` + `telas/Andamento.tsx`): tempo, etapa, aviso "sem novidade há X" e Cancelar; as linhas "… vivo" do `importar.sh` são sinal de vida, não progresso. Só dá para testar de verdade no Windows.
+
+## Ilha do Pixo: "Leitura incompleta"
+- `lerApp` (`telas/Ilha.tsx`) tenta duas vezes (não repete em 401/403/404), guarda a última leitura boa de cada app (`ULTIMAS`) e só marca "sem resposta" quem nunca respondeu. `situacao` (`ilha.ts`) diz QUAIS apps; se nenhum respondeu, fala de internet/token. App sem workflow (lista vazia) não é erro.
 
 ## Painel Dev
 - Token do GitHub só em `localStorage` (`vynx.github.token`); nunca é ENVIADO ao servidor (o administrador só o RECEBE dele). Lógica pura e testada em `github.ts`.

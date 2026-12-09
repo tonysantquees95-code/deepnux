@@ -14,6 +14,18 @@ test("situação nunca diz tudo certo sem leitura", () => {
   assert.equal(situacao(b(), true).titulo, "Tudo certo");
 });
 
+test("leitura incompleta diz quais apps não responderam; sem nenhuma resposta, fala do token", () => {
+  const um = situacao(b({ semDados: 1, semResposta: ["Brazzuca"] }), true);
+  assert.equal(um.titulo, "Leitura incompleta");
+  assert.match(um.detalhe, /Brazzuca/);
+  const todos = situacao(b({ semDados: 3, total: 3, semResposta: ["A", "B", "C"] }), true);
+  assert.equal(todos.titulo, "GitHub sem resposta");
+  assert.match(todos.detalhe, /token/);
+  assert.equal(situacao(b({ total: 0 }), true).titulo, "Leitura incompleta");
+  // build quebrado ou rodando continua à frente do aviso de leitura
+  assert.equal(situacao(b({ semDados: 1, semResposta: ["X"], rodando: ["Y"] }), true).humor, "rodando");
+});
+
 test("pedido ao Claude não deixa o shell interpretar nada", () => {
   for (const ataque of ["a'; rm -rf / #", "$(id) `id` && echo x", "-p --dangerously-skip-permissions", "\\'; id; '"]) {
     const linha = linhaDoTerminal(ataque, "claude");

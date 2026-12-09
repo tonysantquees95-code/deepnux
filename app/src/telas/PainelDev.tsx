@@ -4,7 +4,6 @@ import { atividade, estadoDoApp, tiraDeBuilds, totais, ultimaPublicacao, type Es
 import { testarNoAndroid } from "../testar";
 import { APPS_ANDROID } from "../android";
 import { ponte } from "../ponte";
-import { NO_LINUX } from "../sistema";
 
 const CHAVE = "vynx.github.token";
 const lerToken = (): string => { try { return localStorage.getItem(CHAVE) ?? ""; } catch { return ""; } };
@@ -167,7 +166,7 @@ export function PainelDev({ aoMudarConexao }: { aoMudarConexao?: () => void }) {
                     <div className="flex flex-wrap items-center gap-2"><b>{i === 0 ? "Última versão" : "Versão anterior"}</b><span className="mono text-sm text-neon">{v.tag}</span><span className="text-xs text-suave">{tempoRelativo(v.quando)}</span></div>
                     <ul className="mt-2 space-y-2">
                       {v.arquivos.map((f) => {
-                        const apk = !NO_LINUX && /\.apk$/i.test(f.nome) && APPS_ANDROID.some((x) => x.id === aberto.id && x.apk.toLowerCase() === f.nome.toLowerCase());
+                        const apk = /\.apk$/i.test(f.nome) && APPS_ANDROID.some((x) => x.id === aberto.id && x.apk.toLowerCase() === f.nome.toLowerCase());
                         return (
                           <li key={f.url} className="flex flex-wrap items-center gap-2">
                             <span className="min-w-0 flex-1 truncate text-sm">{f.nome} <span className="text-xs text-suave">{tamanhoLegivel(f.tamanho)}</span></span>

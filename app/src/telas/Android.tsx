@@ -3,6 +3,7 @@ import { APPS_ANDROID, LD_SITE, PERFIS, guardarMotor, motorGuardado, type Estado
 import { API_GITHUB } from "../github";
 import { ponte } from "../ponte";
 import { porcentagem } from "../andamento";
+import { NO_LINUX } from "../sistema";
 import { Andamento } from "./Andamento";
 
 const LICENCA = "https://developer.android.com/studio/terms";
@@ -94,7 +95,7 @@ function AndroidOficial() {
         <section className={cartao} aria-label="Preparar o emulador">
           <h2 className="text-lg font-extrabold">1. Preparar o emulador</h2>
           <p className="mt-1 text-sm text-suave">O DeepNux baixa o emulador oficial do Android e o Java que ele precisa, só para o seu usuário (nada é instalado no sistema). Precisa de {RAM_E_DISCO}.</p>
-          {e.aceleracao === false && <p className="mt-3 rounded-xl border border-aviso/40 p-3 text-sm text-aviso">A virtualização parece desligada. Ative “Intel VT-x” ou “AMD-V” na BIOS e, no Windows, a “Plataforma de Hipervisor do Windows”. Sem isso o emulador fica muito lento.</p>}
+          {e.aceleracao === false && <p className="mt-3 rounded-xl border border-aviso/40 p-3 text-sm text-aviso">{NO_LINUX ? "O KVM (aceleração do Linux) não está liberado para o seu usuário. Ative “Intel VT-x” ou “AMD-V” na BIOS e, no terminal, rode: sudo apt install qemu-kvm libpulse0 libnss3 && sudo adduser $USER kvm. Depois saia da sessão e entre de novo. Sem isso o emulador fica muito lento." : "A virtualização parece desligada. Ative “Intel VT-x” ou “AMD-V” na BIOS e, no Windows, a “Plataforma de Hipervisor do Windows”. Sem isso o emulador fica muito lento."}</p>}
           <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
             <input type="checkbox" checked={aceitou} onChange={(x) => setAceitou(x.target.checked)} className="mt-0.5 size-5 accent-neon" />
             <span>Li e aceito a licença do Android SDK. <button type="button" onClick={() => void ponte.abrirLink(LICENCA)} className="text-neon underline">Ler a licença</button></span>
@@ -150,7 +151,7 @@ function AndroidOficial() {
             <div><h2 className="text-lg font-extrabold">Instalar um app</h2><p className="text-xs text-suave">Pega a versão mais nova das releases do GitHub, liga o celular virtual se estiver desligado, instala e abre.</p></div>
             <button disabled={!e.pronto || !!ocupado} onClick={() => void agir("Tirando a foto da tela", async () => { const c = await ponte.androidCaptura(); setAviso(`Foto salva em ${c}`); })} className="min-h-11 rounded-xl border border-borda px-4 font-bold disabled:opacity-40">Foto da tela</button>
           </div>
-          {e.ligado && !e.pronto && <p className="mt-3 text-sm text-aviso">O celular virtual ainda está ligando. A primeira vez demora uns 5 a 10 minutos (o Windows monta o Android do zero); depois fica bem mais rápido. Quando a tela do Android aparecer, é só instalar.</p>}
+          {e.ligado && !e.pronto && <p className="mt-3 text-sm text-aviso">O celular virtual ainda está ligando. A primeira vez demora uns 5 a 10 minutos (o sistema monta o Android do zero); depois fica bem mais rápido. Quando a tela do Android aparecer, é só instalar.</p>}
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {APPS_ANDROID.map((a) => (
               <li key={a.id} className="flex items-center gap-3 rounded-xl border border-borda bg-fundo p-3">
@@ -244,7 +245,7 @@ function AndroidLd() {
 }
 
 /** Android: escolha do emulador (LDPlayer leve ou o oficial do Google) e testes dos apps sem instalar no telefone. */
-export function Android() {
+function AndroidNoWindows() {
   const [motor, setMotor] = useState<Motor>(motorGuardado);
   const escolher = (m: Motor) => { setMotor(m); guardarMotor(m); };
   const opcoes: { id: Motor; nome: string; texto: string }[] = [
@@ -269,3 +270,15 @@ export function Android() {
     </div>
   );
 }
+
+/** No Linux só existe o emulador do Google (o LDPlayer é programa de Windows): sem escolha de motor. */
+function AndroidNoLinux() {
+  return (
+    <div className="space-y-5">
+      <div><h1 className="text-2xl font-extrabold">Android</h1><p className="text-sm text-suave">Teste os seus apps num celular virtual, sem instalar no telefone.</p></div>
+      <AndroidOficial />
+    </div>
+  );
+}
+
+export function Android() { return NO_LINUX ? <AndroidNoLinux /> : <AndroidNoWindows />; }

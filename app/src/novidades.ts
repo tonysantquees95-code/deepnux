@@ -44,6 +44,7 @@ export const NOVIDADES: Novidade[] = [
   { id: 37, data: "2026-12-04", tipo: "novo", titulo: "Claude ao vivo", texto: "No Linux, converse com o Claude Code dentro do DeepNux: os Pixos mostram o trabalho, você testa a prévia ao lado e o commit só sai com o seu ok. O botão Instalar tradutor traduz as respostas em inglês no próprio computador, sem gastar tokens." },
   { id: 38, data: "2026-12-04", tipo: "correcao", titulo: "Pendências em dia e texto formatado", texto: "No Claude ao vivo, o DeepNux atualiza o Second Mind antes de cada pedido e avisa se não conseguir. Negrito, listas e código aparecem formatados, sem asteriscos soltos." },
   { id: 39, data: "2026-12-09", tipo: "correcao", titulo: "Nomes novos no Painel Dev", texto: "O Painel Dev do DeepNux agora usa os nomes atuais dos apps (Mayvis AI, Vlop Clean, RoyalHub). Saíram da lista os apps que não são mais usados e entraram o Brazzuca e o Aetheris." },
+  { id: 40, data: "2026-12-09", tipo: "novo", titulo: "Emulador de Android no Linux", texto: "Agora o DeepNux no Linux também testa apps Android num celular virtual: aba Android, Preparar emulador (uma vez), criar o celular e Instalar e abrir. O celular virtual vem leve, com 2 GB de memória e 2 núcleos, para computador mais fraco. Se faltar liberar a virtualização, a tela mostra o comando." },
 ];
 
 export const ROTULO: Record<TipoNovidade, string> = { novo: "Novo", melhoria: "Melhorou", correcao: "Corrigido" };

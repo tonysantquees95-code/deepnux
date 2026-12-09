@@ -26,7 +26,7 @@ const TODOS: { id: IdApp; rotulo: string }[] = [
   { id: "ajustes", rotulo: "Ajustes" },
 ];
 // no Linux ficam só as janelas que funcionam lá; as outras dependem do Windows
-const NO_LINUX_VALEM: IdApp[] = ["inicio", "claude", "terminal", "painel", "documentos", "estudio", "ajustes"];
+const NO_LINUX_VALEM: IdApp[] = ["inicio", "claude", "terminal", "android", "painel", "documentos", "estudio", "ajustes"];
 export const APPS = NO_LINUX ? TODOS.filter((a) => NO_LINUX_VALEM.includes(a.id)) : TODOS.filter((a) => a.id !== "claude");
 const rotuloDe = (id: IdApp): string => APPS.find((a) => a.id === id)!.rotulo;
 

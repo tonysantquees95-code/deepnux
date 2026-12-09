@@ -1,14 +1,20 @@
 // Emulador de Android do DeepNux: baixa um JDK e as ferramentas oficiais do Android (SDK), cria celulares virtuais,
-// liga o emulador e instala os APKs das releases. Tudo fica em %LOCALAPPDATA%\VynxOS\android (nada é instalado no sistema).
-// Só usa programas já presentes no Windows (curl.exe e tar.exe) e sempre com argumentos separados (nunca por shell).
+// liga o emulador e instala os APKs das releases. No Windows tudo fica em %LOCALAPPDATA%\VynxOS\android; no Linux, em ~/.local/share/deepnux/android
+// (nada é instalado no sistema). Só usa programas já presentes (curl e tar no Windows; curl, tar e unzip no Linux) e sempre com argumentos separados (nunca por shell).
 use serde::Serialize;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Mutex;
 
+#[cfg(windows)]
 pub const URL_JDK: &str = "https://aka.ms/download-jdk/microsoft-jdk-17-windows-x64.zip";
+#[cfg(not(windows))]
+pub const URL_JDK: &str = "https://aka.ms/download-jdk/microsoft-jdk-17-linux-x64.tar.gz";
+#[cfg(windows)]
 pub const URL_FERRAMENTAS: &str = "https://dl.google.com/android/repository/commandlinetools-win-11076708_latest.zip";
+#[cfg(not(windows))]
+pub const URL_FERRAMENTAS: &str = "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip";
 pub const IMAGEM: &str = "system-images;android-35;google_apis;x86_64";
 const PASTA_DA_IMAGEM: [&str; 4] = ["system-images", "android-35", "google_apis", "x86_64"];
 
@@ -66,18 +72,31 @@ pub fn ultima_linha(s: &str) -> String { s.split(|c| c == '\r' || c == '\n').map
 // ---------- pastas ----------
 pub struct Pastas { pub raiz: PathBuf, pub jdk: PathBuf, pub sdk: PathBuf, pub avd: PathBuf, pub baixados: PathBuf }
 pub fn pastas() -> Result<Pastas, String> {
-    let base = std::env::var("LOCALAPPDATA").map_err(|_| "Não achei a pasta de dados do Windows".to_string())?;
-    let raiz = PathBuf::from(base).join("VynxOS").join("android");
+    let raiz = raiz_dos_dados()?;
     Ok(Pastas { jdk: raiz.join("jdk"), sdk: raiz.join("sdk"), avd: raiz.join("avd"), baixados: raiz.join("baixados"), raiz })
 }
+#[cfg(windows)]
+fn raiz_dos_dados() -> Result<PathBuf, String> {
+    let base = std::env::var("LOCALAPPDATA").map_err(|_| "Não achei a pasta de dados do Windows".to_string())?;
+    Ok(PathBuf::from(base).join("VynxOS").join("android"))
+}
+#[cfg(not(windows))]
+fn raiz_dos_dados() -> Result<PathBuf, String> {
+    let casa = std::env::var("HOME").map_err(|_| "Não achei a sua pasta pessoal".to_string())?;
+    let dados = std::env::var("XDG_DATA_HOME").ok().filter(|d| d.starts_with('/')).map(PathBuf::from).unwrap_or_else(|| PathBuf::from(casa).join(".local").join("share"));
+    Ok(dados.join("deepnux").join("android"))
+}
+/// Nome do programa do Android em cada sistema (`adb` ou `adb.exe`) e dos scripts (`sdkmanager` ou `sdkmanager.bat`).
+fn exe(n: &str) -> String { if cfg!(windows) { format!("{n}.exe") } else { n.to_string() } }
+fn script(n: &str) -> String { if cfg!(windows) { format!("{n}.bat") } else { n.to_string() } }
 impl Pastas {
     fn java_home(&self) -> Option<PathBuf> {
-        std::fs::read_dir(&self.jdk).ok()?.flatten().map(|e| e.path()).find(|p| p.join("bin").join("java.exe").exists())
+        std::fs::read_dir(&self.jdk).ok()?.flatten().map(|e| e.path()).find(|p| p.join("bin").join(exe("java")).exists())
     }
-    fn sdkmanager(&self) -> PathBuf { self.sdk.join("cmdline-tools").join("latest").join("bin").join("sdkmanager.bat") }
-    fn avdmanager(&self) -> PathBuf { self.sdk.join("cmdline-tools").join("latest").join("bin").join("avdmanager.bat") }
-    fn adb(&self) -> PathBuf { self.sdk.join("platform-tools").join("adb.exe") }
-    fn emulador(&self) -> PathBuf { self.sdk.join("emulator").join("emulator.exe") }
+    fn sdkmanager(&self) -> PathBuf { self.sdk.join("cmdline-tools").join("latest").join("bin").join(script("sdkmanager")) }
+    fn avdmanager(&self) -> PathBuf { self.sdk.join("cmdline-tools").join("latest").join("bin").join(script("avdmanager")) }
+    fn adb(&self) -> PathBuf { self.sdk.join("platform-tools").join(exe("adb")) }
+    fn emulador(&self) -> PathBuf { self.sdk.join("emulator").join(exe("emulator")) }
     fn imagem(&self) -> PathBuf { PASTA_DA_IMAGEM.iter().fold(self.sdk.clone(), |p, s| p.join(s)) }
     fn ambiente(&self, c: &mut Command) -> &Self {
         c.env("ANDROID_SDK_ROOT", &self.sdk).env("ANDROID_HOME", &self.sdk).env("ANDROID_AVD_HOME", &self.avd);
@@ -96,11 +115,14 @@ pub fn sem_janela(c: &mut Command) -> &mut Command {
 pub struct EstadoAndroid {
     pub jdk: bool, pub ferramentas: bool, pub emulador: bool, pub imagem: bool, pub preparado: bool,
     pub celulares: Vec<String>, pub ligado: Option<String>, pub pronto: bool, pub aceleracao: Option<bool>,
+    /// Só no Linux: o usuário consegue abrir /dev/kvm? (None no Windows). Sem isso o emulador não acelera.
+    pub kvm_acesso: Option<bool>,
 }
 pub fn estado() -> Result<EstadoAndroid, String> {
     let p = pastas()?;
     let mut e = EstadoAndroid { jdk: p.java_home().is_some(), ferramentas: p.sdkmanager().exists() && p.adb().exists(), emulador: p.emulador().exists(), imagem: p.imagem().join("system.img").exists() || p.imagem().join("source.properties").exists(), ..Default::default() };
     e.preparado = e.jdk && e.ferramentas && e.emulador && e.imagem;
+    e.kvm_acesso = acesso_ao_kvm();
     if let Ok(d) = std::fs::read_dir(&p.avd) {
         let mut v: Vec<String> = d.flatten().filter_map(|f| f.file_name().to_str().and_then(|n| n.strip_suffix(".ini")).map(String::from)).filter(|n| nome_avd_valido(n)).collect();
         v.sort(); e.celulares = v;
@@ -121,6 +143,16 @@ pub fn estado() -> Result<EstadoAndroid, String> {
     }
     Ok(e)
 }
+
+fn dica_de_virtualizacao() -> &'static str {
+    if cfg!(windows) { "Confira se a virtualização está ligada na BIOS (VT-x / SVM) e a Plataforma de Máquina Virtual do Windows." }
+    else { "Confira se a virtualização está ligada na BIOS (VT-x / SVM) e se o seu usuário está no grupo kvm (sudo usermod -aG kvm $USER, depois saia e entre de novo)." }
+}
+/// Linux: /dev/kvm existe e este usuário consegue ler e escrever nele (grupo `kvm`). Windows: não se aplica.
+#[cfg(not(windows))]
+fn acesso_ao_kvm() -> Option<bool> { Some(std::fs::OpenOptions::new().read(true).write(true).open("/dev/kvm").is_ok()) }
+#[cfg(windows)]
+fn acesso_ao_kvm() -> Option<bool> { None }
 
 // ---------- execução ----------
 /// Roda um programa mostrando a última linha da saída em `detalhe`. `entrada` é escrita na entrada padrão.
@@ -146,7 +178,7 @@ fn rodar(c: &mut Command, entrada: Option<&str>, erro: &str) -> Result<(), Strin
 
 fn baixar(url: &str, destino: &Path, erro: &str) -> Result<(), String> {
     if let Some(d) = destino.parent() { std::fs::create_dir_all(d).map_err(|e| e.to_string())?; }
-    let mut c = Command::new("curl.exe");
+    let mut c = Command::new(exe("curl"));
     c.args(["-L", "--fail", "--silent", "--show-error", "--retry", "3", "-o"]).arg(destino).arg(url);
     acompanhar_arquivo(destino, || rodar(&mut c, None, erro))
 }
@@ -168,9 +200,35 @@ fn acompanhar_arquivo<T>(arquivo: &Path, f: impl FnOnce() -> T) -> T {
 }
 fn extrair(zip: &Path, para: &Path, erro: &str) -> Result<(), String> {
     std::fs::create_dir_all(para).map_err(|e| e.to_string())?;
-    let mut c = Command::new("tar.exe"); c.arg("-xf").arg(zip).arg("-C").arg(para);
-    rodar(&mut c, None, erro)
+    #[cfg(windows)]
+    { let mut c = Command::new("tar.exe"); c.arg("-xf").arg(zip).arg("-C").arg(para); rodar(&mut c, None, erro) }
+    #[cfg(not(windows))]
+    {
+        let nome = zip.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        if nome.ends_with(".tar.gz") {
+            let mut c = Command::new("tar"); c.arg("-xzf").arg(zip).arg("-C").arg(para);
+            return rodar(&mut c, None, erro);
+        }
+        // zip: o `unzip` do sistema; se não existir, o módulo zipfile do Python (que não guarda permissões, então liberamos os scripts depois).
+        let mut c = Command::new("unzip"); c.args(["-q", "-o"]).arg(zip).arg("-d").arg(para);
+        match rodar(&mut c, None, erro) {
+            Ok(()) => Ok(()),
+            Err(_) => { let mut c = Command::new("python3"); c.args(["-m", "zipfile", "-e"]).arg(zip).arg(para); rodar(&mut c, None, &format!("{erro} (instale o programa unzip: sudo apt install unzip)")) }
+        }
+    }
 }
+/// Linux: o Python e alguns zips não guardam a permissão de executar; garante nos programas das ferramentas.
+#[cfg(not(windows))]
+fn liberar_execucao(pasta: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+    if let Ok(d) = std::fs::read_dir(pasta) {
+        for f in d.flatten() {
+            if f.path().is_file() { if let Ok(m) = f.metadata() { let mut perm = m.permissions(); perm.set_mode(perm.mode() | 0o755); let _ = std::fs::set_permissions(f.path(), perm); } }
+        }
+    }
+}
+#[cfg(windows)]
+fn liberar_execucao(_pasta: &Path) {}
 
 /// Baixa o que falta: JDK, ferramentas do Android, emulador e imagem do sistema (uns 3 GB no total).
 pub fn preparar() -> Result<(), String> {
@@ -179,7 +237,7 @@ pub fn preparar() -> Result<(), String> {
     total_de_passos(2 + if p.java_home().is_none() { 2 } else { 0 } + if p.sdkmanager().exists() { 0 } else { 2 });
     if p.java_home().is_none() {
         etapa("Baixando o Java (necessário para as ferramentas do Android)…");
-        let z = p.baixados.join("jdk.zip");
+        let z = p.baixados.join(if cfg!(windows) { "jdk.zip" } else { "jdk.tar.gz" });
         baixar(URL_JDK, &z, "Não consegui baixar o Java")?;
         etapa("Instalando o Java…");
         extrair(&z, &p.jdk, "Não consegui abrir o pacote do Java")?;
@@ -200,6 +258,7 @@ pub fn preparar() -> Result<(), String> {
         std::fs::rename(tmp.join("cmdline-tools"), &destino).map_err(|e| format!("Não consegui organizar as ferramentas: {e}"))?;
         let _ = std::fs::remove_dir_all(&tmp);
         let _ = std::fs::remove_file(&z);
+        liberar_execucao(&destino.join("bin"));
     }
     let sdk_arg = format!("--sdk_root={}", p.sdk.display());
     etapa("Aceitando a licença do Android SDK…");
@@ -224,9 +283,29 @@ pub fn criar_celular(perfil: &str) -> Result<String, String> {
     for a in aparelhos {
         let mut c = Command::new(p.avdmanager()); p.ambiente(&mut c);
         c.args(["create", "avd", "-n", &nome, "-k", IMAGEM, "-d", a, "--force"]);
-        match rodar(&mut c, Some("no\n"), "Não consegui criar o celular virtual") { Ok(()) => return Ok(nome), Err(e) => ultimo = e }
+        match rodar(&mut c, Some("no\n"), "Não consegui criar o celular virtual") {
+            Ok(()) => { if cfg!(not(windows)) { deixar_leve(&p.avd.join(format!("{nome}.avd")).join("config.ini")); } return Ok(nome); }
+            Err(e) => ultimo = e,
+        }
     }
     Err(ultimo)
+}
+
+/// Computador fraco (como um i3 sem placa de vídeo): 2 GB de memória e 2 núcleos para o celular virtual, sem sensores extras.
+pub fn config_leve(texto: &str) -> String {
+    const AJUSTES: [(&str, &str); 3] = [("hw.ramSize", "2048"), ("hw.cpu.ncore", "2"), ("hw.keyboard", "yes")];
+    let mut linhas: Vec<String> = texto.lines().map(String::from).collect();
+    for (chave, valor) in AJUSTES {
+        let nova = format!("{chave}={valor}");
+        match linhas.iter().position(|l| l.split('=').next().map(str::trim) == Some(chave)) {
+            Some(i) => linhas[i] = nova,
+            None => linhas.push(nova),
+        }
+    }
+    linhas.join("\n") + "\n"
+}
+fn deixar_leve(config: &Path) {
+    if let Ok(t) = std::fs::read_to_string(config) { let _ = std::fs::write(config, config_leve(&t)); }
 }
 
 pub fn ligar(nome: &str) -> Result<(), String> {
@@ -254,7 +333,7 @@ pub fn ligar(nome: &str) -> Result<(), String> {
             let texto = std::fs::read_to_string(&registro).unwrap_or_default();
             let fim: Vec<&str> = texto.lines().rev().filter(|l| !l.trim().is_empty()).take(3).collect();
             let motivo = fim.into_iter().rev().collect::<Vec<_>>().join(" ");
-            return Err(format!("O emulador fechou sozinho. {}", if motivo.is_empty() { "Confira se a virtualização está ligada na BIOS (VT-x / SVM) e a Plataforma de Máquina Virtual do Windows.".to_string() } else { motivo.chars().take(300).collect() }));
+            return Err(format!("O emulador fechou sozinho. {}", if motivo.is_empty() { dica_de_virtualizacao().to_string() } else { motivo.chars().take(300).collect() }));
         }
     }
     Ok(())
@@ -286,7 +365,7 @@ pub fn baixar_apk(url: &str, pacote: &str, token: Option<&str>) -> Result<PathBu
     let p = pastas()?;
     let apk = p.baixados.join(format!("{pacote}.apk"));
     if privado {
-        let mut c = Command::new("curl.exe");
+        let mut c = Command::new(exe("curl"));
         c.args(["-L", "--fail", "--silent", "--show-error", "--retry", "3", "-K", "-", "-o"]).arg(&apk).arg(url);
         let cfg = format!("header = \"Authorization: Bearer {}\"\nheader = \"Accept: application/octet-stream\"\n", token.unwrap_or(""));
         acompanhar_arquivo(&apk, || rodar(&mut c, Some(&cfg), "Não consegui baixar o APK (confira se o token tem acesso ao repositório)"))?;
@@ -320,13 +399,27 @@ pub fn instalar(url: &str, pacote: &str, token: Option<&str>) -> Result<(), Stri
     Ok(())
 }
 
-/// Tira uma foto da tela do emulador e salva em Imagens\Vynx. Devolve o caminho.
+#[cfg(windows)]
+fn pasta_das_capturas() -> Result<PathBuf, String> {
+    let casa = std::env::var("USERPROFILE").map_err(|_| "Não achei a pasta do usuário".to_string())?;
+    Ok(PathBuf::from(casa).join("Pictures").join("Vynx"))
+}
+/// Linux: a pasta Imagens do usuário (o nome muda com o idioma, então pergunta ao sistema) com a subpasta DeepNux.
+#[cfg(not(windows))]
+fn pasta_das_capturas() -> Result<PathBuf, String> {
+    let casa = std::env::var("HOME").map_err(|_| "Não achei a sua pasta pessoal".to_string())?;
+    let imagens = Command::new("xdg-user-dir").arg("PICTURES").output().ok().filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).filter(|d| d.starts_with('/'))
+        .map(PathBuf::from).unwrap_or_else(|| PathBuf::from(&casa).join("Pictures"));
+    Ok(imagens.join("DeepNux"))
+}
+
+/// Tira uma foto da tela do emulador e salva em Imagens\Vynx (Windows) ou Imagens/DeepNux (Linux). Devolve o caminho.
 pub fn capturar() -> Result<String, String> {
     let p = pastas()?;
     let o = adb(&p, &["exec-out", "screencap", "-p"]).output().map_err(|e| e.to_string())?;
     if !o.status.success() || o.stdout.len() < 100 { return Err("Não consegui tirar a foto (o emulador está ligado?)".into()); }
-    let casa = std::env::var("USERPROFILE").map_err(|_| "Não achei a pasta do usuário".to_string())?;
-    let pasta = PathBuf::from(casa).join("Pictures").join("Vynx");
+    let pasta = pasta_das_capturas()?;
     std::fs::create_dir_all(&pasta).map_err(|e| e.to_string())?;
     let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     let arq = pasta.join(format!("captura-{t}.png"));
@@ -365,6 +458,19 @@ mod testes {
     #[test] fn saida_do_sdkmanager() {
         assert_eq!(ultima_linha("[=====     ] 40% Downloading\r[======    ] 41% Downloading\r"), "[======    ] 41% Downloading");
         assert_eq!(ultima_linha(""), "");
+    }
+    #[test] fn config_leve_troca_e_acrescenta() {
+        let t = "hw.ramSize=4096\nhw.cpu.ncore = 4\nhw.lcd.density=420\n";
+        let r = config_leve(t);
+        assert!(r.contains("hw.ramSize=2048") && !r.contains("4096"));
+        assert!(r.contains("hw.cpu.ncore=2") && !r.contains("ncore = 4"));
+        assert!(r.contains("hw.lcd.density=420") && r.contains("hw.keyboard=yes"));
+        assert_eq!(config_leve(&r), r, "aplicar de novo não muda nada");
+        assert!(config_leve("").contains("hw.ramSize=2048"));
+    }
+    #[test] fn nomes_dos_programas() {
+        if cfg!(windows) { assert_eq!(exe("adb"), "adb.exe"); assert_eq!(script("sdkmanager"), "sdkmanager.bat"); }
+        else { assert_eq!(exe("adb"), "adb"); assert_eq!(script("sdkmanager"), "sdkmanager"); }
     }
     #[test] fn perfis() { assert!(perfil_para_aparelhos("tablet").is_some() && perfil_para_aparelhos("x").is_none()); }
 }

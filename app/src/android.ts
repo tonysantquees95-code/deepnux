@@ -2,6 +2,8 @@
 export interface EstadoAndroid {
   jdk: boolean; ferramentas: boolean; emulador: boolean; imagem: boolean; preparado: boolean;
   celulares: string[]; ligado: string | null; pronto: boolean; aceleracao: boolean | null;
+  /** Só no Linux: o usuário consegue usar o /dev/kvm (grupo kvm)? Ausente ou nulo no Windows. */
+  kvm_acesso?: boolean | null;
 }
 export interface ProgressoAndroid { ativo: boolean; tarefa: string; etapa: string; detalhe: string; erro: string | null; concluida: boolean; inicio?: number; noticia?: number; passo?: number; passos?: number }
 
@@ -72,5 +74,10 @@ export function escolherMotor(preferido: Motor, ldInstalado: boolean, oficialPre
   const outro: Motor = preferido === "ldplayer" ? "oficial" : "ldplayer";
   return pronto(outro) ? outro : null;
 }
+/** No Linux só existe o emulador oficial (o LDPlayer é do Windows). */
+export function motorParaTestar(noLinux: boolean, preferido: Motor, ldInstalado: boolean, oficialPreparado: boolean): Motor | null {
+  return noLinux ? (oficialPreparado ? "oficial" : null) : escolherMotor(preferido, ldInstalado, oficialPreparado);
+}
+export const COMANDO_KVM = "sudo usermod -aG kvm $USER";
 export const motorGuardado = (): Motor => { try { return localStorage.getItem("vynx.android.motor") === "oficial" ? "oficial" : "ldplayer"; } catch { return "ldplayer"; } };
 export const guardarMotor = (m: Motor): void => { try { localStorage.setItem("vynx.android.motor", m); } catch { /* sem guardar */ } };

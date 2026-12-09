@@ -2,7 +2,7 @@
 // Mudou o texto dos termos: suba VERSAO_DOS_TERMOS e a pessoa aceita de novo.
 import type { NomeTour } from "./icones.tsx";
 import { NO_LINUX } from "./sistema.ts";
-export const VERSAO_DOS_TERMOS = 4;
+export const VERSAO_DOS_TERMOS = 5;
 const CHAVE_TERMOS = "vynx.termos";
 const CHAVE_TOUR = "vynx.tour";
 
@@ -12,6 +12,7 @@ const TOUR_LINUX: PassoDoTour[] = [
   { icone: "terminal", titulo: "DeepNux no Linux", texto: "Aqui o DeepNux roda direto no seu computador: o terminal, o Claude e o Painel Dev num lugar só.", como: ["Em Terminal, toque em Conectar.", "O que rodar ali mexe nos seus arquivos de verdade."] },
   { icone: "claude", titulo: "Claude ao vivo", texto: "Peça em português, veja os Pixos trabalhando e teste a prévia antes de aprovar.", como: ["Escolha o projeto, escreva o pedido e toque em Pedir.", "Commit e envio só saem com o seu ok.", "Escreva modo, modelo ou plugins para abrir as opções."] },
   { icone: "laboratorio", titulo: "Pixo, no alto da tela", texto: "A ilha do Pixo avisa quando um build falha e leva os seus pedidos direto ao terminal.", como: ["Toque no Pixo, escreva o que quer e toque em Enviar.", "O Claude pede permissão antes de alterar algo: leia antes de aceitar.", "Para atualizar o DeepNux, toque no Pixo e em Atualizar o DeepNux."] },
+  { icone: "android", titulo: "Emulador de Android", texto: "Teste os apps Android num celular virtual, sem instalar no telefone. Usa o emulador do Google, configurado leve para computador fraco.", como: ["Abra a aba Android e aceite a licença.", "Toque em Preparar emulador (baixa uns 3 GB, só uma vez).", "Se o aviso de virtualização aparecer, rode o comando que ele mostra e entre de novo na sessão.", "Crie um celular virtual, ligue e toque em Instalar e abrir."] },
   { icone: "painel", titulo: "Painel Dev", texto: "Veja os seus repositórios do GitHub, as builds que quebraram e os últimos resultados.", como: ["O token fica só neste computador, nunca vai para os servidores da Vetorial."] },
   { icone: "documentos", titulo: "Documentos", texto: "Vlop Clean (PDF e documentos) numa janela do DeepNux.", como: ["Conte o que achou em Ajustes › Enviar feedback."] },
   { icone: "documentos", titulo: "Estúdio e Cenas", texto: "Deixe a tela do seu jeito e troque de ambiente com um toque.", como: ["Abra o menu no alto e toque em Estúdio.", "Na mesa, escolha a cena: Tudo, Programar, Testar ou Foco.", "No Pixo há uma lista de atalhos do terminal."] },
@@ -41,11 +42,11 @@ const TERMOS_WINDOWS: { titulo: string; texto: string }[] = [
   { titulo: "8. Mudanças", texto: "Estes termos podem mudar. Quando mudarem, o DeepNux pede que você aceite de novo antes de continuar." },
 ];
 
-// no Linux não há laboratório nem emulador: as cláusulas 1, 2, 4, 5, 6 e 7 mudam
+// no Linux não há laboratório: as cláusulas 1, 2, 4, 5, 6 e 7 mudam
 const TROCAS_LINUX: Record<number, { titulo: string; texto: string }> = {
   0: { titulo: "1. O que é o DeepNux", texto: "O DeepNux é um conjunto de ferramentas para desenvolvedores da Vetorial Tech: terminal, Claude e um painel de acompanhamento de projetos. Nesta fase ele está em testes (beta): pode ter erros, mudar e ficar fora do ar sem aviso." },
   1: { titulo: "2. Terminal sem isolamento", texto: "No Linux o terminal do DeepNux é o do seu computador, com o seu usuário. Tudo o que você ou o Claude rodarem ali pode ler, alterar e apagar os seus arquivos. Não há laboratório isolado: leia cada pedido de permissão e tenha cópia do que é importante." },
-  3: { titulo: "4. Programas de terceiros", texto: "O Claude Code é da Anthropic, tem os próprios termos e só é instalado se você pedir e confirmar no terminal. O que você escreve no Claude ao vivo e os arquivos que ele lê vão para a Anthropic, pela sua conta. Plugins e o tradutor local (Argos/CTranslate2) são de terceiros e só são instalados se você pedir." },
+  3: { titulo: "4. Programas de terceiros", texto: "O Claude Code é da Anthropic, tem os próprios termos e só é instalado se você pedir e confirmar no terminal. O que você escreve no Claude ao vivo e os arquivos que ele lê vão para a Anthropic, pela sua conta. Plugins e o tradutor local (Argos/CTranslate2) são de terceiros e só são instalados se você pedir. O emulador de Android baixa, direto das fontes oficiais, um Java (Microsoft) e as ferramentas do Android (Google), que têm as próprias licenças; você aceita a licença do Android SDK antes do download. Tudo fica na sua pasta de usuário (~/.local/share/deepnux/android) e usa a virtualização do processador (/dev/kvm)." },
   4: { titulo: "5. Uso responsável", texto: "Você é responsável pelo que executa no seu computador. É proibido usar o DeepNux para atacar sistemas de terceiros, espalhar código malicioso ou qualquer atividade ilegal." },
   5: { titulo: "6. Privacidade", texto: "O DeepNux não envia o conteúdo dos seus arquivos nem dos seus repositórios para a Vetorial Tech. Só o feedback que você escolher enviar e a verificação de novas versões passam pelo nosso servidor." },
   6: { titulo: "7. Garantias", texto: "O DeepNux é oferecido como está, sem garantia de funcionamento contínuo. A Vetorial Tech não se responsabiliza por perdas de dados causadas por comandos executados no seu computador." },

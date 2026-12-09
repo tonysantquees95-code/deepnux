@@ -25,6 +25,7 @@
 - APK: só de release da conta (`url_apk_valida`), pacote só `tech.vetorial.*`. App novo na suíte: acrescente em `APPS_ANDROID` (`android.ts`) com repositório, nome do APK e `appId`. Imagem do sistema: `IMAGEM` (Android 35, x86_64). Celulares: `vynx-celular|pequeno|tablet`.
 - Demonstração (navegador e teste visual): `localStorage "vynx.demo.android"` = `{preparado, celulares, ligado, pronto}`. Mudou a interface do plugin? Ajuste `ponte.ts`.
 - Só dá para testar de verdade no Windows com virtualização ligada (WHPX/Hyper-V).
+- Linux: mesmo `android.rs`, com `cfg`: dados em `~/.local/share/deepnux/android` (JDK `.tar.gz` e `commandlinetools-linux`; `curl`, `tar` e `unzip` do sistema, com `python3 -m zipfile` de reserva; `liberar_execucao` dá permissão aos scripts). O celular virtual nasce leve (`config_leve`: 2 GB e 2 núcleos). O estado traz `kvm_acesso` (consegue abrir `/dev/kvm`?); se `false`, a tela mostra `COMANDO_KVM` (grupo `kvm`). A aba Android no Linux mostra só o emulador do Google (`motorParaTestar`); `ldplayer.rs` é só do Windows. Só dá para testar de verdade no Linux com `/dev/kvm` liberado.
 
 ## LDPlayer e "Testar no Android"
 - `desktop/src-tauri/src/ldplayer.rs`: acha o `ldconsole.exe` (C:\LDPlayer\LDPlayer9 etc.), cria a instância "Vynx" (2 núcleos, 2 GB, 540x960; nunca mexe nas outras), liga e espera o Android (`list2`), `installapp` e `runapp`. O Vynx NÃO instala o LDPlayer (terceiro, licença própria): a tela leva ao site. Andamento pelo mesmo `android_progresso`. Lógica pura testada (`ler_lista`, `candidatos`).

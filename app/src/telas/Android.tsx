@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { APPS_ANDROID, LD_SITE, PERFIS, guardarMotor, motorGuardado, type EstadoLd, type Motor, RAM_E_DISCO, nomeDoCelular, passoAtual, rotuloDoCelular, urlDaApi, urlDoApk, type AppAndroid, type AssetDaRelease, type EstadoAndroid, type PerfilId, type ProgressoAndroid } from "../android";
+import { APPS_ANDROID, COMANDO_KVM, LD_SITE, PERFIS, guardarMotor, motorGuardado, type EstadoLd, type Motor, RAM_E_DISCO, nomeDoCelular, passoAtual, rotuloDoCelular, urlDaApi, urlDoApk, type AppAndroid, type AssetDaRelease, type EstadoAndroid, type PerfilId, type ProgressoAndroid } from "../android";
 import { API_GITHUB } from "../github";
 import { ponte } from "../ponte";
 import { porcentagem } from "../andamento";
 import { Andamento } from "./Andamento";
+import { NO_LINUX } from "../sistema";
 
 const LICENCA = "https://developer.android.com/studio/terms";
 const cartao = "rounded-2xl border border-borda bg-painel p-5";
@@ -90,11 +91,20 @@ function AndroidOficial() {
           aoCancelar={() => void agir("Desligando", () => ponte.androidDesligar())} rotuloCancelar="Desligar" />
       )}
 
+      {e.kvm_acesso === false && (
+        <section role="alert" className="rounded-2xl border border-aviso/40 bg-painel p-5" aria-label="Liberar a virtualização">
+          <h2 className="text-lg font-extrabold text-aviso">Falta liberar a virtualização</h2>
+          <p className="mt-1 text-sm text-suave">O emulador precisa usar o processador do computador para ficar rápido. Abra o Terminal, rode o comando abaixo, depois saia da sessão e entre de novo (ou reinicie o computador).</p>
+          <code className="mt-3 block select-all rounded-xl border border-borda bg-fundo p-3 text-sm">{COMANDO_KVM}</code>
+          <button onClick={() => void ler()} className="mt-3 min-h-11 rounded-xl border border-borda px-5">Já fiz, conferir de novo</button>
+        </section>
+      )}
+
       {passo === "preparar" && (
         <section className={cartao} aria-label="Preparar o emulador">
           <h2 className="text-lg font-extrabold">1. Preparar o emulador</h2>
           <p className="mt-1 text-sm text-suave">O DeepNux baixa o emulador oficial do Android e o Java que ele precisa, só para o seu usuário (nada é instalado no sistema). Precisa de {RAM_E_DISCO}.</p>
-          {e.aceleracao === false && <p className="mt-3 rounded-xl border border-aviso/40 p-3 text-sm text-aviso">A virtualização parece desligada. Ative “Intel VT-x” ou “AMD-V” na BIOS e, no Windows, a “Plataforma de Hipervisor do Windows”. Sem isso o emulador fica muito lento.</p>}
+          {e.aceleracao === false && <p className="mt-3 rounded-xl border border-aviso/40 p-3 text-sm text-aviso">A virtualização parece desligada. Ative “Intel VT-x” ou “AMD-V” na BIOS{NO_LINUX ? "" : " e, no Windows, a “Plataforma de Hipervisor do Windows”"}. Sem isso o emulador fica muito lento.</p>}
           <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
             <input type="checkbox" checked={aceitou} onChange={(x) => setAceitou(x.target.checked)} className="mt-0.5 size-5 accent-neon" />
             <span>Li e aceito a licença do Android SDK. <button type="button" onClick={() => void ponte.abrirLink(LICENCA)} className="text-neon underline">Ler a licença</button></span>
@@ -150,7 +160,7 @@ function AndroidOficial() {
             <div><h2 className="text-lg font-extrabold">Instalar um app</h2><p className="text-xs text-suave">Pega a versão mais nova das releases do GitHub, liga o celular virtual se estiver desligado, instala e abre.</p></div>
             <button disabled={!e.pronto || !!ocupado} onClick={() => void agir("Tirando a foto da tela", async () => { const c = await ponte.androidCaptura(); setAviso(`Foto salva em ${c}`); })} className="min-h-11 rounded-xl border border-borda px-4 font-bold disabled:opacity-40">Foto da tela</button>
           </div>
-          {e.ligado && !e.pronto && <p className="mt-3 text-sm text-aviso">O celular virtual ainda está ligando. A primeira vez demora uns 5 a 10 minutos (o Windows monta o Android do zero); depois fica bem mais rápido. Quando a tela do Android aparecer, é só instalar.</p>}
+          {e.ligado && !e.pronto && <p className="mt-3 text-sm text-aviso">O celular virtual ainda está ligando. A primeira vez demora uns 5 a 10 minutos (o emulador monta o Android do zero); depois fica bem mais rápido. Quando a tela do Android aparecer, é só instalar.</p>}
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {APPS_ANDROID.map((a) => (
               <li key={a.id} className="flex items-center gap-3 rounded-xl border border-borda bg-fundo p-3">
@@ -247,6 +257,13 @@ function AndroidLd() {
 export function Android() {
   const [motor, setMotor] = useState<Motor>(motorGuardado);
   const escolher = (m: Motor) => { setMotor(m); guardarMotor(m); };
+  // No Linux só existe o emulador do Google (o LDPlayer é do Windows): não há o que escolher.
+  if (NO_LINUX) return (
+    <div className="space-y-5">
+      <div><h1 className="text-2xl font-extrabold">Android</h1><p className="text-sm text-suave">Teste os seus apps num celular virtual, sem instalar no telefone. Usa o emulador do Google, configurado leve (2 GB de memória e 2 núcleos).</p></div>
+      <AndroidOficial />
+    </div>
+  );
   const opcoes: { id: Motor; nome: string; texto: string }[] = [
     { id: "ldplayer", nome: "LDPlayer", texto: "Leve e rápido. Recomendado para o seu computador." },
     { id: "oficial", nome: "Emulador do Google", texto: "Mais pesado. Use se o LDPlayer não servir." },

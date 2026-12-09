@@ -134,7 +134,7 @@ function demo(): Ponte {
   try { const d = JSON.parse(localStorage.getItem("vynx.demo.wsl") ?? "null"); if (d) { instalado = d.instalado !== false; distros = d.distros ?? distros; } } catch { /* usa o padrão */ }
   const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
   // Android simulado: localStorage "vynx.demo.android" = {preparado, celulares, ligado, pronto}
-  let a: EstadoAndroid = { jdk: false, ferramentas: false, emulador: false, imagem: false, preparado: false, celulares: [], ligado: null, pronto: false, aceleracao: true };
+  let a: EstadoAndroid = { jdk: false, ferramentas: false, emulador: false, imagem: false, preparado: false, celulares: [], ligado: null, pronto: false, aceleracao: true, kvm_acesso: null };
   try { const d = JSON.parse(localStorage.getItem("vynx.demo.android") ?? "null"); if (d) { const p = d.preparado === true; a = { ...a, jdk: p, ferramentas: p, emulador: p, imagem: p, preparado: p, celulares: d.celulares ?? [], ligado: d.ligado ? "emulator-5554" : null, pronto: d.pronto === true }; } } catch { /* usa o padrão */ }
   let cheia = false;
   // LDPlayer simulado: localStorage "vynx.demo.ld" = {instalado, instancia, ligada, pronta}

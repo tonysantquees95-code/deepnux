@@ -32,11 +32,11 @@ export function Inicio({ ir, githubConectado }: { ir: (a: Aba) => void; githubCo
           <b className="mt-2 block text-lg">Laboratório</b>
           <span className="text-sm text-suave">{!wsl ? "Procurando o WSL…" : !wsl.instalado ? "WSL2 não instalado: toque para ver como ligar." : labs === 0 ? "Nenhum laboratório ainda. Crie o primeiro." : `${labs} ${labs === 1 ? "laboratório" : "laboratórios"} isolado${labs === 1 ? "" : "s"}.`}</span>
         </button>}
-        {!NO_LINUX && <button onClick={() => ir("android")} className={cartao}>
+        <button onClick={() => ir("android")} className={cartao}>
           <span className="text-neon"><IconeApp id="android" tam={32} /></span>
           <b className="mt-2 block text-lg">Android</b>
           <span className="text-sm text-suave">{resumo(and)}</span>
-        </button>}
+        </button>
         <button onClick={() => ir("painel")} className={cartao}>
           <span className="text-neon"><IconeApp id="painel" tam={32} /></span>
           <b className="mt-2 block text-lg">Painel Dev</b>

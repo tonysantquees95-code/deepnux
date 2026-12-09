@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { APPS_ANDROID, PERFIS, nomeDoCelular, passoAtual, resumo, rotuloDoCelular, urlDaApi, urlDoApk } from "../src/android.ts";
+import { APPS_ANDROID, COMANDO_KVM, PERFIS, motorParaTestar, nomeDoCelular, passoAtual, resumo, rotuloDoCelular, urlDaApi, urlDoApk } from "../src/android.ts";
 
 const base = { jdk: true, ferramentas: true, emulador: true, imagem: true, preparado: true, celulares: [], ligado: null, pronto: false, aceleracao: true };
 
@@ -64,4 +64,15 @@ test("nome novo não muda repositório nem arquivo publicado", () => {
   const de = (id) => APPS_ANDROID.find((a) => a.id === id);
   assert.deepEqual([de("vindex").repo, de("vindex").apk], ["tonysantquees95-code/Vindex", "Vindex.apk"]);
   assert.equal(de("velox").apk, "Velox.apk");
+});
+
+test("motor: no Linux só existe o emulador oficial (o LDPlayer é do Windows)", () => {
+  assert.equal(motorParaTestar(true, "ldplayer", true, true), "oficial");
+  assert.equal(motorParaTestar(true, "ldplayer", true, false), null);
+  assert.equal(motorParaTestar(false, "ldplayer", true, true), "ldplayer");
+  assert.equal(motorParaTestar(false, "oficial", true, false), "ldplayer");
+});
+
+test("kvm: o comando mostrado só mexe no grupo do próprio usuário", () => {
+  assert.equal(COMANDO_KVM, "sudo usermod -aG kvm $USER");
 });

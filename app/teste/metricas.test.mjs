@@ -19,3 +19,8 @@ test("diagnóstico", () => {
   assert.match(diagnostico({ ...base, gpu: 95 }), /vídeo/);
   assert.match(diagnostico({ ...base, cpu: 75 }), /puxado/);
 });
+test("diagnóstico no Linux não manda tocar em Liberar", () => {
+  const cheia = { cpu: 10, ram_usada_mb: 7500, ram_total_mb: 8000, gpu: null };
+  assert.match(diagnostico(cheia), /Liberar/);
+  assert.doesNotMatch(diagnostico(cheia, false), /Liberar/);
+});

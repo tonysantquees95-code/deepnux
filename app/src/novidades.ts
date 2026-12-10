@@ -46,6 +46,8 @@ export const NOVIDADES: Novidade[] = [
   { id: 39, data: "2026-12-09", tipo: "correcao", titulo: "Nomes novos no Painel Dev", texto: "O Painel Dev do DeepNux agora usa os nomes atuais dos apps (Mayvis AI, Vlop Clean, RoyalHub). Saíram da lista os apps que não são mais usados e entraram o Brazzuca e o Aetheris." },
   { id: 40, data: "2026-12-09", tipo: "novo", titulo: "Emulador de Android no Linux", texto: "Agora o DeepNux no Linux também testa apps Android num celular virtual: aba Android, Preparar emulador (uma vez), criar o celular e Instalar e abrir. O celular virtual vem leve, com 2 GB de memória e 2 núcleos, para computador mais fraco. Se faltar liberar a virtualização, a tela mostra o comando." },
   { id: 41, data: "2026-12-09", tipo: "novo", titulo: "Caixa de entrada", texto: "No Linux, o que você mandar do celular aparece numa janela: toque em Abrir ou em Copiar texto. Fica em Downloads/DeepNux e sai do servidor depois de baixado ou em 7 dias." },
+  { id: 42, data: "2026-12-09", tipo: "novo", titulo: "Uso do computador no Linux", texto: "Abaixo da data, no canto de cima, aparecem o uso do processador, da placa de vídeo e da memória em tempo real. A placa de vídeo só informa o uso se for AMD ou NVIDIA." },
+  { id: 43, data: "2026-12-09", tipo: "correcao", titulo: "Aviso de leitura incompleta mais claro", texto: "O Pixo agora diz quais apps o GitHub não respondeu e tenta de novo antes de avisar. Uma falha passageira da internet deixa de aparecer como leitura incompleta." },
 ];
 
 export const ROTULO: Record<TipoNovidade, string> = { novo: "Novo", melhoria: "Melhorou", correcao: "Corrigido" };

@@ -2,7 +2,7 @@
 // Mudou o texto dos termos: suba VERSAO_DOS_TERMOS e a pessoa aceita de novo.
 import type { NomeTour } from "./icones.tsx";
 import { NO_LINUX } from "./sistema.ts";
-export const VERSAO_DOS_TERMOS = 5;
+export const VERSAO_DOS_TERMOS = 6;
 const CHAVE_TERMOS = "vynx.termos";
 const CHAVE_TOUR = "vynx.tour";
 
@@ -10,12 +10,12 @@ export interface PassoDoTour { icone: NomeTour; titulo: string; texto: string; c
 
 const TOUR_LINUX: PassoDoTour[] = [
   { icone: "terminal", titulo: "DeepNux no Linux", texto: "Aqui o DeepNux roda direto no seu computador: o terminal, o Claude e o Painel Dev num lugar só.", como: ["Em Terminal, toque em Conectar.", "O que rodar ali mexe nos seus arquivos de verdade."] },
-  { icone: "entrada", titulo: "Caixa de entrada", texto: "Mandou no celular, chegou no DeepNux. O que vier passa pelo servidor da Vetorial até este computador baixar.", como: ["Abra a Caixa de entrada na barra de baixo.", "Nada abre sozinho: toque em Abrir ou em Copiar texto."] },
+  { icone: "entrada", titulo: "Caixa de entrada", texto: "Mandou no celular, chegou no DeepNux. O que vier passa pelo servidor da Vetorial até este computador baixar.", como: ["Abra a Caixa de entrada na barra de baixo.", "Nada abre sozinho: toque em Abrir ou em Copiar texto.", "No celular, abra a página /enviar/ do servidor, entre com o Vetorial ID e mande o texto, o link ou o arquivo."] },
   { icone: "claude", titulo: "Claude ao vivo", texto: "Peça em português, veja os Pixos trabalhando e teste a prévia antes de aprovar.", como: ["Escolha o projeto, escreva o pedido e toque em Pedir.", "Commit e envio só saem com o seu ok.", "Escreva modo, modelo ou plugins para abrir as opções."] },
   { icone: "laboratorio", titulo: "Pixo, no alto da tela", texto: "A ilha do Pixo avisa quando um build falha e leva os seus pedidos direto ao terminal.", como: ["Toque no Pixo, escreva o que quer e toque em Enviar.", "O Claude pede permissão antes de alterar algo: leia antes de aceitar.", "Para atualizar o DeepNux, toque no Pixo e em Atualizar o DeepNux."] },
   { icone: "android", titulo: "Emulador de Android", texto: "Teste os apps Android num celular virtual, sem instalar no telefone. Usa o emulador do Google, configurado leve para computador fraco.", como: ["Abra a aba Android e aceite a licença.", "Toque em Preparar emulador (baixa uns 3 GB, só uma vez).", "Se o aviso de virtualização aparecer, rode o comando que ele mostra e entre de novo na sessão.", "Crie um celular virtual, ligue e toque em Instalar e abrir."] },
   { icone: "painel", titulo: "Painel Dev", texto: "Veja os seus repositórios do GitHub, as builds que quebraram e os últimos resultados.", como: ["O token fica só neste computador, nunca vai para os servidores da Vetorial."] },
-  { icone: "documentos", titulo: "Documentos", texto: "Vlop Clean (PDF e documentos) numa janela do DeepNux.", como: ["Conte o que achou em Ajustes › Enviar feedback."] },
+  { icone: "documentos", titulo: "Documentos e uso do computador", texto: "Vlop Clean (PDF e documentos) numa janela do DeepNux. No canto de cima, abaixo da data, você vê o uso do processador, da placa de vídeo e da memória em tempo real.", como: ["Toque na faixa para ver os detalhes.", "Conte o que achou em Ajustes › Enviar feedback."] },
   { icone: "documentos", titulo: "Estúdio e Cenas", texto: "Deixe a tela do seu jeito e troque de ambiente com um toque.", como: ["Abra o menu no alto e toque em Estúdio.", "Na mesa, escolha a cena: Tudo, Programar, Testar ou Foco.", "No Pixo há uma lista de atalhos do terminal."] },
 ];
 

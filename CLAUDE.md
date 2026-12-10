@@ -65,9 +65,13 @@
 
 ## Faixa de uso, tela cheia, Arquivos e apps da suíte
 - Faixa no topo (`telas/Faixa.tsx`, lógica pura em `metricas.ts`): CPU/RAM vêm de kernel32 e a GPU de um `typeperf` ligado (`desktop/src-tauri/src/metricas.rs`); `liberar_ram` encolhe o próprio Vynx e, só se a pessoa marcar, encerra labs `vynx-lab-*` ligados. Nunca mexe em programas de fora.
+- Faixa no Linux: fica no canto de cima à direita, logo abaixo da data (`Casca.tsx`, versão `miudo`; abaixo de 640 px vai para uma linha própria sob a barra), sem botão Liberar. CPU de `/proc/stat`, RAM de `/proc/meminfo` (usada = total − disponível), GPU de `gpu_busy_percent` (AMD) ou `nvidia-smi -l 2` (NVIDIA); placa Intel não informa e mostra "—". Funções puras com teste em `metricas.rs`.
 - Tela cheia (`tela_cheia` no `main.rs`, F11 e botão no topo): abre assim na primeira vez, a escolha fica em `vynx.telacheia`.
 - Arquivos (`telas/Arquivos.tsx`): `projetos_listar` (`ls /root/projetos` no lab) e `pasta_abrir` (Explorador em `\\wsl.localhost\...`). Vindex e Velox Pro (`telas/Externo.tsx`): `externo_instalado/abrir` só aceitam esses dois, em `%LOCALAPPDATA%\Programs\`. Abrem como janelas do Windows, não embutidos.
 - Andamento (`andamento.ts` + `telas/Andamento.tsx`): tempo, etapa, aviso "sem novidade há X" e Cancelar; as linhas "… vivo" do `importar.sh` são sinal de vida, não progresso. Só dá para testar de verdade no Windows.
+
+## Ilha do Pixo: "Leitura incompleta"
+- `lerApp` (`telas/Ilha.tsx`) tenta duas vezes (não repete em 401/403/404), guarda a última leitura boa de cada app (`ULTIMAS`) e só marca "sem resposta" quem nunca respondeu. `situacao` (`ilha.ts`) diz QUAIS apps; se nenhum respondeu, fala de internet/token. App sem workflow (lista vazia) não é erro.
 
 ## Painel Dev
 - Token do GitHub só em `localStorage` (`vynx.github.token`); nunca é ENVIADO ao servidor (o administrador só o RECEBE dele). Lógica pura e testada em `github.ts`.

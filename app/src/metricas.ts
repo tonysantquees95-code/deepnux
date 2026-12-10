@@ -14,9 +14,9 @@ export const gb = (mb: number): string => `${(mb / 1024).toFixed(1).replace(".",
 export const texto = (pct: number | null): string => (pct === null ? "—" : `${pct}%`);
 
 /** Uma frase simples dizendo o que está pesando (ajuda a entender o "System UI não responde"). */
-export function diagnostico(m: Metricas): string {
+export function diagnostico(m: Metricas, comLiberar = true): string {
   const r = ramPct(m);
-  if (r !== null && r >= 90) return "A memória está quase cheia: o computador vai ficar lento. Feche programas ou toque em Liberar.";
+  if (r !== null && r >= 90) return "A memória está quase cheia: o computador vai ficar lento. Feche programas" + (comLiberar ? " ou toque em Liberar." : ".");
   if (m.cpu !== null && m.cpu >= 90) return "O processador está no limite. Deixe só um celular virtual aberto e feche outros programas.";
   if (m.gpu !== null && m.gpu >= 90) return "A placa de vídeo está no limite. Use o celular virtual 'pequeno'.";
   if ((r !== null && r >= 70) || (m.cpu !== null && m.cpu >= 70)) return "Está puxado, mas ainda dá. Evite abrir mais coisas ao mesmo tempo.";

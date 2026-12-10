@@ -1,4 +1,6 @@
 // Caixa de entrada: lista o que o celular mandou. Nada baixa, abre ou executa sem um toque aqui.
+import { SERVIDOR } from "../conta";
+const ENDERECO_DE_ENVIO = `${SERVIDOR.replace("https://", "")}/enviar/`;
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconeApp } from "../icones";
 import { ponte } from "../ponte";
@@ -100,7 +102,7 @@ export function Entrada() {
     <div className="space-y-4">
       <div>
         <h1 className="flex items-center gap-2 text-xl font-extrabold"><span className="text-neon"><IconeApp id="entrada" tam={26} /></span>Caixa de entrada</h1>
-        <p className="text-sm text-suave">Mandou no celular, chegou no DeepNux.</p>
+        <p className="text-sm text-suave">Mandou no celular, chegou no DeepNux. No celular, abra <b className="mono text-texto">{ENDERECO_DE_ENVIO}</b> e envie o texto, o link ou o arquivo.</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button className={secundario} onClick={() => void ler()}>Atualizar lista</button>

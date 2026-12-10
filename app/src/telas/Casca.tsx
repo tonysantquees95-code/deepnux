@@ -149,13 +149,17 @@ export function Casca({ usuario, admin, renderizar }: { usuario: string; admin: 
           {tela.w >= 1100 && <b className="truncate text-sm">DeepNux</b>}
         </div>
         <Ilha apps={APPS} abrirApp={abrirApp} compacta={ap.pixo === "compacto" || ap.cena === "foco"} animado={ap.pixoAnimado && !ap.leve} />
-        <div className="flex min-w-0 items-center justify-end gap-2 text-xs text-suave">
+        <div className={NO_LINUX ? "flex min-w-0 flex-col items-end justify-center gap-1 text-xs text-suave" : "flex min-w-0 items-center justify-end gap-2 text-xs text-suave"}>
+         <div className="flex min-w-0 items-center justify-end gap-2">
           {!NO_LINUX && tela.w >= 1200 && <Faixa />}
           {tela.w >= 360 && <button onClick={() => alternarCheia()} aria-label={cheia ? "Sair da tela cheia" : "Tela cheia"} aria-pressed={cheia} title={cheia ? "Sair da tela cheia (F11)" : "Tela cheia (F11)"} className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-borda text-texto"><IconeTelaCheia cheia={cheia} /></button>}
           {!estreita && <time dateTime={agora.toISOString()} className="mono shrink-0">{dataEHora(agora, tela.w < 1100)}</time>}
           {tela.w >= 1280 && <span className="max-w-[10vw] truncate text-texto" title={usuario}>{usuario}{admin ? " · admin" : ""}</span>}
+         </div>
+         {NO_LINUX && tela.w >= 640 && <Faixa miudo />}
         </div>
       </header>
+      {NO_LINUX && tela.w < 640 && <div className="flex shrink-0 justify-end px-2 pb-1"><Faixa miudo /></div>}
       {!NO_LINUX && tela.w < 1200 && <div className="flex shrink-0 justify-center px-2 pb-1"><Faixa /></div>}
       <div className="flex min-h-0 flex-1 flex-col">
         <div ref={areaRef} className="relative order-1 min-h-0 min-w-0 flex-1 overflow-hidden">

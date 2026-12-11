@@ -50,7 +50,7 @@ export function Inicio({ ir, githubConectado }: { ir: (a: Aba) => void; githubCo
       </div>
       {!NO_LINUX && <section className="rounded-2xl border border-dashed border-borda p-5" aria-label="Em breve">
         <h2 className="font-bold">Chegando</h2>
-        <ul className="mt-2 grid gap-1 text-sm text-suave sm:grid-cols-2"><li>• Vixial (janela de navegador)</li><li>• Claude dentro do laboratório</li><li>• Atualizador de drivers</li><li>• Vetorial Office</li><li>• DeepNux em ISO (instalar como sistema)</li></ul>
+        <ul className="mt-2 grid gap-1 text-sm text-suave sm:grid-cols-2"><li>• 15 Browser (janela de navegador)</li><li>• Claude dentro do laboratório</li><li>• Atualizador de drivers</li><li>• Vetorial Office</li><li>• DeepNux em ISO (instalar como sistema)</li></ul>
       </section>}
     </div>
   );

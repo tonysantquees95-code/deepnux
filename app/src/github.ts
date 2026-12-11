@@ -69,16 +69,23 @@ export function tempoRelativo(iso: string, agora: number = Date.now()): string {
 /** Apps da suíte que o Painel Dev acompanha (só as versões publicadas, não todos os repositórios). */
 export interface AppDoPainel { id: string; nome: string; repo: string; plataforma: string }
 export const APPS_DO_PAINEL: AppDoPainel[] = [
-  { id: "venus", nome: "Mayvis AI", repo: "tonysantquees95-code/Venus-core", plataforma: "Android" },
-  { id: "vindex", nome: "Vlop Clean", repo: "tonysantquees95-code/Vindex", plataforma: "Android e Windows" },
-  { id: "vortex", nome: "RoyalHub", repo: "tonysantquees95-code/Vortex", plataforma: "Android e Windows" },
-  { id: "velox", nome: "Vixial", repo: "tonysantquees95-code/velox-gaming-search", plataforma: "Android e Windows" },
-  { id: "vyntem", nome: "Vyntenial", repo: "tonysantquees95-code/Vyntem", plataforma: "Android e Windows" },
+  { id: "venus", nome: "Mayvis AI", repo: "tonysantquees95-code/mayvis-ai", plataforma: "Android" },
+  { id: "vindex", nome: "Vlop Clean", repo: "tonysantquees95-code/vlop-clean", plataforma: "Android e Windows" },
+  { id: "vortex", nome: "RoyalHub", repo: "tonysantquees95-code/royalhub", plataforma: "Android e Windows" },
+  { id: "velox", nome: "15 Browser", repo: "tonysantquees95-code/15-browser", plataforma: "Android e Windows" },
+  { id: "vyntem", nome: "Vyntenial", repo: "tonysantquees95-code/vyntenial", plataforma: "Android e Windows" },
   { id: "drive", nome: "Vetorial Drive", repo: "tonysantquees95-code/vetorial-drive", plataforma: "Android" },
   { id: "brazzuca", nome: "Brazzuca", repo: "tonysantquees95-code/brazzuca", plataforma: "Android e web" },
   { id: "aetheris", nome: "Aetheris", repo: "tonysantquees95-code/aetheris", plataforma: "Android" },
-  { id: "vynx", nome: "DeepNux", repo: "tonysantquees95-code/vynx", plataforma: "Windows e Linux" },
+  { id: "vynx", nome: "DeepNux", repo: "tonysantquees95-code/deepnux", plataforma: "Windows e Linux" },
 ];
+
+/** Repositórios da suíte, nome novo e antigo (transição da renomeação de 2026-12-11): download só daqui. */
+export const REPOS_DA_SUITE = new Set([
+  "mayvis-ai", "venus-core", "vlop-clean", "vindex-", "vindex", "royalhub", "vortex",
+  "15-browser", "velox-gaming-search", "vyntenial", "vyntem", "vetorial-drive",
+  "brazzuca", "aetheris", "deepnux", "vynx",
+]);
 
 export interface Arquivo { nome: string; url: string; api: string; tamanho: number }
 export interface Versao { tag: string; titulo: string; quando: string; arquivos: Arquivo[] }
@@ -96,7 +103,8 @@ export function lerVersoes(dados: unknown, quantas = 2): Versao[] {
       if (!a || typeof a !== "object") continue;
       const x = a as Record<string, unknown>;
       if (typeof x.name !== "string" || typeof x.browser_download_url !== "string") continue;
-      if (!/^https:\/\/github\.com\/tonysantquees95-code\/[^/]+\/releases\/download\//.test(x.browser_download_url)) continue;
+      const m = /^https:\/\/github\.com\/tonysantquees95-code\/([^/]+)\/releases\/download\/[^/]+\/[^/?#]+$/.exec(x.browser_download_url);
+      if (!m || !REPOS_DA_SUITE.has(m[1].toLowerCase())) continue;
       arquivos.push({ nome: x.name.slice(0, 80), url: x.browser_download_url, api: typeof x.url === "string" ? x.url : "", tamanho: typeof x.size === "number" ? x.size : 0 });
     }
     if (arquivos.length === 0) continue;

@@ -32,8 +32,15 @@ export function linhaDoTerminal(texto: string, modo: Modo): string {
   return modo === "claude" ? `claude -- '${t.replace(/'/g, "'\\''")}'` : t;
 }
 
-/** Texto fixo (nada digitado pela pessoa entra aqui): baixa o último DeepNux e instala. A senha é pedida pelo próprio sudo. */
-export const ATUALIZAR_NO_LINUX = "mkdir -p ~/.cache && wget -O ~/.cache/deepnux.deb https://github.com/tonysantquees95-code/vynx/releases/latest/download/VynxOS.deb && sudo apt install --reinstall ~/.cache/deepnux.deb";
+/**
+ * Texto fixo (nada digitado pela pessoa entra aqui): baixa o último DeepNux numa pasta temporária
+ * imprevisível (mktemp), confere o SHA-256 contra o publicado na release do GitHub e só então instala.
+ * A senha é pedida pelo próprio sudo. Sem conferência, nada é instalado.
+ */
+export const ATUALIZAR_NO_LINUX =
+  "d=$(mktemp -d) && wget -O \"$d/deepnux.deb\" https://github.com/tonysantquees95-code/deepnux/releases/latest/download/VynxOS.deb" +
+  " && python3 -c 'import hashlib,json,sys,urllib.request; a=json.load(urllib.request.urlopen(\"https://api.github.com/repos/tonysantquees95-code/deepnux/releases/latest\")); dig=[x.get(\"digest\",\"\") for x in a[\"assets\"] if x[\"name\"]==\"VynxOS.deb\"][0]; h=hashlib.sha256(open(sys.argv[1],\"rb\").read()).hexdigest(); sys.exit(0 if dig==\"sha256:\"+h else 1)' \"$d/deepnux.deb\"" +
+  " && sudo apt install --reinstall \"$d/deepnux.deb\"; rm -rf \"$d\"";
 
 const simples = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 /** "abrir android" abre a janela; só vale com o nome exato, para não engolir um pedido ao Claude. */

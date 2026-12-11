@@ -1,4 +1,4 @@
-# Vynx OS (Windows) — notas para quem mexe no código
+# DeepNux (Windows e Linux) — notas para quem mexe no código
 
 - Espaço seguro para desenvolvedores: **Laboratório** (Linux isolado e descartável em cima do WSL2), **Painel Dev** (GitHub pela API, com o token da própria pessoa) e Ajustes. Fase 1 = só o app de Windows; depois CLI `vynx`, integrações com Vindex/Velox e, bem depois, uma ISO.
 - Stack: Tauri 2 + Vite + React 19 + Tailwind 4 (a mesma do Voxix/Vindex). Interface em `app/src/`, parte nativa em `desktop/src-tauri/src/main.rs`.
@@ -83,7 +83,7 @@
 - Ajustes › Sobre tem "Enviar feedback" e "Reportar um erro" (`telas/FeedbackDoApp.tsx`, página `/feedback?app=vynx`). O CSP do `tauri.conf.json` precisa de `frame-src` do servidor.
 - `.github/workflows/app.yml`: verifica, testa o Rust, gera o instalador NSIS e publica a release `1.N` com `VynxSetup.exe`. Atualização por dentro (verificar → barra de download → Instalar) via `/atualizacao?app=vynx-windows`.
 - Servidor (`vetorial-servidor`): o app precisa estar em `feedback/dados.js` (`APPS`), no mapa de atualização e no Painel Dev; o Vindex enxerga todos os apps.
-- Atualização por dentro (Windows): `atualizar.rs` baixa `VynxSetup.exe` com `curl.exe` (progresso por `atualizar_progresso`), confere tamanho e SHA-256 do servidor e `atualizar_instalar` abre o instalador e fecha o app. A URL só vale se for `github.com/tonysantquees95-code/vynx/releases/download/.../VynxSetup.exe`. NÃO use `abrir_link` para baixar: ele recusa `&` na URL. Interface em `telas/Ajustes.tsx` (Baixar atualização → barra → Instalar); demo em `ponte.ts`.
+- Atualização por dentro (Windows): `atualizar.rs` baixa `VynxSetup.exe` com `curl.exe` (progresso por `atualizar_progresso`), confere tamanho e SHA-256 do servidor e `atualizar_instalar` abre o instalador e fecha o app. A URL só vale se for `github.com/tonysantquees95-code/<deepnux|vynx>/releases/download/.../VynxSetup.exe` (nome novo e antigo na transição), com SHA-256 obrigatório e reconferido em `atualizar_instalar`, em pasta temporária imprevisível. NÃO use `abrir_link` para baixar: ele recusa `&` na URL. Interface em `telas/Ajustes.tsx` (Baixar atualização → barra → Instalar); demo em `ponte.ts`.
 - Repositório público: nunca coloque chave, token ou senha no código.
 
 ## Teste de segurança (igual em todos os apps da suíte)

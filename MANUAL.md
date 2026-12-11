@@ -1,4 +1,4 @@
-# Manual — Vynx OS
+# Manual — DeepNux
 
 > Escrito para a Vetorial Tech. Não contém segredos: só diz ONDE ficam. Visão de todos os apps: Manual da Vetorial Tech (Drive).
 
@@ -8,6 +8,7 @@ Espaço seguro para desenvolvedores no Windows: laboratório Linux descartável 
 - `desktop/src-tauri/src/`: `main.rs`, `android.rs` (emulador oficial), `ldplayer.rs`, `terminal.rs`, `metricas.rs`, `atualizar.rs`. `app/src/telas/`: Laboratório, Android, Painel Dev, Arquivos, Ajustes.
 - Só mexe em distribuições `vynx-lab-*`. O token do GitHub fica só no aparelho.
 - Fluxo `app.yml`: verifica, testa o Rust, gera `VynxSetup.exe` e publica `1.N`.
+- Atualização por dentro: só da release oficial (`deepnux`, aceitando o nome antigo `vynx` na transição), com SHA-256 obrigatório e reconferido antes de instalar, em pasta temporária imprevisível; no Linux o comando da ilha confere o SHA-256 publicado antes do `sudo apt install`.
 
 ## Padrão da suíte (vale para este app)
 - `novidades.ts` / `Novidades.kt`: tela "O que há de novo"; `apresentacao.ts`: tour e termos (`VERSAO_DOS_TERMOS`).
@@ -27,6 +28,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-11 | Auditoria lote 1: atualizador (Windows e Linux) só aceita a release oficial do DeepNux (repo novo ou antigo) com SHA-256 obrigatório e reconferido antes de instalar, em pasta imprevisível; listas da suíte com repositórios novos e 15 Browser no lugar de Vixial (teste de nomes barra o nome antigo) | `desktop/src-tauri/src/atualizar.rs`, `app/src/atualizacao.ts`, `app/src/github.ts`, `app/src/android.ts`, `app/src/ilha.ts` |
 | 2026-12-09 | Faixa de uso do computador abaixo da data no Linux (`/proc`, AMD, NVIDIA); Pixo diz quais apps o GitHub não respondeu; termos v6 | `desktop/src-tauri/src/metricas.rs`, `app/src/telas/Faixa.tsx`, `Casca.tsx`, `Ilha.tsx` |
 | 2026-12-04 | Caixa de entrada no Linux: o que o celular manda aparece numa janela e vai para Downloads/DeepNux (pacote 1.0.6) | `app/src/telas/Entrada.tsx`, `app/src/entrada.ts`, `desktop/src-tauri/src/entrada.rs` |
 | 2026-12-09 | Emulador de Android no Linux (aba Android, só o emulador do Google; LDPlayer segue só no Windows): pastas em `~/.local/share/deepnux/android`, JDK e ferramentas de Linux, celular virtual leve (2 GB, 2 núcleos), aviso de `/dev/kvm` com o comando para o grupo kvm. Termos subiram para a versão 5 | `desktop/src-tauri/src/android.rs`, `app/src/telas/Android.tsx`, `app/src/android.ts`, `app/src/apresentacao.ts` |

@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { appPedido, linhaDoTerminal, situacao } from "../src/ilha.ts";
+import { appPedido, ATUALIZAR_NO_LINUX, linhaDoTerminal, situacao } from "../src/ilha.ts";
 
 const b = (x = {}) => ({ quebrados: [], rodando: [], semDados: 0, total: 3, ...x });
 
@@ -44,4 +44,15 @@ test("abrir janela só com o nome exato", () => {
   const apps = [{ id: "android", rotulo: "Android" }, { id: "painel", rotulo: "Painel Dev" }];
   assert.equal(appPedido("Abrir o painel dev", apps), "painel");
   assert.equal(appPedido("abrir o android e conserte o erro", apps), null);
+});
+
+test("atualizar no Linux: pasta imprevisível, release oficial e SHA-256 conferido antes do sudo", () => {
+  assert.match(ATUALIZAR_NO_LINUX, /mktemp -d/);
+  assert.match(ATUALIZAR_NO_LINUX, /github\.com\/tonysantquees95-code\/deepnux\/releases\/latest\/download\/VynxOS\.deb/);
+  assert.match(ATUALIZAR_NO_LINUX, /sha256/);
+  assert.ok(ATUALIZAR_NO_LINUX.indexOf("sha256") < ATUALIZAR_NO_LINUX.indexOf("sudo apt install"));
+  assert.ok(!ATUALIZAR_NO_LINUX.includes("vynx/releases"));
+  assert.ok(!ATUALIZAR_NO_LINUX.includes("~/.cache/deepnux.deb"));
+  // o comando inteiro é sintaxe válida de bash
+  execFileSync("bash", ["-n"], { input: ATUALIZAR_NO_LINUX });
 });

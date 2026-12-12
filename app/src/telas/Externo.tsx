@@ -5,10 +5,10 @@ import { IconeApp } from "../icones";
 
 const APPS = {
   vindex: { nome: "Vlop Clean", texto: "Leitor e editor de PDF, Word e Excel, com as ferramentas de PDF.", pagina: "/vindex.html" },
-  velox: { nome: "Vixial Pro", texto: "O navegador da Vetorial, na edição Pro (sem brilho, mais sóbrio). Escolha a edição Pro na primeira abertura ou em Ajustes › Tema.", pagina: "/velox.html" },
+  velox: { nome: "15 Browser Pro", texto: "O navegador da Vetorial, na edição Pro (sem brilho, mais sóbrio). Escolha a edição Pro na primeira abertura ou em Ajustes › Tema.", pagina: "/velox.html" },
 } as const;
 
-/** Vlop Clean e Vixial Pro: abrem como janelas do Windows ao lado do DeepNux (não ficam "dentro" da janela do DeepNux). */
+/** Vlop Clean e 15 Browser Pro: abrem como janelas do Windows ao lado do DeepNux (não ficam "dentro" da janela do DeepNux). */
 export function Externo({ id }: { id: "vindex" | "velox" }) {
   const a = APPS[id];
   const [instalado, setInstalado] = useState<boolean | null>(null);

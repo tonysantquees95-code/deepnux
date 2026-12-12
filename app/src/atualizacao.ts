@@ -1,5 +1,5 @@
 // Atualização do DeepNux: pergunta ao servidor da Vetorial qual é a versão mais nova e compara com a instalada.
-import { SERVIDOR, plataforma } from "./conta";
+import { SERVIDOR, plataforma } from "./conta.ts";
 
 export const BUILD: number = (() => {
   const n = Number((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_BUILD);
@@ -9,14 +9,29 @@ export const BUILD: number = (() => {
 export interface InfoVersao { numero: number; notas: string; url: string; tamanho: number; sha256: string }
 export const haNovaVersao = (instalada: number, nova: number | undefined | null): boolean => instalada > 0 && !!nova && nova > instalada;
 
+/** Só a release oficial do DeepNux (repositório novo ou antigo, na transição), com SHA-256 obrigatório. */
+export function versaoValida(d: unknown): InfoVersao | null {
+  if (!d || typeof d !== "object") return null;
+  const o = d as Record<string, unknown>;
+  if (typeof o.numero !== "number" || !Number.isInteger(o.numero)) return null;
+  if (typeof o.sha256 !== "string" || !/^[0-9a-f]{64}$/i.test(o.sha256)) return null;
+  if (typeof o.url !== "string") return null;
+  let u: URL;
+  try { u = new URL(o.url); } catch { return null; }
+  const partes = u.pathname.split("/").filter(Boolean);
+  const [dono, repo, releases, download, tag, arquivo] = partes;
+  if (u.protocol !== "https:" || u.hostname !== "github.com" || u.username || u.password || u.port || u.search || u.hash) return null;
+  if (partes.length !== 6 || dono !== "tonysantquees95-code" || !["deepnux", "vynx"].includes((repo ?? "").toLowerCase())) return null;
+  if (releases !== "releases" || download !== "download" || !tag) return null;
+  if (!["vynxsetup.exe", "deepnuxsetup.exe"].includes((arquivo ?? "").toLowerCase())) return null;
+  return { numero: o.numero, notas: String(o.notas ?? "").slice(0, 300), url: o.url, tamanho: Number(o.tamanho) || 0, sha256: o.sha256.toLowerCase() };
+}
+
 export async function procurarVersao(): Promise<InfoVersao | null> {
   if (plataforma() !== "windows") return null;
   const r = await fetch(`${SERVIDOR}/atualizacao?app=vynx-windows`, { cache: "no-store" });
   if (!r.ok) return null;
-  const d = (await r.json()) as { numero?: number; notas?: string; url?: string; tamanho?: number; sha256?: string };
-  return typeof d.numero === "number"
-    ? { numero: d.numero, notas: String(d.notas ?? "").slice(0, 300), url: String(d.url ?? ""), tamanho: Number(d.tamanho) || 0, sha256: String(d.sha256 ?? "") }
-    : null;
+  return versaoValida(await r.json());
 }
 
 /** Endereço que baixa a versão nova (o servidor leva até o arquivo no GitHub). */

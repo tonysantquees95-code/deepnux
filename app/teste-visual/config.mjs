@@ -88,7 +88,7 @@ export default {
     ["arquivos-vazio", "com-lab", async (p, a) => { await a.aba(p, "Arquivos"); await p.getByText("Nenhum projeto importado ainda").waitFor(); }],
     ["arquivos-importados", "com-projetos", async (p, a) => { await a.aba(p, "Arquivos"); await p.getByText("5 projetos importados").waitFor(); }],
     ["vindex-nao-instalado", "normal", async (p, a) => { await a.aba(p, "Vlop Clean"); await p.getByRole("button", { name: "Baixar o Vlop Clean" }).waitFor(); }],
-    ["velox-instalado", "com-projetos", async (p, a) => { await a.aba(p, "Vixial Pro"); await p.getByText("Vixial Pro está instalado").waitFor(); }],
+    ["velox-instalado", "com-projetos", async (p, a) => { await a.aba(p, "15 Browser Pro"); await p.getByText("15 Browser Pro está instalado").waitFor(); }],
     ["ld-nao-instalado", "ld-sem", async (p, a) => { await a.aba(p, "Android"); await p.getByRole("heading", { name: "1. Instalar o LDPlayer" }).waitFor(); await p.getByRole("button", { name: "Abrir o site do LDPlayer" }).waitFor(); }],
     ["ld-pronto", "ld-pronto", async (p, a) => { await a.aba(p, "Android"); await p.getByRole("heading", { name: "Testar um app" }).waitFor(); await p.getByRole("button", { name: "Testar" }).first().waitFor(); }],
     ["painel-dev-conectado", "painel-conectado", async (p, a) => { await a.aba(p, "Painel Dev"); await p.getByRole("region", { name: "Resumo" }).waitFor(); await p.getByText("Builds quebrados").first().waitFor(); await p.getByRole("button", { name: /^RoyalHub/ }).click(); await p.getByRole("region", { name: "Versões" }).waitFor(); }],

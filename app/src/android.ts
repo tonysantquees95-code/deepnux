@@ -19,19 +19,27 @@ export const rotuloDoCelular = (nome: string): string => PERFIS.find((p) => nome
 /** Apps da suíte que têm APK nas releases do GitHub (a Mayvis AI é privada: baixa pela API com o token). */
 export interface AppAndroid { id: string; nome: string; repo: string; apk: string; pacote: string; privado?: true }
 export const APPS_ANDROID: AppAndroid[] = [
-  { id: "venus", nome: "Mayvis AI", repo: "tonysantquees95-code/Venus-core", apk: "Venus.apk", pacote: "com.tonimarques.sextafeira", privado: true },
-  { id: "vindex", nome: "Vlop Clean", repo: "tonysantquees95-code/Vindex", apk: "Vindex.apk", pacote: "tech.vetorial.vindex" },
-  { id: "vortex", nome: "RoyalHub", repo: "tonysantquees95-code/Vortex", apk: "Vortex.apk", pacote: "tech.vetorial.vortex" },
-  { id: "velox", nome: "Vixial", repo: "tonysantquees95-code/velox-gaming-search", apk: "Velox.apk", pacote: "tech.vetorial.velox" },
-  { id: "vyntem", nome: "Vyntenial", repo: "tonysantquees95-code/Vyntem", apk: "Vyntem.apk", pacote: "tech.vetorial.vyntem" },
+  { id: "venus", nome: "Mayvis AI", repo: "tonysantquees95-code/mayvis-ai", apk: "Venus.apk", pacote: "com.tonimarques.sextafeira", privado: true },
+  { id: "vindex", nome: "Vlop Clean", repo: "tonysantquees95-code/vlop-clean", apk: "Vindex.apk", pacote: "tech.vetorial.vindex" },
+  { id: "vortex", nome: "RoyalHub", repo: "tonysantquees95-code/royalhub", apk: "Vortex.apk", pacote: "tech.vetorial.vortex" },
+  { id: "velox", nome: "15 Browser", repo: "tonysantquees95-code/15-browser", apk: "Velox.apk", pacote: "tech.vetorial.velox" },
+  { id: "vyntem", nome: "Vyntenial", repo: "tonysantquees95-code/vyntenial", apk: "Vyntem.apk", pacote: "tech.vetorial.vyntem" },
   { id: "drive", nome: "Vetorial Drive", repo: "tonysantquees95-code/vetorial-drive", apk: "VetorialDrive.apk", pacote: "tech.vetorial.drive" },
 ];
+
+/** Repositórios da suíte, nome novo e antigo (transição da renomeação de 2026-12-11): APK só daqui. */
+const REPOS_DA_SUITE = new Set([
+  "mayvis-ai", "venus-core", "vlop-clean", "vindex-", "vindex", "royalhub", "vortex",
+  "15-browser", "velox-gaming-search", "vyntenial", "vyntem", "vetorial-drive",
+]);
 
 export interface AssetDaRelease { name: string; browser_download_url: string; url?: string }
 /** Endereço do APK dentro de uma release do GitHub (null se a release não tem o arquivo esperado). */
 export function urlDoApk(assets: AssetDaRelease[] | undefined, apk: string): string | null {
   const a = (assets ?? []).find((x) => x.name.toLowerCase() === apk.toLowerCase());
-  return a && /^https:\/\/github\.com\/tonysantquees95-code\/.+\/releases\/download\/.+\.apk$/.test(a.browser_download_url) ? a.browser_download_url : null;
+  if (!a) return null;
+  const m = /^https:\/\/github\.com\/tonysantquees95-code\/([^/]+)\/releases\/download\/[^/]+\/([^/?#]+)$/.exec(a.browser_download_url);
+  return m && REPOS_DA_SUITE.has(m[1].toLowerCase()) && m[2].toLowerCase() === apk.toLowerCase() ? a.browser_download_url : null;
 }
 
 export type PassoAndroid = "preparar" | "celular" | "ligar" | "usar";
@@ -57,7 +65,8 @@ export function resumo(e: EstadoAndroid | null): string {
 /** Endereço do APK pela API do GitHub (serve para repositório privado, com o token). */
 export function urlDaApi(assets: AssetDaRelease[] | undefined, apk: string): string | null {
   const a = (assets ?? []).find((x) => x.name.toLowerCase() === apk.toLowerCase());
-  return a?.url && /^https:\/\/api\.github\.com\/repos\/tonysantquees95-code\/[\w.-]+\/releases\/assets\/\d+$/.test(a.url) ? a.url : null;
+  const m = a?.url ? /^https:\/\/api\.github\.com\/repos\/tonysantquees95-code\/([\w.-]+)\/releases\/assets\/\d+$/.exec(a.url) : null;
+  return m && REPOS_DA_SUITE.has(m[1].toLowerCase()) ? a!.url! : null;
 }
 
 // ---- LDPlayer (emulador leve) ----

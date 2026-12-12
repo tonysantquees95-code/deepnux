@@ -44,11 +44,22 @@ test("tempo relativo", () => {
 });
 
 test("versões: pega a última e a anterior, ignora rascunho, release sem arquivo e link de fora", () => {
-  const ok = (n) => ({ tag_name: "1." + n, name: "App 1." + n, published_at: "2026-11-23T01:00:00Z", assets: [{ name: "App.apk", size: 3145728, browser_download_url: "https://github.com/tonysantquees95-code/x/releases/download/1." + n + "/App.apk" }] });
+  const ok = (n) => ({ tag_name: "1." + n, name: "App 1." + n, published_at: "2026-11-23T01:00:00Z", assets: [{ name: "App.apk", size: 3145728, browser_download_url: "https://github.com/tonysantquees95-code/deepnux/releases/download/1." + n + "/App.apk" }] });
   const v = lerVersoes([{ ...ok(9), draft: true }, ok(8), { tag_name: "1.7", assets: [] }, { ...ok(6), assets: [{ name: "x.apk", browser_download_url: "https://evil.com/x.apk" }] }, ok(5), ok(4)]);
   assert.deepEqual(v.map((r) => r.tag), ["1.8", "1.5"]);
   assert.equal(v[0].arquivos[0].nome, "App.apk");
   assert.deepEqual(lerVersoes({}), []);
   assert.equal(tamanhoLegivel(3145728), "3.0 MB");
   assert.ok(APPS_DO_PAINEL.length >= 9 && !APPS_DO_PAINEL.some((a) => ["voxix", "vspace", "vetogoshi"].includes(a.id)) && APPS_DO_PAINEL.some((a) => a.id === "brazzuca") && APPS_DO_PAINEL.some((a) => a.id === "aetheris") && APPS_DO_PAINEL.every((a) => /^tonysantquees95-code\/[\w.-]+$/.test(a.repo)));
+});
+
+test("painel: repositórios novos da suíte e download só de repositório da suíte (novo ou antigo)", () => {
+  const de = (id) => APPS_DO_PAINEL.find((a) => a.id === id);
+  assert.equal(de("vynx").repo, "tonysantquees95-code/deepnux");
+  assert.equal(de("vindex").repo, "tonysantquees95-code/vlop-clean");
+  assert.equal(de("velox").nome, "15 Browser");
+  const rel = (repo) => [{ tag_name: "1.9", assets: [{ name: "App.apk", browser_download_url: `https://github.com/tonysantquees95-code/${repo}/releases/download/1.9/App.apk` }] }];
+  assert.equal(lerVersoes(rel("vlop-clean")).length, 1);
+  assert.equal(lerVersoes(rel("Vindex-")).length, 1);
+  assert.equal(lerVersoes(rel("qualquer-outro")).length, 0);
 });

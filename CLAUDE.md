@@ -58,7 +58,7 @@
 - Tela `telas/Entrada.tsx`, lógica em `entrada.ts`, gravação em `desktop/src-tauri/src/entrada.rs` (Downloads/DeepNux; nunca sobrescreve; só abre sozinho os tipos da lista `ABRE`; não acrescente tipo que executa). Servidor: `vetorial-servidor` `servidor/src/entrada/` (só administrador, 25 MB, 100 MB, 7 dias). O Pixo olha a caixa a cada 60 s. Demo: `localStorage "vynx.demo.entrada"`.
 
 ## Entrada (Vetorial ID)
-- O app abre na tela `telas/Entrar.tsx` (e-mail e senha do Vetorial ID, `app: "vynx"`); sessão em `localStorage "vynx.sessao"` (`conta.ts`). Administrador: `GET /id/github` (servidor) entrega o token de LEITURA do GitHub e o Painel Dev já abre conectado. Sair (Ajustes › Conta) apaga sessão e token. Teste visual: cenário `entrar` (modo `sem-conta`).
+- O app abre na tela `telas/Entrar.tsx` (e-mail e senha do Vetorial ID, `app: "vynx"`); sessão em `localStorage "vynx.sessao"` (`conta.ts`). O servidor NÃO entrega token do GitHub (desde 2026-12-14 `GET /id/github` responde 410, até para o administrador): o Painel Dev conecta com um token de leitura da própria pessoa. Sair (Ajustes › Conta) apaga sessão e token. Teste visual: cenário `entrar` (modo `sem-conta`).
 
 ## Claude dentro do laboratório
 - Laboratório › "Instalar Claude" (`instalar_claude`, texto fixo `INSTALAR_CLAUDE` em `main.rs`, sem caracteres especiais do cmd) abre um terminal que instala o Claude Code como root no laboratório pelo instalador oficial (`claude.ai/install.sh`, sem Node/npm: `apt install npm` puxava 200+ pacotes e levava minutos) e liga `/usr/local/bin/claude`. "Importar projetos" (`importar_projetos`, script `importar.sh`) clona os repositórios da conta em `/root/projetos` usando o token do Painel Dev (vai pela entrada padrão, não fica no `.git`) e gera `PROJETOS.md`, `CLAUDE.md` e o comando `/projetos`. O andamento da importação aparece na janela Laboratório (o script imprime `[n/total] projeto`; o Rust manda cada linha pelo evento `importar-linha`; `andamentoDaLinha` em `laboratorio.ts` lê o número). Aba Documentos = página `/pdf/` do servidor numa janela (`telas/Documentos.tsx`). Só dá para testar de verdade no Windows.
@@ -74,7 +74,7 @@
 - `lerApp` (`telas/Ilha.tsx`) tenta duas vezes (não repete em 401/403/404), guarda a última leitura boa de cada app (`ULTIMAS`) e só marca "sem resposta" quem nunca respondeu. `situacao` (`ilha.ts`) diz QUAIS apps; se nenhum respondeu, fala de internet/token. App sem workflow (lista vazia) não é erro.
 
 ## Painel Dev
-- Token do GitHub só em `localStorage` (`vynx.github.token`); nunca é ENVIADO ao servidor (o administrador só o RECEBE dele). Lógica pura e testada em `github.ts`.
+- Token do GitHub só em `localStorage` (`vynx.github.token`), colado pela pessoa; nunca é enviado ao servidor nem recebido dele. Se o GitHub recusar o token (401) em todos os apps, o Painel Dev apaga e volta para a tela de conectar. Lógica pura e testada em `github.ts`.
 
 ## Teste visual das telas
 - `app/teste-visual/telas.mjs` + `config.mjs`: `npm run build && npm run test:visual` abre o app em 7 tamanhos e confere se cada tela e janela cabe, não estoura para o lado e todo botão dá para alcançar. Tela ou janela nova: acrescente um cenário em `config.mjs`.

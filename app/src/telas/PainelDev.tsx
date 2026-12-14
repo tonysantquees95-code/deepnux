@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { API_GITHUB, APPS_DO_PAINEL, avisosDeBuild, lerRodadas, lerVersoes, tamanhoLegivel, tempoRelativo, tokenValido, type AppDoPainel, type Arquivo, type Rodada, type Versao } from "../github";
 import { atividade, estadoDoApp, tiraDeBuilds, totais, ultimaPublicacao, type EstadoApp, type ResumoApp } from "../painel";
 import { testarNoAndroid } from "../testar";
@@ -10,9 +10,12 @@ const CHAVE = "vynx.github.token";
 const lerToken = (): string => { try { return localStorage.getItem(CHAVE) ?? ""; } catch { return ""; } };
 export const guardarToken = (t: string): void => { try { if (t) localStorage.setItem(CHAVE, t); else localStorage.removeItem(CHAVE); } catch { /* sem armazenamento */ } };
 
+/** O GitHub recusou o token (401): apagado, revogado ou vencido. */
+class TokenRecusado extends Error {}
+
 async function github(caminho: string, token: string): Promise<unknown> {
   const r = await fetch(`${API_GITHUB}${caminho}`, { headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28" } });
-  if (r.status === 401) throw new Error("O GitHub não aceitou esse token. Confira se ele está certo e não expirou.");
+  if (r.status === 401) throw new TokenRecusado("O GitHub não aceitou esse token. Confira se ele está certo e não expirou.");
   if (!r.ok) throw new Error(`O GitHub respondeu com erro (${r.status}).`);
   return r.json();
 }
@@ -47,15 +50,24 @@ export function PainelDev({ aoMudarConexao }: { aoMudarConexao?: () => void }) {
   const [resumos, setResumos] = useState<ResumoApp[] | null>(null);
   const [atualizadoEm, setAtualizadoEm] = useState(0);
   const [carregandoTudo, setCarregandoTudo] = useState(false);
+  const avisarConexao = useRef(aoMudarConexao);
+  avisarConexao.current = aoMudarConexao;
 
   /** Busca versões e builds de todos os apps de uma vez (em paralelo). */
   const carregarTudo = useCallback(async (t: string) => {
     setCarregandoTudo(true);
+    let recusados = 0;
     const r = await Promise.all(APPS_DO_PAINEL.map(async (app): Promise<ResumoApp> => {
       const [v, b] = await Promise.allSettled([github(`/repos/${app.repo}/releases?per_page=6`, t), github(`/repos/${app.repo}/actions/runs?per_page=8`, t)]);
+      for (const x of [v, b]) if (x.status === "rejected" && x.reason instanceof TokenRecusado) recusados++;
       return { app, versao: v.status === "fulfilled" ? lerVersoes(v.value, 1)[0] ?? null : null, rodadas: b.status === "fulfilled" ? lerRodadas(b.value) : [], erro: v.status === "rejected" && b.status === "rejected" };
     }));
     setResumos(r); setAtualizadoEm(Date.now()); setCarregandoTudo(false);
+    if (recusados === r.length * 2) { // o GitHub recusou o token em tudo: volta para a tela de conectar
+      guardarToken(""); setToken(""); setResumos(null); avisarConexao.current?.();
+      setErro("O token guardado não vale mais (foi apagado ou venceu). Cole um token seu, só de leitura.");
+      return;
+    }
     if (r.every((x) => x.erro)) setErro("Não consegui falar com o GitHub. Confira a internet e o token.");
   }, []);
   useEffect(() => { if (token) void carregarTudo(token); }, [token, carregarTudo]);
@@ -87,6 +99,7 @@ export function PainelDev({ aoMudarConexao }: { aoMudarConexao?: () => void }) {
       <div className="space-y-3 rounded-2xl border border-borda bg-painel p-5">
         <h2 className="font-bold">Conectar ao GitHub</h2>
         <p className="text-sm text-suave">Cole um token do GitHub com permissão <b className="text-texto">somente leitura</b> (repositórios e Actions). Ele fica só neste computador e nunca vai para os servidores da Vetorial.</p>
+        <p className="text-sm text-suave">No GitHub, escolha <b className="text-texto">Fine-grained token</b>, os seus repositórios e, em permissões, <b className="text-texto">Contents</b>, <b className="text-texto">Actions</b> e <b className="text-texto">Metadata</b> como <b className="text-texto">Read-only</b>.</p>
         <label className="block text-sm text-suave">Token
           <input type="password" value={campo} onChange={(e) => setCampo(e.target.value)} autoComplete="off" spellCheck={false} placeholder="ghp_…" className="mono mt-1 w-full rounded-xl border border-borda bg-fundo px-3 py-3 text-texto outline-none focus:border-neon" />
         </label>

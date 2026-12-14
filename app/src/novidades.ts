@@ -51,6 +51,7 @@ export const NOVIDADES: Novidade[] = [
   { id: 44, data: "2026-12-11", tipo: "melhoria", titulo: "Atualização mais conferida", texto: "O DeepNux só baixa atualização da página oficial dele no GitHub e só instala depois de conferir o código do arquivo (SHA-256), inclusive no Linux. Sem esse código, ele não atualiza. O navegador da suíte agora se chama 15 Browser nas listas." },
   { id: 45, data: "2026-12-14", tipo: "melhoria", titulo: "Pixo mostra quando está trabalhando", texto: "Com build rodando, a ilha do Pixo ganha a esferinha animada de \"trabalhando\" (a mesma da Mayvis AI) e um brilho que corre em volta da borda. Some quando termina." },
   { id: 46, data: "2026-12-14", tipo: "melhoria", titulo: "Pixo redesenhado e mais vivo", texto: "O Pixo da ilha agora é desenhado em vetor, nítido em qualquer tamanho. Ele pisca, varre com os olhos e solta uma faísca enquanto o build roda, balança a cabeça com a antena vermelha quando falha e solta Zzz quando dorme." },
+  { id: 47, data: "2026-12-14", tipo: "correcao", titulo: "GitHub com o seu próprio token", texto: "Por segurança, o servidor da Vetorial não entrega mais o token do GitHub, nem para a conta de administração. No Painel Dev, cole um token seu, só de leitura: ele fica só neste computador. Se o token guardado parar de valer, o Painel Dev volta sozinho para a tela de conectar." },
 ];
 
 export const ROTULO: Record<TipoNovidade, string> = { novo: "Novo", melhoria: "Melhorou", correcao: "Corrigido" };

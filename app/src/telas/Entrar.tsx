@@ -3,7 +3,7 @@ import { entrar, ErroConta, SITE_DA_CONTA, type Sessao } from "../conta";
 import banner from "../marca/banner.webp";
 import { ponte } from "../ponte";
 
-/** Entrada do DeepNux: o mesmo Vetorial ID dos outros apps. O administrador já abre com o GitHub conectado. */
+/** Entrada do DeepNux: o mesmo Vetorial ID dos outros apps. O GitHub se conecta no Painel Dev, com o token da própria pessoa. */
 export function Entrar({ aoEntrar }: { aoEntrar: (s: Sessao) => void }) {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");

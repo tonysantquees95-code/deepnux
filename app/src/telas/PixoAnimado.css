@@ -1,0 +1,36 @@
+/* Pixo desenhado em vetor: o mesmo robô dos quadros PNG, com animação suave. */
+.pixo-v * { transform-box: fill-box; transform-origin: center; }
+.pixo-v .pixo-orbita { transform-box: view-box; transform-origin: 32px 32px; }
+
+.pixo-v .pixo-corpo { animation: pixo-flutua 3.2s ease-in-out infinite; }
+.pixo-v .pixo-piscar { animation: pixo-pisca 4.6s infinite; }
+.pixo-v .pixo-luz { animation: pixo-luz 2.4s ease-in-out infinite; }
+
+.pixo-rodando .pixo-corpo { animation-duration: 1.6s; }
+.pixo-rodando .pixo-olhar { animation: pixo-varre 1.3s ease-in-out infinite alternate; }
+.pixo-rodando .pixo-luz { animation: pixo-pulsa 0.8s ease-in-out infinite; }
+.pixo-rodando .pixo-orbita { animation: pixo-gira 1.6s linear infinite; }
+
+.pixo-falhou .pixo-corpo { animation: pixo-nega 2.6s ease-in-out infinite; }
+.pixo-falhou .pixo-luz { animation: pixo-alerta 0.9s steps(2, jump-none) infinite; }
+.pixo-falhou .pixo-piscar { animation: none; }
+
+.pixo-dormindo .pixo-corpo { animation-duration: 4.8s; }
+.pixo-dormindo .pixo-piscar, .pixo-dormindo .pixo-luz { animation: none; }
+.pixo-dormindo .pixo-z { opacity: 0; animation: pixo-sono 3.6s ease-out infinite; }
+.pixo-dormindo .pixo-z2 { animation-delay: 1.2s; }
+.pixo-dormindo .pixo-z3 { animation-delay: 2.4s; }
+
+@keyframes pixo-flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
+@keyframes pixo-pisca { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.12); } }
+@keyframes pixo-luz { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+@keyframes pixo-pulsa { 0%, 100% { opacity: 0.55; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.25); } }
+@keyframes pixo-varre { from { transform: translateX(-3.2px); } to { transform: translateX(3.2px); } }
+@keyframes pixo-gira { to { transform: rotate(360deg); } }
+@keyframes pixo-nega { 0%, 60%, 100% { transform: rotate(0); } 66% { transform: rotate(-6deg); } 74% { transform: rotate(6deg); } 82% { transform: rotate(-4deg); } 90% { transform: rotate(3deg); } }
+@keyframes pixo-alerta { 0% { opacity: 1; } 100% { opacity: 0.25; } }
+@keyframes pixo-sono { 0% { opacity: 0; transform: translate(0, 0) scale(0.7); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -10px) scale(1.1); } }
+
+/* parado: pedido do app, movimento reduzido do sistema ou o "sem movimento" dos Ajustes */
+.pixo-parado *, .sem-movimento .pixo-v * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .pixo-v * { animation: none !important; } }

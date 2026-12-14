@@ -28,6 +28,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-14 | Pixo da ilha em vetor (`PixoAnimado`, SVG com animação CSS) no lugar dos quadros PNG e da esfera da Mayvis: ok pisca; rodando varre com os olhos, pulsa a antena e tem a faísca girando; falhou balança a cabeça com antena vermelha; dormindo fecha os olhos e solta Zzz. Brilho da borda continua; parado com movimento reduzido | `app/src/telas/Ilha.tsx`, `PixoAnimado.tsx`, `PixoAnimado.css` |
 | 2026-12-14 | Ilha do Pixo trabalhando: com build rodando (e animações ligadas), o selo de "trabalhando" da suíte (esfera de pontos da Mayvis AI, ciclo de 1,6 s) entra no lugar do ponto e um brilho neon corre em volta da borda | `app/src/telas/Ilha.tsx`, `SeloTrabalhando.tsx`, `index.css` (`.ilha-trabalhando`) |
 | 2026-12-11 | Auditoria lote 1: atualizador (Windows e Linux) só aceita a release oficial do DeepNux (repo novo ou antigo) com SHA-256 obrigatório e reconferido antes de instalar, em pasta imprevisível; listas da suíte com repositórios novos e 15 Browser no lugar de Vixial (teste de nomes barra o nome antigo) | `desktop/src-tauri/src/atualizar.rs`, `app/src/atualizacao.ts`, `app/src/github.ts`, `app/src/android.ts`, `app/src/ilha.ts` |
 | 2026-12-09 | Faixa de uso do computador abaixo da data no Linux (`/proc`, AMD, NVIDIA); Pixo diz quais apps o GitHub não respondeu; termos v6 | `desktop/src-tauri/src/metricas.rs`, `app/src/telas/Faixa.tsx`, `Casca.tsx`, `Ilha.tsx` |

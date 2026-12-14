@@ -49,6 +49,7 @@ export const NOVIDADES: Novidade[] = [
   { id: 42, data: "2026-12-09", tipo: "novo", titulo: "Uso do computador no Linux", texto: "Abaixo da data, no canto de cima, aparecem o uso do processador, da placa de vídeo e da memória em tempo real. A placa de vídeo só informa o uso se for AMD ou NVIDIA." },
   { id: 43, data: "2026-12-09", tipo: "correcao", titulo: "Aviso de leitura incompleta mais claro", texto: "O Pixo agora diz quais apps o GitHub não respondeu e tenta de novo antes de avisar. Uma falha passageira da internet deixa de aparecer como leitura incompleta." },
   { id: 44, data: "2026-12-11", tipo: "melhoria", titulo: "Atualização mais conferida", texto: "O DeepNux só baixa atualização da página oficial dele no GitHub e só instala depois de conferir o código do arquivo (SHA-256), inclusive no Linux. Sem esse código, ele não atualiza. O navegador da suíte agora se chama 15 Browser nas listas." },
+  { id: 45, data: "2026-12-14", tipo: "melhoria", titulo: "Pixo mostra quando está trabalhando", texto: "Com build rodando, a ilha do Pixo ganha a esferinha animada de \"trabalhando\" (a mesma da Mayvis AI) e um brilho que corre em volta da borda. Some quando termina." },
 ];
 
 export const ROTULO: Record<TipoNovidade, string> = { novo: "Novo", melhoria: "Melhorou", correcao: "Corrigido" };

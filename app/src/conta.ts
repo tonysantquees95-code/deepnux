@@ -36,23 +36,14 @@ async function chamar<T>(metodo: string, caminho: string, corpo?: unknown, token
   return d as T;
 }
 
-/** Entra com o Vetorial ID. Se for o administrador, já traz o token de leitura do GitHub (só se ainda não houver um neste computador). */
+/** Entra com o Vetorial ID. O token do GitHub NUNCA vem do servidor (desde 2026-12-14):
+ *  o Painel Dev conecta com um token de leitura do próprio desenvolvedor, guardado só neste computador. */
 export async function entrar(email: string, senha: string): Promise<Sessao> {
   const r = await chamar<{ token: string; usuario: { email: string; nome?: string } }>("POST", "/id/entrar", { email: email.trim(), senha, dispositivo: aparelho(), app: "vynx" });
   const conta = await chamar<{ admin?: boolean }>("GET", "/id/conta", undefined, r.token).catch(() => ({ admin: false }));
   const s: Sessao = { token: r.token, email: r.usuario.email, nome: r.usuario.nome ?? "", admin: conta.admin === true };
   guardarSessao(s);
-  if (s.admin) await puxarGithub(s).catch(() => { /* o painel mostra o aviso e deixa colar um token */ });
   return s;
-}
-
-/** Administrador: pede ao servidor o token de leitura do GitHub e guarda neste computador. */
-export async function puxarGithub(s: Sessao): Promise<boolean> {
-  if (!s.admin) return false;
-  try { if (localStorage.getItem(CHAVE_TOKEN_GITHUB)) return true; } catch { /* segue */ }
-  const r = await chamar<{ token: string }>("GET", "/id/github", undefined, s.token);
-  try { localStorage.setItem(CHAVE_TOKEN_GITHUB, r.token); } catch { return false; }
-  return true;
 }
 
 export async function sair(): Promise<void> {

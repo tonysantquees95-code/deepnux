@@ -31,3 +31,12 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .pixo-ativo, .pixo-ativo .pixo-braco { animation: none; } }
 /* modo leve: sem desfoque e sem animações, para computador fraco */
 .leve * { backdrop-filter: none !important; animation: none !important; transition: none !important; }
+
+/* Ilha trabalhando (padrão da suíte, igual à Mayvis AI): um brilho corre em volta da borda a cada 1,6 s */
+@property --giro-ilha { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.ilha-trabalhando::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none; color: var(--color-neon);
+  background: conic-gradient(from var(--giro-ilha), transparent 0 62%, color-mix(in srgb, currentColor 35%, transparent) 78%, currentColor 90%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: giro-ilha 1.6s linear infinite; }
+@keyframes giro-ilha { to { --giro-ilha: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .ilha-trabalhando::before { animation: none; } }

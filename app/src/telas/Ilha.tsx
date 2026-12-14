@@ -11,6 +11,7 @@ import type { IdApp } from "../janelas";
 import { NO_LINUX } from "../sistema";
 import { ATALHOS } from "../atalhos";
 import { listar, MUDOU } from "../entrada";
+import { SeloTrabalhando } from "./SeloTrabalhando";
 
 const QUADROS = import.meta.glob("../pixo/pixo_*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const quadrosDe = (h: Humor) => Object.keys(QUADROS).filter((k) => k.includes(`pixo_${h}_`)).sort().map((k) => QUADROS[k]!);
@@ -137,10 +138,13 @@ export function Ilha({ apps, abrirApp, compacta, animado }: { apps: readonly { i
   return (
     <>
       <button type="button" onClick={() => setAberta((a) => !a)} aria-expanded={aberta} aria-haspopup="dialog" aria-label={`Pixo: ${s.titulo}. Mandar um pedido`}
-        className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black text-sm font-semibold text-white ${compacta ? "" : "md:w-72 md:justify-start md:gap-3 md:pl-2 md:pr-4"}`}>
+        className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black text-sm font-semibold text-white ${compacta ? "" : "md:w-72 md:justify-start md:gap-3 md:pl-2 md:pr-4"} ${s.humor === "rodando" && animado ? "ilha-trabalhando" : ""}`}>
         <Pixo humor={s.humor} tam={34} animado={animado} />
         {!compacta && <span className="hidden min-w-0 flex-1 truncate text-left md:block">{s.titulo}</span>}
-        <span aria-hidden className={`absolute bottom-0 right-0 h-2 w-2 shrink-0 rounded-full ${compacta ? "" : "md:static"} ${COR[s.humor]}`} />
+        {/* rodando: o selo de "trabalhando" da suíte (o mesmo da Mayvis AI) no lugar do ponto */}
+        {s.humor === "rodando" && animado
+          ? <span aria-hidden className={`absolute -bottom-0.5 -right-0.5 grid place-items-center rounded-full bg-black text-neon ${compacta ? "" : "md:static md:bg-transparent"}`}><SeloTrabalhando tamanho={16} /></span>
+          : <span aria-hidden className={`absolute bottom-0 right-0 h-2 w-2 shrink-0 rounded-full ${compacta ? "" : "md:static"} ${COR[s.humor]}`} />}
       </button>
       {aberta && createPortal(
         <div className="fixed inset-0 flex items-start justify-center p-2" style={{ zIndex: 9500 }}>

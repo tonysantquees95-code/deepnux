@@ -11,23 +11,13 @@ import type { IdApp } from "../janelas";
 import { NO_LINUX } from "../sistema";
 import { ATALHOS } from "../atalhos";
 import { listar, MUDOU } from "../entrada";
-import { SeloTrabalhando } from "./SeloTrabalhando";
+import { PixoAnimado } from "./PixoAnimado";
 
-const QUADROS = import.meta.glob("../pixo/pixo_*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
-const quadrosDe = (h: Humor) => Object.keys(QUADROS).filter((k) => k.includes(`pixo_${h}_`)).sort().map((k) => QUADROS[k]!);
 const COR: Record<Humor, string> = { ok: "bg-ok", rodando: "bg-aviso", falhou: "bg-erro", dormindo: "bg-suave" };
 const lerToken = (): string => { try { return localStorage.getItem("vynx.github.token") ?? ""; } catch { return ""; } };
 
 function Pixo({ humor, tam, animado }: { humor: Humor; tam: number; animado: boolean }) {
-  const [i, setI] = useState(0);
-  const quadros = quadrosDe(humor);
-  useEffect(() => {
-    setI(0);
-    if (!animado || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = window.setInterval(() => { if (document.visibilityState === "visible") setI((x) => x + 1); }, 220);
-    return () => window.clearInterval(t);
-  }, [humor, animado]);
-  return <img src={quadros[i % quadros.length]} alt="" width={tam} height={tam} className="shrink-0" draggable={false} />;
+  return <PixoAnimado humor={humor} tam={tam} animado={animado} />;
 }
 
 /** Última leitura boa de cada app: uma falha passageira do GitHub não vira "Leitura incompleta". */
@@ -141,10 +131,8 @@ export function Ilha({ apps, abrirApp, compacta, animado }: { apps: readonly { i
         className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black text-sm font-semibold text-white ${compacta ? "" : "md:w-72 md:justify-start md:gap-3 md:pl-2 md:pr-4"} ${s.humor === "rodando" && animado ? "ilha-trabalhando" : ""}`}>
         <Pixo humor={s.humor} tam={34} animado={animado} />
         {!compacta && <span className="hidden min-w-0 flex-1 truncate text-left md:block">{s.titulo}</span>}
-        {/* rodando: o selo de "trabalhando" da suíte (o mesmo da Mayvis AI) no lugar do ponto */}
-        {s.humor === "rodando" && animado
-          ? <span aria-hidden className={`absolute -bottom-0.5 -right-0.5 grid place-items-center rounded-full bg-black text-neon ${compacta ? "" : "md:static md:bg-transparent"}`}><SeloTrabalhando tamanho={16} /></span>
-          : <span aria-hidden className={`absolute bottom-0 right-0 h-2 w-2 shrink-0 rounded-full ${compacta ? "" : "md:static"} ${COR[s.humor]}`} />}
+        {/* rodando: o próprio Pixo trabalha (olhos, antena e faísca) e a borda brilha; sem ponto */}
+        {!(s.humor === "rodando" && animado) && <span aria-hidden className={`absolute bottom-0 right-0 h-2 w-2 shrink-0 rounded-full ${compacta ? "" : "md:static"} ${COR[s.humor]}`} />}
       </button>
       {aberta && createPortal(
         <div className="fixed inset-0 flex items-start justify-center p-2" style={{ zIndex: 9500 }}>

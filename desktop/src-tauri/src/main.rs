@@ -198,9 +198,13 @@ async fn importar_cancelar(nome: String) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || rodar(wsl().args(["--terminate", &completo]), "Não consegui parar a importação")).await.map_err(|e| e.to_string())?
 }
 
+/// No Linux o endereço vai como um único argumento para o xdg-open, então `&` (comum em links de download) é permitido.
+fn link_valido(url: &str, linux: bool) -> bool {
+    url.starts_with("https://") && !url.chars().any(|c| c.is_whitespace() || matches!(c, '"' | '^' | '|' | '<' | '>') || (c == '&' && !linux))
+}
 #[tauri::command]
 fn abrir_link(url: String) -> Result<(), String> {
-    if !url.starts_with("https://") || url.chars().any(|c| c.is_whitespace() || matches!(c, '"' | '^' | '&' | '|' | '<' | '>')) { return Err("Só abro links https".into()); }
+    if !link_valido(&url, cfg!(target_os = "linux")) { return Err("Só abro links https".into()); }
     let mut c = if cfg!(target_os = "linux") { Command::new("xdg-open") } else { let mut c = Command::new("rundll32"); c.arg("url.dll,FileProtocolHandler"); c };
     c.arg(&url).spawn().map(|_| ()).map_err(|e| e.to_string())
 }
@@ -421,6 +425,13 @@ fn main() {
 
 #[cfg(test)]
 mod testes {
+    #[test]
+    fn links_https_com_e_comercial_so_no_linux() {
+        assert!(super::link_valido("https://a.b/x?y=1&z=2", true));
+        assert!(!super::link_valido("https://a.b/x?y=1&z=2", false));
+        assert!(!super::link_valido("file:///etc/passwd", true));
+        assert!(!super::link_valido("https://a.b/x y", true));
+    }
     #[test]
     fn lista_de_projetos_so_aceita_nomes_simples() {
         assert_eq!(super::nomes_de_projetos("vynx\nvindex\n.git\n../x\nbom nome\n\nvenus-core\n"), vec!["vynx", "vindex", "venus-core"]);

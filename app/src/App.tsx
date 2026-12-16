@@ -13,6 +13,7 @@ import { Documentos } from "./telas/Documentos";
 import { Arquivos } from "./telas/Arquivos";
 import { Externo } from "./telas/Externo";
 import { PainelDev } from "./telas/PainelDev";
+import { PainelOficial } from "./telas/PainelOficial";
 import { Ajustes } from "./telas/Ajustes";
 import { ClaudeAoVivo } from "./telas/ClaudeAoVivo";
 import { Entrada } from "./telas/Entrada";
@@ -40,12 +41,12 @@ export default function App() {
       if (id === "entrada") return <Entrada />;
       if (id === "terminal") return <Terminal />;
       if (id === "android") return <Android />;
-      if (id === "painel") return <PainelDev aoMudarConexao={() => setGithub(temToken())} />;
+      if (id === "painel") return <PainelOficial><PainelDev aoMudarConexao={() => setGithub(temToken())} /></PainelOficial>;
       if (id === "estudio") return <Estudio apps={APPS} />;
       if (id === "arquivos") return <Arquivos ir={abrirApp} />;
       if (id === "documentos") return <Documentos />;
       if (id === "vindex" || id === "velox") return <Externo id={id} />;
-      return <Ajustes aoDesconectarGithub={() => setGithub(false)} sessao={sessao} aoSair={() => { void sair().then(() => { setSessao(null); setGithub(false); }); }} />;
+      return <Ajustes abrirApp={abrirApp} aoDesconectarGithub={() => setGithub(false)} sessao={sessao} aoSair={() => { void sair().then(() => { setSessao(null); setGithub(false); }); }} />;
     }} />
   );
 }

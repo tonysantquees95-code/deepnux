@@ -52,6 +52,8 @@ export const NOVIDADES: Novidade[] = [
   { id: 45, data: "2026-12-14", tipo: "melhoria", titulo: "Pixo mostra quando está trabalhando", texto: "Com build rodando, a ilha do Pixo ganha a esferinha animada de \"trabalhando\" (a mesma da Mayvis AI) e um brilho que corre em volta da borda. Some quando termina." },
   { id: 46, data: "2026-12-14", tipo: "melhoria", titulo: "Pixo redesenhado e mais vivo", texto: "O Pixo da ilha agora é desenhado em vetor, nítido em qualquer tamanho. Ele pisca, varre com os olhos e solta uma faísca enquanto o build roda, balança a cabeça com a antena vermelha quando falha e solta Zzz quando dorme." },
   { id: 47, data: "2026-12-14", tipo: "correcao", titulo: "GitHub com o seu próprio token", texto: "Por segurança, o servidor da Vetorial não entrega mais o token do GitHub, nem para a conta de administração. No Painel Dev, cole um token seu, só de leitura: ele fica só neste computador. Se o token guardado parar de valer, o Painel Dev volta sozinho para a tela de conectar." },
+  { id: 48, data: "2026-12-16", tipo: "melhoria", titulo: "Painel Dev igual ao do celular", texto: "A janela Painel Dev agora abre o mesmo painel que você usa no celular, sempre em dia. Os builds e testes deste computador ficam na aba Builds e testes." },
+  { id: 49, data: "2026-12-16", tipo: "novo", titulo: "Aviso de versão nova no Linux", texto: "O Pixo avisa quando sai um DeepNux novo, e em Ajustes dá para procurar e atualizar pelo terminal." },
 ];
 
 export const ROTULO: Record<TipoNovidade, string> = { novo: "Novo", melhoria: "Melhorou", correcao: "Corrigido" };

@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { BUILD, haNovaVersao, procurarVersao, type InfoVersao } from "../atualizacao";
+import { BUILD, haNovaVersao, procurarVersao, procurarVersaoNoLinux, type InfoVersao } from "../atualizacao";
+import { ATUALIZAR_NO_LINUX } from "../ilha";
+import { mandarAoTerminal } from "../pixoBus";
+import type { IdApp } from "../janelas";
 import { ponte } from "../ponte";
 import { NO_LINUX } from "../sistema";
 import { guardarToken } from "./PainelDev";
@@ -12,7 +15,7 @@ import { NOVIDADES } from "../novidades";
 type Janela = null | "tour" | "termos" | "novidades" | "feedback";
 
 /** Ajustes › Sobre o DeepNux. */
-export function Ajustes({ aoDesconectarGithub, sessao, aoSair }: { aoDesconectarGithub: () => void; sessao: Sessao; aoSair: () => void }) {
+export function Ajustes({ abrirApp, aoDesconectarGithub, sessao, aoSair }: { abrirApp: (id: IdApp) => void; aoDesconectarGithub: () => void; sessao: Sessao; aoSair: () => void }) {
   const [janela, setJanela] = useState<Janela>(null);
   const [msg, setMsg] = useState("");
   const [nova, setNova] = useState<InfoVersao | null>(null);
@@ -20,6 +23,18 @@ export function Ajustes({ aoDesconectarGithub, sessao, aoSair }: { aoDesconectar
   const [pronta, setPronta] = useState(false);
   const relogio = useRef<number | null>(null);
   useEffect(() => () => { if (relogio.current) window.clearInterval(relogio.current); }, []);
+  const [novaNoLinux, setNovaNoLinux] = useState(0);
+  const procurarNoLinux = async () => {
+    setMsg("Procurando…"); setNovaNoLinux(0);
+    try {
+      const n = await procurarVersaoNoLinux();
+      if (!n) { setMsg("Não consegui verificar agora."); return; }
+      if (haNovaVersao(BUILD, n)) { setNovaNoLinux(n); setMsg(`Versão 1.${n} disponível.`); } else setMsg(BUILD ? "Você já está na versão mais nova." : `A versão publicada é a 1.${n}.`);
+    } catch { setMsg("Sem conexão para verificar."); }
+  };
+  const atualizarNoLinux = async () => {
+    try { abrirApp("terminal"); await mandarAoTerminal(ATUALIZAR_NO_LINUX); } catch (e) { setMsg(String(e)); }
+  };
   const procurar = async () => {
     setMsg("Procurando…");
     try {
@@ -58,7 +73,12 @@ export function Ajustes({ aoDesconectarGithub, sessao, aoSair }: { aoDesconectar
       {NO_LINUX ? (
         <section className="space-y-2 rounded-2xl border border-borda bg-painel p-4" aria-label="Atualização">
           <h2 className="font-bold">Atualização</h2>
-          <p className="text-sm text-suave">No Linux a atualização por dentro ainda não existe: baixe o novo arquivo .deb e instale por cima.</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <button onClick={() => void procurarNoLinux()} className="min-h-11 rounded-xl border border-borda px-4 text-sm">Procurar atualizações</button>
+            {novaNoLinux > 0 && <button onClick={() => void atualizarNoLinux()} className="min-h-11 rounded-xl bg-neon px-4 text-sm font-bold text-fundo">Atualizar pelo terminal</button>}
+            {msg && <span role="status" className="text-sm text-suave">{msg}</span>}
+          </div>
+          <p className="text-xs text-suave">A instalação pede a sua senha no terminal. Ao terminar, feche e abra o DeepNux.</p>
         </section>
       ) : (
       <section className="space-y-2 rounded-2xl border border-borda bg-painel p-4" aria-label="Atualização">

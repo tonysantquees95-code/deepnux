@@ -28,6 +28,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-16 | Painel Dev abre o painel oficial (`telas/PainelOficial.tsx`, `painelOficial.ts`); builds do computador viram a aba Builds e testes; aviso de versão nova no Linux (`atualizacao.ts`). | repositórios `vynx` e `vetorial-dev-center` |
 | 2026-12-14 | Token do GitHub só do próprio dono: o app não pede mais o token ao servidor ao entrar (o servidor deixou de entregar). Painel Dev ensina a criar um token fine-grained só leitura e, se o GitHub recusar o token guardado, volta para a tela de conectar. Termos v7 | `app/src/conta.ts`, `app/src/telas/PainelDev.tsx`, `app/src/apresentacao.ts`, `app/src/novidades.ts` |
 | 2026-12-14 | Pixo da ilha em vetor (`PixoAnimado`, SVG com animação CSS) no lugar dos quadros PNG e da esfera da Mayvis: ok pisca; rodando varre com os olhos, pulsa a antena e tem a faísca girando; falhou balança a cabeça com antena vermelha; dormindo fecha os olhos e solta Zzz. Brilho da borda continua; parado com movimento reduzido | `app/src/telas/Ilha.tsx`, `PixoAnimado.tsx`, `PixoAnimado.css` |
 | 2026-12-14 | Ilha do Pixo trabalhando: com build rodando (e animações ligadas), o selo de "trabalhando" da suíte (esfera de pontos da Mayvis AI, ciclo de 1,6 s) entra no lugar do ponto e um brilho neon corre em volta da borda | `app/src/telas/Ilha.tsx`, `SeloTrabalhando.tsx`, `index.css` (`.ilha-trabalhando`) |

@@ -11,6 +11,7 @@ import type { IdApp } from "../janelas";
 import { NO_LINUX } from "../sistema";
 import { ATALHOS } from "../atalhos";
 import { listar, MUDOU } from "../entrada";
+import { BUILD, haNovaVersao, procurarVersaoNoLinux } from "../atualizacao";
 import { PixoAnimado } from "./PixoAnimado";
 
 const COR: Record<Humor, string> = { ok: "bg-ok", rodando: "bg-aviso", falhou: "bg-erro", dormindo: "bg-suave" };
@@ -54,11 +55,21 @@ export function Ilha({ apps, abrirApp, compacta, animado }: { apps: readonly { i
   const [modo, setModo] = useState<Modo>("claude");
   const [texto, setTexto] = useState("");
   const [resposta, setResposta] = useState("");
+  const [versaoNova, setVersaoNova] = useState(0);
   const campo = useRef<HTMLInputElement>(null);
   const [chegou, setChegou] = useState(0);
   const base = situacao(builds, !!token);
   // build quebrado continua em primeiro lugar; fora isso o Pixo avisa o que chegou na Caixa de entrada
-  const s = chegou && base.humor !== "falhou" ? { ...base, titulo: `Chegou do celular (${chegou})`, detalhe: "Veio do celular. Nada abre sozinho." } : base;
+  const comChegada = chegou && base.humor !== "falhou" ? { ...base, titulo: `Chegou do celular (${chegou})`, detalhe: "Veio do celular. Nada abre sozinho." } : base;
+  const s = versaoNova && !chegou && base.humor !== "falhou" ? { ...base, titulo: "DeepNux novo", detalhe: `A versão 1.${versaoNova} saiu. Toque em Atualizar o DeepNux.` } : comChegada;
+  useEffect(() => {
+    if (!NO_LINUX || !BUILD) return;
+    let vivo = true;
+    const olhar = () => { void procurarVersaoNoLinux().then((n) => { if (vivo && haNovaVersao(BUILD, n)) setVersaoNova(n!); }).catch(() => { /* sem rede: tenta na próxima hora */ }); };
+    olhar();
+    const t = window.setInterval(olhar, 3_600_000);
+    return () => { vivo = false; window.clearInterval(t); };
+  }, []);
   useEffect(() => {
     if (!NO_LINUX) return;
     let vivo = true;

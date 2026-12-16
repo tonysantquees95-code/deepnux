@@ -36,3 +36,19 @@ export async function procurarVersao(): Promise<InfoVersao | null> {
 
 /** Endereço que baixa a versão nova (o servidor leva até o arquivo no GitHub). */
 export const enderecoDoDownload = (): string => `${SERVIDOR}/atualizacao?app=vynx-windows&baixar=1`;
+
+/** No Linux o instalador é o .deb da última release do GitHub; a tag é 1.<número do build>. */
+export function versaoDoLinux(d: unknown): number | null {
+  if (!d || typeof d !== "object") return null;
+  const o = d as { tag_name?: unknown; draft?: unknown; prerelease?: unknown; assets?: unknown };
+  if (o.draft === true || o.prerelease === true || typeof o.tag_name !== "string") return null;
+  if (!Array.isArray(o.assets) || !o.assets.some((a: { name?: unknown } | null) => a?.name === "VynxOS.deb")) return null;
+  const m = /^1\.(\d{1,6})$/.exec(o.tag_name);
+  return m ? Number(m[1]) : null;
+}
+
+export async function procurarVersaoNoLinux(): Promise<number | null> {
+  const r = await fetch("https://api.github.com/repos/tonysantquees95-code/deepnux/releases/latest", { cache: "no-store", headers: { Accept: "application/vnd.github+json" } });
+  if (!r.ok) return null;
+  return versaoDoLinux(await r.json());
+}

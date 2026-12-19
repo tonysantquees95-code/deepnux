@@ -9,6 +9,7 @@ export function Entrar({ aoEntrar }: { aoEntrar: (s: Sessao) => void }) {
   const [senha, setSenha] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState("");
+  const [mostrarSenha, setMostrarSenha] = useState(false);
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,7 +28,10 @@ export function Entrar({ aoEntrar }: { aoEntrar: (s: Sessao) => void }) {
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" spellCheck={false} className="mt-1 w-full rounded-xl border border-borda bg-fundo px-3 py-3 text-texto outline-none focus:border-neon" />
           </label>
           <label className="block text-sm text-suave">Senha
-            <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" className="mt-1 w-full rounded-xl border border-borda bg-fundo px-3 py-3 text-texto outline-none focus:border-neon" />
+            <span className="mt-1 flex gap-2">
+              <input type={mostrarSenha ? "text" : "password"} value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" placeholder="Sua senha do Vetorial ID" className="min-h-12 min-w-0 flex-1 rounded-xl border border-borda bg-fundo px-3 py-3 text-texto outline-none focus:border-neon" />
+              <button type="button" onClick={() => setMostrarSenha((v) => !v)} aria-pressed={mostrarSenha} className="min-h-12 shrink-0 rounded-xl border border-borda bg-fundo px-3 text-sm font-medium text-texto">{mostrarSenha ? "Ocultar" : "Mostrar"}</button>
+            </span>
           </label>
           {erro && <p role="alert" className="text-sm text-erro">{erro}</p>}
           <button type="submit" disabled={ocupado || !email.trim() || !senha} className="min-h-12 w-full rounded-xl bg-neon px-5 font-extrabold text-fundo disabled:opacity-40">{ocupado ? "Entrando…" : "Entrar"}</button>

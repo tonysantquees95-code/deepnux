@@ -1,8 +1,8 @@
 // "O que há de novo": a tela que aparece depois de uma atualização.
 // REGRA: toda mudança que altere o que o app faz ou como se usa (função nova, melhoria de fluxo, correção) ganha uma linha AQUI,
 // com id = o maior id + 1. A tela mostra só o que a pessoa ainda não viu, então não depende do número da versão.
-export type TipoNovidade = "novo" | "melhoria" | "correcao";
-export interface Novidade { id: number; data: string; tipo: TipoNovidade; titulo: string; texto: string }
+import { ROTULO_NOVIDADE, novasDesde as novasDoKit, registroDeNovidades, ultimoId as ultimoDoKit, type Novidade, type TipoNovidade } from "./vetorial-kit/novidades.ts";
+export type { Novidade, TipoNovidade };
 
 export const NOVIDADES: Novidade[] = [
   { id: 1, data: "2026-11-23", tipo: "novo", titulo: "DeepNux chegou", texto: "A primeira versão tem Laboratório (Linux isolado e descartável para testar programas) e Painel Dev (seus repositórios e builds do GitHub)." },
@@ -54,18 +54,16 @@ export const NOVIDADES: Novidade[] = [
   { id: 47, data: "2026-12-14", tipo: "correcao", titulo: "GitHub com o seu próprio token", texto: "Por segurança, o servidor da Vetorial não entrega mais o token do GitHub, nem para a conta de administração. No Painel Dev, cole um token seu, só de leitura: ele fica só neste computador. Se o token guardado parar de valer, o Painel Dev volta sozinho para a tela de conectar." },
   { id: 48, data: "2026-12-16", tipo: "melhoria", titulo: "Painel Dev igual ao do celular", texto: "A janela Painel Dev agora abre o mesmo painel que você usa no celular, sempre em dia. Os builds e testes deste computador ficam na aba Builds e testes." },
   { id: 49, data: "2026-12-16", tipo: "novo", titulo: "Aviso de versão nova no Linux", texto: "O Pixo avisa quando sai um DeepNux novo, e em Ajustes dá para procurar e atualizar pelo terminal." },
+  { id: 50, data: "2026-12-26", tipo: "melhoria", titulo: "Telas no padrão da suíte", texto: "O aviso de atualização do Windows, com a barra do download, e esta tela de novidades agora são os mesmos de todos os apps da Vetorial Tech, com as cores do DeepNux. A conferência do arquivo (SHA-256) continua obrigatória antes de instalar." },
 ];
 
-export const ROTULO: Record<TipoNovidade, string> = { novo: "Novo", melhoria: "Melhorou", correcao: "Corrigido" };
-export const ultimoId = (lista: Novidade[] = NOVIDADES): number => lista.reduce((m, n) => Math.max(m, n.id), 0);
+export const ROTULO = ROTULO_NOVIDADE;
+export const ultimoId = (lista: Novidade[] = NOVIDADES): number => ultimoDoKit(lista);
 /** O que a pessoa ainda não viu, da mais nova para a mais antiga. */
-export const novasDesde = (visto: number, lista: Novidade[] = NOVIDADES): Novidade[] => lista.filter((n) => n.id > visto).sort((a, b) => b.id - a.id);
+export const novasDesde = (visto: number, lista: Novidade[] = NOVIDADES): Novidade[] => novasDoKit(visto, lista);
 
-const CHAVE = "vynx.novidades.vistas";
+// a chave antiga continua, para ninguém ver a lista inteira de novo depois desta versão
+const registro = registroDeNovidades("vynx.novidades.vistas", NOVIDADES);
 /** null = nunca guardou (primeira instalação: a apresentação já explica tudo, então não mostra o histórico). */
-export function lerVisto(): number | null {
-  try { const v = localStorage.getItem(CHAVE); if (v === null) return null; const n = Number(v); return Number.isInteger(n) && n >= 0 ? n : null; } catch { return null; }
-}
-export function marcarVisto(id: number = ultimoId()): void {
-  try { localStorage.setItem(CHAVE, String(id)); } catch { /* sem armazenamento: mostra de novo na próxima vez */ }
-}
+export const lerVisto = (): number | null => registro.lerVisto();
+export const marcarVisto = (id: number = ultimoId()): void => registro.marcarVisto(id);

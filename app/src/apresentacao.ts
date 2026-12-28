@@ -2,6 +2,8 @@
 // Mudou o texto dos termos: suba VERSAO_DOS_TERMOS e a pessoa aceita de novo.
 import type { NomeTour } from "./icones.tsx";
 import { NO_LINUX } from "./sistema.ts";
+import { guardaLocal } from "./vetorial-kit/armazenamento.ts";
+import { registroDoGuia } from "./vetorial-kit/boasvindas.ts";
 export const VERSAO_DOS_TERMOS = 7;
 const CHAVE_TERMOS = "vynx.termos";
 const CHAVE_TOUR = "vynx.tour";
@@ -54,9 +56,11 @@ const TROCAS_LINUX: Record<number, { titulo: string; texto: string }> = {
 };
 export const TERMOS = NO_LINUX ? TERMOS_WINDOWS.map((t, i) => TROCAS_LINUX[i] ?? t) : TERMOS_WINDOWS;
 
-export const termosAceitos = (): boolean => { try { return localStorage.getItem(CHAVE_TERMOS) === String(VERSAO_DOS_TERMOS); } catch { return false; } };
-export const aceitarTermos = (): void => { try { localStorage.setItem(CHAVE_TERMOS, String(VERSAO_DOS_TERMOS)); } catch { /* sem armazenamento: pede de novo */ } };
-export const tourVisto = (): boolean => { try { return localStorage.getItem(CHAVE_TOUR) === "1"; } catch { return false; } };
-export const marcarTourVisto = (): void => { try { localStorage.setItem(CHAVE_TOUR, "1"); } catch { /* ok */ } };
+// guarda e registro do guia vêm do vetorial-kit; as chaves continuam as mesmas, para ninguém ver a apresentação de novo
+const guia = registroDoGuia(CHAVE_TOUR, 1);
+export const termosAceitos = (): boolean => guardaLocal.ler(CHAVE_TERMOS) === String(VERSAO_DOS_TERMOS);
+export const aceitarTermos = (): void => guardaLocal.gravar(CHAVE_TERMOS, String(VERSAO_DOS_TERMOS));
+export const tourVisto = (): boolean => !guia.precisaMostrar();
+export const marcarTourVisto = (): void => guia.concluir();
 /** Precisa mostrar a apresentação (tour + permissões + termos) antes de usar? */
 export const precisaApresentar = (): boolean => !termosAceitos() || !tourVisto();

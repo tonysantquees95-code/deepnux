@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./vetorial-kit/tema.css";
 @theme {
   --color-fundo: #070b0f;
   --color-painel: #10161e;
@@ -40,3 +41,16 @@ button { cursor: pointer; }
   animation: giro-ilha 1.6s linear infinite; }
 @keyframes giro-ilha { to { --giro-ilha: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .ilha-trabalhando::before { animation: none; } }
+
+/* vetorial-kit: as caixas comuns da suíte seguem o tema escolhido no DeepNux */
+:root {
+  --vk-fundo: var(--color-fundo);
+  --vk-painel: var(--color-painel);
+  --vk-texto: var(--color-texto);
+  --vk-suave: var(--color-suave);
+  --vk-borda: var(--color-borda);
+  --vk-destaque: var(--color-neon);
+  --vk-sobre-destaque: var(--color-fundo);
+  --vk-ok: var(--color-ok);
+  --vk-melhoria: var(--color-magenta);
+}

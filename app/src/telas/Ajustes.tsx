@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { BUILD, haNovaVersao, procurarVersao, procurarVersaoNoLinux, type InfoVersao } from "../atualizacao";
 import { ATUALIZAR_NO_LINUX } from "../ilha";
 import { mandarAoTerminal } from "../pixoBus";
@@ -11,6 +11,7 @@ import { FeedbackDoApp } from "./FeedbackDoApp";
 import { Novidades } from "./Novidades";
 import { Termos, Tour } from "./Apresentacao";
 import { NOVIDADES } from "../novidades";
+import { AvisoAtualizacao, type MotorDeAtualizacao } from "../vetorial-kit/react.tsx";
 
 type Janela = null | "tour" | "termos" | "novidades" | "feedback";
 
@@ -19,10 +20,6 @@ export function Ajustes({ abrirApp, aoDesconectarGithub, sessao, aoSair }: { abr
   const [janela, setJanela] = useState<Janela>(null);
   const [msg, setMsg] = useState("");
   const [nova, setNova] = useState<InfoVersao | null>(null);
-  const [baixando, setBaixando] = useState<{ baixado: number; total: number } | null>(null);
-  const [pronta, setPronta] = useState(false);
-  const relogio = useRef<number | null>(null);
-  useEffect(() => () => { if (relogio.current) window.clearInterval(relogio.current); }, []);
   const [novaNoLinux, setNovaNoLinux] = useState(0);
   const procurarNoLinux = async () => {
     setMsg("Procurando…"); setNovaNoLinux(0);
@@ -40,25 +37,20 @@ export function Ajustes({ abrirApp, aoDesconectarGithub, sessao, aoSair }: { abr
     try {
       const v = await procurarVersao();
       if (!v) { setMsg("Não consegui verificar agora."); return; }
-      if (haNovaVersao(BUILD, v.numero)) { setNova(v); setPronta(false); setMsg(`Versão 1.${v.numero} disponível.`); } else { setNova(null); setMsg("Você já está na versão mais nova."); }
+      if (haNovaVersao(BUILD, v.numero)) { setNova(v); setMsg(`Versão 1.${v.numero} disponível.`); } else { setNova(null); setMsg("Você já está na versão mais nova."); }
     } catch { setMsg("Sem conexão para verificar."); }
   };
-  const baixar = async () => {
-    if (!nova || !nova.url) { setMsg("Não consegui o endereço da atualização. Tente procurar de novo."); return; }
-    setMsg(""); setPronta(false); setBaixando({ baixado: 0, total: nova.tamanho });
-    try { await ponte.atualizarBaixar(nova.url, nova.tamanho, nova.sha256); } catch (e) { setBaixando(null); setMsg(String(e)); return; }
-    if (relogio.current) window.clearInterval(relogio.current);
-    relogio.current = window.setInterval(async () => {
-      try {
-        const p = await ponte.atualizarProgresso();
-        setBaixando({ baixado: p.baixado, total: p.total || nova.tamanho });
-        if (p.erro) { window.clearInterval(relogio.current!); setBaixando(null); setMsg(p.erro); }
-        else if (p.pronto) { window.clearInterval(relogio.current!); setBaixando(null); setPronta(true); setMsg("Pronto para instalar."); }
-      } catch { /* tenta de novo no próximo tique */ }
-    }, 400);
-  };
-  const instalar = async () => { try { await ponte.atualizarInstalar(); setMsg("Abrindo o instalador…"); } catch (e) { setMsg(String(e)); } };
-  const pct = baixando && baixando.total > 0 ? Math.min(100, Math.round((baixando.baixado / baixando.total) * 100)) : 0;
+  // download e instalação no padrão da suíte (vetorial-kit): barra do download e a pessoa toca em Instalar agora
+  const motor = useMemo<MotorDeAtualizacao>(() => ({
+    podeAtualizar: true,
+    baixar: (url, sha256, tamanho) => ponte.atualizarBaixar(url, tamanho, sha256),
+    progresso: async () => {
+      const p = await ponte.atualizarProgresso();
+      return { estado: p.erro ? "erro" : p.pronto ? "pronta" : "baixando", feitos: p.baixado, total: p.total, erro: p.erro ?? undefined };
+    },
+    instalar: () => ponte.atualizarInstalar(),
+    avisoInstalar: "O instalador do DeepNux abre; siga os passos dele.",
+  }), [ponte]);
   const linha = "flex min-h-12 w-full items-center justify-between rounded-xl border border-borda bg-painel px-4 py-3 text-left";
   return (
     <div className="space-y-5">
@@ -85,16 +77,9 @@ export function Ajustes({ abrirApp, aoDesconectarGithub, sessao, aoSair }: { abr
         <h2 className="font-bold">Atualização</h2>
         <div className="flex flex-wrap items-center gap-3">
           <button onClick={() => void procurar()} className="min-h-11 rounded-xl border border-borda px-4 text-sm">Procurar atualizações</button>
-          {nova && !baixando && !pronta && <button onClick={() => void baixar()} className="min-h-11 rounded-xl bg-neon px-4 text-sm font-bold text-fundo">Baixar atualização</button>}
-          {pronta && <button onClick={() => void instalar()} className="min-h-11 rounded-xl bg-neon px-4 text-sm font-bold text-fundo">Instalar</button>}
           {msg && <span role="status" className="text-sm text-suave">{msg}</span>}
         </div>
-        {baixando && (
-          <div className="space-y-1" role="status" aria-label="Baixando a atualização">
-            <div className="h-3 w-full overflow-hidden rounded-full bg-fundo"><div className="h-full rounded-full bg-neon transition-all" style={{ width: `${pct}%` }} /></div>
-            <p className="text-xs text-suave">Baixando… {pct}%</p>
-          </div>
-        )}
+        {nova && <AvisoAtualizacao key={nova.numero} app="DeepNux" nova={nova} motor={motor} />}
       </section>
       )}
       <section className="space-y-2 rounded-2xl border border-borda bg-painel p-4" aria-label="Conta">

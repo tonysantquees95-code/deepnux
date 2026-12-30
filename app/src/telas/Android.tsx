@@ -41,7 +41,7 @@ function AndroidOficial() {
   useEffect(() => {
     if (!trabalhando) return;
     const t = setInterval(async () => {
-      try { const p = await ponte.androidProgresso(); if (!vivo.current) return; setProg(p); if (!p.ativo) { void ler(); if (p.erro) setErro(p.erro); } } catch { /* tenta de novo */ }
+      try { const p = await ponte.androidProgresso(); if (!vivo.current) return; setProg(p); if (!p.ativo) { void ler(); if (p.erro) setErro(p.erro); else if (p.concluida && p.tarefa === "instalar") setAviso("Pronto. O app está aberto no celular virtual."); } } catch { /* tenta de novo */ }
     }, 1000);
     return () => clearInterval(t);
   }, [trabalhando, ler]);

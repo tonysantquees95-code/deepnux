@@ -14,7 +14,6 @@ import { sair, sessaoGuardada, type Sessao } from "./conta";
 const Laboratorio = lazy(() => import("./telas/Laboratorio").then((m) => ({ default: m.Laboratorio })));
 const Terminal = lazy(() => import("./telas/Terminal").then((m) => ({ default: m.Terminal })));
 const Android = lazy(() => import("./telas/Android").then((m) => ({ default: m.Android })));
-const PainelDev = lazy(() => import("./telas/PainelDev").then((m) => ({ default: m.PainelDev })));
 const PainelOficial = lazy(() => import("./telas/PainelOficial").then((m) => ({ default: m.PainelOficial })));
 const ClaudeAoVivo = lazy(() => import("./telas/ClaudeAoVivo").then((m) => ({ default: m.ClaudeAoVivo })));
 const MeusApps = lazy(() => import("./telas/MeusApps").then((m) => ({ default: m.MeusApps })));
@@ -22,7 +21,6 @@ const Estudio = lazy(() => import("./telas/Estudio").then((m) => ({ default: m.E
 const Arquivos = lazy(() => import("./telas/Arquivos").then((m) => ({ default: m.Arquivos })));
 const Externo = lazy(() => import("./telas/Externo").then((m) => ({ default: m.Externo })));
 const Entrada = lazy(() => import("./telas/Entrada").then((m) => ({ default: m.Entrada })));
-const Documentos = lazy(() => import("./telas/Documentos").then((m) => ({ default: m.Documentos })));
 const Ajustes = lazy(() => import("./telas/Ajustes").then((m) => ({ default: m.Ajustes })));
 
 export default function App() {
@@ -45,10 +43,9 @@ export default function App() {
       if (id === "entrada") return <Entrada />;
       if (id === "terminal") return <Terminal />;
       if (id === "android") return <Android />;
-      if (id === "painel") return <PainelOficial><PainelDev /></PainelOficial>;
+      if (id === "painel") return <PainelOficial />;
       if (id === "estudio") return <Estudio apps={APPS} />;
       if (id === "arquivos") return <Arquivos ir={abrirApp} />;
-      if (id === "documentos") return <Documentos />;
       if (id === "vindex" || id === "velox") return <Externo id={id} />;
       return <Ajustes abrirApp={abrirApp} sessao={sessao} aoSair={() => { void sair().then(() => { setSessao(null); }); }} />;
     }} />

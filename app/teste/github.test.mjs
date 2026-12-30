@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { APPS_DO_PAINEL, avisosDeBuild, estadoDaRodada, lerRepos, lerRodadas, lerVersoes, tamanhoLegivel, tempoRelativo, tokenValido } from "../src/github.ts";
+import { faltaLigarGitHub, LIGAR_GITHUB, tamanhoLegivel, tempoRelativo, tokenValido } from "../src/github.ts";
 
 test("token: aceita formatos do GitHub e recusa espaço, aspas e curto demais", () => {
   assert.ok(tokenValido("ghp_abcdefghijklmnopqrstuvwxyz0123456789"));
@@ -8,30 +8,6 @@ test("token: aceita formatos do GitHub e recusa espaço, aspas e curto demais", 
   assert.ok(!tokenValido("curto"));
   assert.ok(!tokenValido("ghp_abc def ghijklmnopqrstuvwxyz0123"));
   assert.ok(!tokenValido('ghp_"abcdefghijklmnopqrstuvwxyz0123'));
-});
-
-test("repositórios: ignora lixo e lê os campos úteis", () => {
-  const r = lerRepos([{ name: "vynx", full_name: "a/vynx", private: true, pushed_at: "2026-11-23T01:00:00Z", open_issues_count: 2, description: "x" }, null, { name: 1 }, "x"]);
-  assert.equal(r.length, 1);
-  assert.deepEqual([r[0].nome, r[0].privado, r[0].abertas], ["vynx", true, 2]);
-  assert.deepEqual(lerRepos({}), []);
-});
-
-test("rodadas: estado e links só do github.com", () => {
-  assert.equal(estadoDaRodada("completed", "success"), "ok");
-  assert.equal(estadoDaRodada("completed", "failure"), "falhou");
-  assert.equal(estadoDaRodada("in_progress", null), "rodando");
-  assert.equal(estadoDaRodada("completed", "cancelled"), "cancelado");
-  const r = lerRodadas({ workflow_runs: [{ id: 1, name: "App", head_branch: "main", status: "completed", conclusion: "failure", created_at: "2026-11-23T01:00:00Z", html_url: "https://github.com/a/b/actions/runs/1" }, { id: 2, name: "X", html_url: "javascript:alert(1)" }, { name: "sem id" }] });
-  assert.equal(r.length, 2);
-  assert.equal(r[0].link, "https://github.com/a/b/actions/runs/1");
-  assert.equal(r[1].link, "");
-});
-
-test("aviso de build: só a última rodada de cada fluxo, e só se ela quebrou", () => {
-  const mk = (id, nome, estado) => ({ id, nome, ramo: "main", estado, quando: "", link: "" });
-  const avisos = avisosDeBuild([mk(5, "App", "ok"), mk(4, "App", "falhou"), mk(3, "Servidor", "falhou"), mk(2, "Servidor", "ok")]);
-  assert.deepEqual(avisos.map((a) => a.id), [3]);
 });
 
 test("tempo relativo", () => {
@@ -43,23 +19,16 @@ test("tempo relativo", () => {
   assert.equal(tempoRelativo("lixo", agora), "");
 });
 
-test("versões: pega a última e a anterior, ignora rascunho, release sem arquivo e link de fora", () => {
-  const ok = (n) => ({ tag_name: "1." + n, name: "App 1." + n, published_at: "2026-11-23T01:00:00Z", assets: [{ name: "App.apk", size: 3145728, browser_download_url: "https://github.com/tonysantquees95-code/deepnux/releases/download/1." + n + "/App.apk" }] });
-  const v = lerVersoes([{ ...ok(9), draft: true }, ok(8), { tag_name: "1.7", assets: [] }, { ...ok(6), assets: [{ name: "x.apk", browser_download_url: "https://evil.com/x.apk" }] }, ok(5), ok(4)]);
-  assert.deepEqual(v.map((r) => r.tag), ["1.8", "1.5"]);
-  assert.equal(v[0].arquivos[0].nome, "App.apk");
-  assert.deepEqual(lerVersoes({}), []);
-  assert.equal(tamanhoLegivel(3145728), "3.0 MB");
-  assert.ok(APPS_DO_PAINEL.length >= 9 && !APPS_DO_PAINEL.some((a) => ["voxix", "vspace", "vetogoshi"].includes(a.id)) && APPS_DO_PAINEL.some((a) => a.id === "brazzuca") && APPS_DO_PAINEL.some((a) => a.id === "aetheris") && APPS_DO_PAINEL.every((a) => /^tonysantquees95-code\/[\w.-]+$/.test(a.repo)));
+test("tamanho", () => { assert.equal(tamanhoLegivel(3145728), "3.0 MB"); });
+
+test("o botão Ligar o GitHub só aparece quando a conta é o que falta", () => {
+  // as mesmas frases que o Rust devolve (projetos.rs, traduzir)
+  assert.ok(faltaLigarGitHub("O GitHub não aceitou: o git deste computador ainda não está ligado à sua conta com licença para isto."));
+  assert.ok(faltaLigarGitHub("Error: O GitHub não achou esse projeto com a sua conta."));
+  assert.ok(!faltaLigarGitHub("Sem internet.") && !faltaLigarGitHub(""));
 });
 
-test("painel: repositórios novos da suíte e download só de repositório da suíte (novo ou antigo)", () => {
-  const de = (id) => APPS_DO_PAINEL.find((a) => a.id === id);
-  assert.equal(de("vynx").repo, "tonysantquees95-code/deepnux");
-  assert.equal(de("vindex").repo, "tonysantquees95-code/vlop-clean");
-  assert.equal(de("velox").nome, "15 Browser");
-  const rel = (repo) => [{ tag_name: "1.9", assets: [{ name: "App.apk", browser_download_url: `https://github.com/tonysantquees95-code/${repo}/releases/download/1.9/App.apk` }] }];
-  assert.equal(lerVersoes(rel("vlop-clean")).length, 1);
-  assert.equal(lerVersoes(rel("Vindex-")).length, 1);
-  assert.equal(lerVersoes(rel("qualquer-outro")).length, 0);
+test("ligar o GitHub usa o programa oficial, em uma linha, sem token e sem mexer em outra conta", () => {
+  assert.ok(!/[\n\r]/.test(LIGAR_GITHUB) && !/token|curl|wget/i.test(LIGAR_GITHUB));
+  assert.ok(LIGAR_GITHUB.includes("gh auth login --hostname github.com --web") && LIGAR_GITHUB.endsWith("gh auth setup-git --hostname github.com"));
 });

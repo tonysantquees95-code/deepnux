@@ -54,11 +54,10 @@ pub fn total_de_passos(n: u32) { atualizar(|p| p.passos = n); }
 // ---------- validações (puras) ----------
 pub fn nome_avd_valido(n: &str) -> bool { !n.is_empty() && n.len() <= 40 && n.starts_with("vynx-") && n.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') }
 pub fn pacote_valido(p: &str) -> bool { p == "com.tonimarques.sextafeira" || p.len() <= 60 && p.strip_prefix("tech.vetorial.").map(|r| !r.is_empty() && r.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())).unwrap_or(false) }
-/// Só aceita APK de releases dos repositórios da conta (o download segue o redirecionamento do GitHub).
-pub fn url_apk_valida(u: &str) -> bool {
-    u.starts_with("https://github.com/tonysantquees95-code/") && u.contains("/releases/download/") && u.ends_with(".apk")
-        && !u.chars().any(|c| c.is_whitespace() || matches!(c, '"' | '^' | '&' | '|' | '<' | '>' | '%'))
-}
+/// O nome do app no servidor do Painel Dev ("vindex-android"): só letras minúsculas, números e hífen.
+pub fn app_valido(a: &str) -> bool { !a.is_empty() && a.len() <= 40 && !a.starts_with('-') && a.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') }
+/// O endereço do instalador é sempre este: o servidor manda para a versão mais nova, também dos apps privados, sem token aqui.
+pub fn url_do_apk(app: &str) -> String { format!("https://venus-servidor.tonysantquees95.workers.dev/atualizacao?app={app}&baixar=1") }
 pub fn perfil_para_aparelhos(perfil: &str) -> Option<&'static [&'static str]> {
     match perfil { "celular" => Some(&["pixel_6", "pixel_5"]), "pequeno" => Some(&["pixel_3a", "pixel_2"]), "tablet" => Some(&["pixel_tablet", "pixel_c"]), _ => None }
 }
@@ -347,40 +346,24 @@ pub fn desligar() -> Result<(), String> {
     if e.status.success() { Ok(()) } else { Err("Não consegui desligar o emulador".into()) }
 }
 
-/// APK de repositório privado (a Mayvis AI): endereço da API do GitHub para um arquivo de release da conta, que só baixa com o token.
-pub fn url_asset_valida(u: &str) -> bool {
-    u.strip_prefix("https://api.github.com/repos/tonysantquees95-code/").and_then(|r| r.split_once("/releases/assets/"))
-        .map(|(repo, id)| !repo.is_empty() && repo.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')) && !id.is_empty() && id.chars().all(|c| c.is_ascii_digit()))
-        .unwrap_or(false)
-}
-pub fn token_valido(t: &str) -> bool { t.len() >= 20 && t.len() <= 255 && t.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') }
-
-/// Baixa o APK da release, instala no emulador ligado e abre o app.
-/// Valida e baixa o APK de um app da suíte (público ou privado, com o token pela entrada padrão do curl). Devolve o caminho do arquivo.
-pub fn baixar_apk(url: &str, pacote: &str, token: Option<&str>) -> Result<PathBuf, String> {
-    let privado = url_asset_valida(url);
-    if !privado && !url_apk_valida(url) { return Err("Endereço de APK não aceito".into()); }
-    if privado && !token.map(token_valido).unwrap_or(false) { return Err("Para baixar esse app, conecte o GitHub no Painel Dev.".into()); }
-    if !pacote_valido(pacote) { return Err("Pacote inválido".into()); }
+/// Baixa o APK de um app da suíte e confere o SHA-256 publicado; arquivo que não confere é apagado e nunca é instalado.
+pub fn baixar_apk(app: &str, pacote: &str, sha256: &str) -> Result<PathBuf, String> {
+    if !app_valido(app) || !pacote_valido(pacote) { return Err("App desconhecido".into()); }
+    if !crate::atualizar::sha_valido(sha256) { return Err("Sem o código de conferência (SHA-256) do app, não instalo.".into()); }
     let p = pastas()?;
     let apk = p.baixados.join(format!("{pacote}.apk"));
-    if privado {
-        let mut c = Command::new(exe("curl"));
-        c.args(["-L", "--fail", "--silent", "--show-error", "--retry", "3", "-K", "-", "-o"]).arg(&apk).arg(url);
-        let cfg = format!("header = \"Authorization: Bearer {}\"\nheader = \"Accept: application/octet-stream\"\n", token.unwrap_or(""));
-        acompanhar_arquivo(&apk, || rodar(&mut c, Some(&cfg), "Não consegui baixar o APK (confira se o token tem acesso ao repositório)"))?;
-    } else {
-        baixar(url, &apk, "Não consegui baixar o APK")?;
-    }
+    baixar(&url_do_apk(app), &apk, "Não consegui baixar o APK")?;
+    if let Err(e) = crate::atualizar::conferir_sha(&apk, sha256) { let _ = std::fs::remove_file(&apk); return Err(e); }
     Ok(apk)
 }
 
-pub fn instalar(url: &str, pacote: &str, token: Option<&str>) -> Result<(), String> {
+/// Baixa o APK, instala no emulador ligado e abre o app.
+pub fn instalar(app: &str, pacote: &str, sha256: &str) -> Result<(), String> {
     let p = pastas()?;
     if !p.adb().exists() { return Err("Prepare o emulador primeiro".into()); }
     total_de_passos(4);
     etapa("Baixando o APK…");
-    let apk = baixar_apk(url, pacote, token)?;
+    let apk = baixar_apk(app, pacote, sha256)?;
     etapa("Esperando o emulador ficar pronto…");
     let mut pronto = false;
     for i in 0..360 {
@@ -434,21 +417,12 @@ mod testes {
         assert!(nome_avd_valido("vynx-celular") && !nome_avd_valido("celular") && !nome_avd_valido("vynx-A") && !nome_avd_valido("vynx-a b"));
         assert!(pacote_valido("tech.vetorial.voxix") && !pacote_valido("com.google.chrome") && !pacote_valido("tech.vetorial.") && !pacote_valido("tech.vetorial.a;b"));
     }
-    #[test] fn urls() {
-        assert!(url_apk_valida("https://github.com/tonysantquees95-code/voxix/releases/download/1.9/Voxix.apk"));
-        assert!(!url_apk_valida("https://evil.com/tonysantquees95-code/x/releases/download/1/a.apk"));
-        assert!(!url_apk_valida("https://github.com/outro/voxix/releases/download/1.9/Voxix.apk"));
-        assert!(!url_apk_valida("https://github.com/tonysantquees95-code/voxix/releases/download/1.9/Voxix.exe"));
-        assert!(!url_apk_valida("https://github.com/tonysantquees95-code/voxix/releases/download/1.9/a b.apk"));
-    }
-    #[test] fn apk_privado() {
-        assert!(url_asset_valida("https://api.github.com/repos/tonysantquees95-code/Venus-core/releases/assets/123456"));
-        assert!(!url_asset_valida("https://api.github.com/repos/outro/Venus-core/releases/assets/123456"));
-        assert!(!url_asset_valida("https://api.github.com/repos/tonysantquees95-code/Venus-core/releases/assets/12a"));
-        assert!(!url_asset_valida("https://evil.com/repos/tonysantquees95-code/x/releases/assets/1"));
-        assert!(!url_asset_valida("https://api.github.com/repos/tonysantquees95-code/a b/releases/assets/1"));
+    #[test] fn so_apps_do_servidor() {
+        assert!(app_valido("vindex-android") && app_valido("venus"));
+        for a in ["", "-x", "a b", "Vindex", "x&baixar=0", "../x", "x?y"] { assert!(!app_valido(a), "{a}"); }
+        assert_eq!(url_do_apk("venus"), "https://venus-servidor.tonysantquees95.workers.dev/atualizacao?app=venus&baixar=1");
         assert!(pacote_valido("com.tonimarques.sextafeira") && !pacote_valido("com.tonimarques.outro"));
-        assert!(token_valido("ghp_abcdefghijklmnopqrstuvwxyz0123") && !token_valido("curto") && !token_valido("ghp_abcdefghijklmnopqrst\"uvwxyz"));
+        assert!(baixar_apk("venus", "tech.vetorial.voxix", "curto").unwrap_err().contains("SHA-256"));
     }
     #[test] fn adb_devices() {
         let t = "List of devices attached\r\nemulator-5554\tdevice\r\nemulator-5556\toffline\r\nABC123\tdevice\r\n\r\n";

@@ -91,11 +91,11 @@ pub fn desligar() -> Result<(), String> {
 }
 
 /// Tudo de uma vez: baixa o APK, cria e liga o celular virtual se precisar, instala e abre o app.
-pub fn testar(url: &str, pacote: &str, token: Option<&str>) -> Result<(), String> {
+pub fn testar(app: &str, pacote: &str, sha256: &str) -> Result<(), String> {
     let exe = achar().ok_or("O LDPlayer não está instalado")?;
     total_de_passos(5);
     etapa("Baixando o APK…");
-    let apk = baixar_apk(url, pacote, token)?;
+    let apk = baixar_apk(app, pacote, sha256)?;
     let i = garantir_instancia(&exe)?;
     ligar_e_esperar(&exe, i)?;
     etapa("Instalando no LDPlayer…");

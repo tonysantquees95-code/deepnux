@@ -1,6 +1,6 @@
 # DeepNux (Windows e Linux) — notas para quem mexe no código
 
-- Espaço seguro para desenvolvedores: **Laboratório** (Linux isolado e descartável em cima do WSL2), **Painel Dev** (GitHub pela API, com o token da própria pessoa) e Ajustes. Fase 1 = só o app de Windows; depois CLI `vynx`, integrações com Vindex/Velox e, bem depois, uma ISO.
+- Espaço seguro para desenvolvedores: **Laboratório** (Linux isolado e descartável em cima do WSL2), **Painel Dev** (o mesmo painel do celular) e Ajustes. Fase 1 = só o app de Windows; depois CLI `vynx`, integrações com Vindex/Velox e, bem depois, uma ISO.
 - Stack: Tauri 2 + Vite + React 19 + Tailwind 4 (a mesma do Voxix/Vindex). Interface em `app/src/`, parte nativa em `desktop/src-tauri/src/main.rs`.
 
 ## Regra de ouro: toda mudança de função vai para a tela "O que há de novo"
@@ -25,12 +25,12 @@
 - APK: só de release da conta (`url_apk_valida`), pacote só `tech.vetorial.*`. App novo na suíte: acrescente em `APPS_ANDROID` (`android.ts`) com repositório, nome do APK e `appId`. Imagem do sistema: `IMAGEM` (Android 35, x86_64). Celulares: `vynx-celular|pequeno|tablet`.
 - Demonstração (navegador e teste visual): `localStorage "vynx.demo.android"` = `{preparado, celulares, ligado, pronto}`. Mudou a interface do plugin? Ajuste `ponte.ts`.
 - Só dá para testar de verdade no Windows com virtualização ligada (WHPX/Hyper-V).
-- Linux: mesmo `android.rs`, com `cfg`: dados em `~/.local/share/deepnux/android` (JDK `.tar.gz` e `commandlinetools-linux`; `curl`, `tar` e `unzip` do sistema, com `python3 -m zipfile` de reserva; `liberar_execucao` dá permissão aos scripts). O celular virtual nasce leve (`config_leve`: 2 GB e 2 núcleos). O estado traz `kvm_acesso` (consegue abrir `/dev/kvm`?); se `false`, a tela mostra `COMANDO_KVM` (grupo `kvm`). A aba Android no Linux mostra só o emulador do Google (`motorParaTestar`); `ldplayer.rs` é só do Windows. Só dá para testar de verdade no Linux com `/dev/kvm` liberado.
+- Linux: mesmo `android.rs`, com `cfg`: dados em `~/.local/share/deepnux/android` (JDK `.tar.gz` e `commandlinetools-linux`; `curl`, `tar` e `unzip` do sistema, com `python3 -m zipfile` de reserva; `liberar_execucao` dá permissão aos scripts). O celular virtual nasce leve (`config_leve`: 2 GB e 2 núcleos). O estado traz `kvm_acesso` (consegue abrir `/dev/kvm`?); se `false`, a tela mostra `COMANDO_KVM` (grupo `kvm`). A aba Android no Linux mostra só o emulador do Google; `ldplayer.rs` é só do Windows. Só dá para testar de verdade no Linux com `/dev/kvm` liberado.
 
 ## LDPlayer e "Testar no Android"
 - `desktop/src-tauri/src/ldplayer.rs`: acha o `ldconsole.exe` (C:\LDPlayer\LDPlayer9 etc.), cria a instância "Vynx" (2 núcleos, 2 GB, 540x960; nunca mexe nas outras), liga e espera o Android (`list2`), `installapp` e `runapp`. O Vynx NÃO instala o LDPlayer (terceiro, licença própria): a tela leva ao site. Andamento pelo mesmo `android_progresso`. Lógica pura testada (`ler_lista`, `candidatos`).
-- `app/src/testar.ts` (`testarNoAndroid`) é o caminho único de "Testar": escolhe o motor (`escolherMotor` em `android.ts`; preferência `vynx.android.motor`, padrão LDPlayer) e liga sozinho se estiver fechado. Aba Android: `AndroidLd` e `AndroidOficial`. Demo: `localStorage "vynx.demo.ld"`. Só dá para testar de verdade no Windows com o LDPlayer instalado.
-- Painel Dev (`telas/PainelDev.tsx`, lógica em `painel.ts`): resumo de todos os apps (releases + `actions/runs`), indicadores, builds quebrados e atividade. O teste visual simula o GitHub por padrão de endereço (`respostasPorPadrao`).
+- Instalar um app no celular virtual: só na janela Android. O app pede ao servidor o SHA-256 da versão mais nova (`procurarNoServidor`) e o Rust baixa de `/atualizacao?app=<id>&baixar=1` e confere antes de instalar (`baixar_apk` em `android.rs`). Sem SHA-256 não instala; nunca usa token.
+- Painel Dev (`telas/PainelOficial.tsx`): só o painel oficial, sem outra lista de builds. Os builds aparecem na mesa e no Pixo.
 
 ## Casca do sistema (barra de cima, barra de apps, menu e janelas)
 - `app/src/telas/Casca.tsx`: no alto, logo + ☰ ("Abrir menu"), ilha do Pixo no centro e estado à direita (a Faixa de uso vai para uma segunda linha abaixo de 1200 px no Linux e 1400 px no Windows); embaixo, a barra centralizada (`nav` "Seções": Aplicativos, Buscar e um botão por app; abaixo de 900 px ocupa a largura toda e rola). `telas/Menu.tsx` é o menu da suíte (Configurações, Personalização, Outras ferramentas): configuração nova entra lá, não na barra. Lógica das janelas em `janelas.ts` (testada em `teste/janelas.test.mjs`). As janelas continuam montadas ao minimizar.
@@ -59,7 +59,7 @@
 - Tela `telas/Entrada.tsx`, lógica em `entrada.ts`, gravação em `desktop/src-tauri/src/entrada.rs` (Downloads/DeepNux; nunca sobrescreve; só abre sozinho os tipos da lista `ABRE`; não acrescente tipo que executa). Servidor: `vetorial-servidor` `servidor/src/entrada/` (só administrador, 25 MB, 100 MB, 7 dias). O Pixo olha a caixa a cada 60 s. Demo: `localStorage "vynx.demo.entrada"`.
 
 ## Entrada (Vetorial ID)
-- O app abre na tela `telas/Entrar.tsx` (e-mail e senha do Vetorial ID, `app: "vynx"`); sessão em `localStorage "vynx.sessao"` (`conta.ts`). O servidor NÃO entrega token do GitHub (desde 2026-12-14 `GET /id/github` responde 410, até para o administrador): o Painel Dev conecta com um token de leitura da própria pessoa. Sair (Ajustes › Conta) apaga sessão e token. Teste visual: cenário `entrar` (modo `sem-conta`).
+- O app abre na tela `telas/Entrar.tsx` (e-mail e senha do Vetorial ID, `app: "vynx"`); sessão em `localStorage "vynx.sessao"` (`conta.ts`). O servidor NÃO entrega token do GitHub (desde 2026-12-14 `GET /id/github` responde 410, até para o administrador). Sair (Ajustes › Conta) apaga sessão e token. Teste visual: cenário `entrar` (modo `sem-conta`).
 
 ## Claude dentro do laboratório
 - Laboratório › "Instalar Claude" (`instalar_claude`, texto fixo `INSTALAR_CLAUDE` em `main.rs`, sem caracteres especiais do cmd) abre um terminal que instala o Claude Code como root no laboratório pelo instalador oficial (`claude.ai/install.sh`, sem Node/npm: `apt install npm` puxava 200+ pacotes e levava minutos) e liga `/usr/local/bin/claude`. "Importar projetos" (`importar_projetos`, script `importar.sh`) clona os repositórios da conta em `/root/projetos` usando o token do Painel Dev (vai pela entrada padrão, não fica no `.git`) e gera `PROJETOS.md`, `CLAUDE.md` e o comando `/projetos`. O andamento da importação aparece na janela Laboratório (o script imprime `[n/total] projeto`; o Rust manda cada linha pelo evento `importar-linha`; `andamentoDaLinha` em `laboratorio.ts` lê o número). Aba Documentos = página `/pdf/` do servidor numa janela (`telas/Documentos.tsx`). Só dá para testar de verdade no Windows.
@@ -81,7 +81,9 @@
 - Usa os builds de `nuvem.ts`. `situacao` (`ilha.ts`) só diz "Tudo certo" com leitura boa: se a última falhou, avisa o motivo.
 
 ## Painel Dev
-- Aba Builds e testes: token do GitHub (opcional) só em `localStorage` (`vynx.github.token`), colado pela pessoa; nunca é enviado ao servidor nem recebido dele. Se o GitHub recusar o token (401) em todos os apps, o Painel Dev apaga e volta para a tela de conectar. Lógica pura e testada em `github.ts`.
+- O DeepNux NÃO guarda token do GitHub (`esquecerTokenAntigo` em `conta.ts` apaga o de versões antigas; `forge.test.mjs` barra a volta). No Linux, projeto privado usa a conta que a pessoa liga uma vez pelo programa oficial (`LIGAR_GITHUB` em `github.ts`, botão Ligar o GitHub). No laboratório do Windows o token é colado na hora e esquecido.
+- Documentos virou o Vlop Clean: no Linux a barra abre o app instalado (`Casca.tsx`), ou Meus apps se faltar.
+- Do celular para o PC há um caminho só: Compartilhar › Enviar ao DeepNux (app Painel Dev) → Caixa de entrada.
 
 ## Teste visual das telas
 - `app/teste-visual/telas.mjs` + `config.mjs`: `npm run build && npm run test:visual` abre o app em 9 tamanhos e confere se cada tela e janela cabe, não estoura para o lado e todo botão dá para alcançar. Tela ou janela nova: acrescente um cenário em `config.mjs`.

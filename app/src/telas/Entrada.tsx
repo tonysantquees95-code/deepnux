@@ -100,7 +100,7 @@ export function Entrada() {
     <div className="space-y-4">
       <div>
         <h1 className="flex items-center gap-2 text-xl font-extrabold"><span className="text-neon"><IconeApp id="entrada" tam={26} /></span>Caixa de entrada</h1>
-        <p className="text-sm text-suave">Mandou no celular, chegou no DeepNux. No celular, use Compartilhar e escolha o Painel Dev, ou abra a aba Enviar ao DeepNux dentro dele.</p>
+        <p className="text-sm text-suave">Mandou no celular, chegou no DeepNux. No celular, em qualquer app, toque em Compartilhar e escolha Enviar ao DeepNux (vem com o app Painel Dev).</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button className={secundario} onClick={() => void ler()}>Atualizar lista</button>

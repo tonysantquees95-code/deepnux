@@ -29,15 +29,15 @@ export interface Aparencia extends Escolhas {
   nomes: boolean;
   pixoAnimado: boolean;
   leve: boolean;
-  /** 2 = já recebeu os apps novos da barra (Projetos, Muse, Meus apps, Estúdio e Ajustes) */
-  versao: 2;
+  /** 2 = já recebeu os apps novos da barra (Projetos, Muse, Meus apps, Estúdio e Ajustes); 3 = Documentos virou o Vlop Clean */
+  versao: 3;
 }
 
 const FAVS: Record<Cena, IdApp[]> = {
-  tudo: ["inicio", "projetos", "claude", "muse", "terminal", "meusapps", "laboratorio", "android", "arquivos", "painel", "entrada", "documentos", "vindex", "velox", "estudio", "ajustes"],
+  tudo: ["inicio", "projetos", "claude", "muse", "terminal", "meusapps", "laboratorio", "android", "arquivos", "painel", "entrada", "vindex", "velox", "estudio", "ajustes"],
   programar: ["inicio", "projetos", "claude", "muse", "terminal", "laboratorio", "arquivos", "painel", "estudio", "ajustes"],
   testar: ["inicio", "terminal", "meusapps", "laboratorio", "android", "arquivos", "painel", "ajustes"],
-  foco: ["inicio", "projetos", "terminal", "documentos", "ajustes"],
+  foco: ["inicio", "projetos", "terminal", "vindex", "ajustes"],
 };
 /** Chegaram à barra na versão 2: quem já tinha a barra arrumada recebe estes, sem perder o que escolheu. */
 const NOVOS: IdApp[] = ["inicio", "projetos", "muse", "meusapps", "estudio", "ajustes"];
@@ -45,7 +45,7 @@ const NOVOS: IdApp[] = ["inicio", "projetos", "muse", "meusapps", "estudio", "aj
 export const PADRAO: Aparencia = {
   cena: "tudo", temas: { tudo: "deepnux", programar: "deepnux", testar: "floresta", foco: "meianoite" }, favs: FAVS,
   modo: "escuro", papel: "nucleo", cantos: "padrao", barra: "vidro", icones: "medios", pixo: "completo",
-  nomes: false, pixoAnimado: true, leve: false, versao: 2,
+  nomes: false, pixoAnimado: true, leve: false, versao: 3,
 };
 
 /** Lê o que estava guardado; qualquer valor estranho volta ao padrão. Em computador fraco a barra começa sólida (o vidro pesa na placa de vídeo). */
@@ -60,9 +60,9 @@ export function ler(texto: string | null, leveAntigo = false, fraco = false): Ap
   return {
     cena: um(g.cena, ids, PADRAO.cena),
     temas: Object.fromEntries(ids.map((c) => [c, um(obj(g.temas)[c], temas, PADRAO.temas[c])])) as Record<Cena, Tema>,
-    favs: Object.fromEntries(ids.map((c) => { const l = obj(g.favs)[c]; const velho = g.versao !== 2; return [c, Array.isArray(l) ? FAVS.tudo.filter((a) => l.includes(a) || (velho && NOVOS.includes(a) && FAVS[c].includes(a))) : FAVS[c]]; })) as Record<Cena, IdApp[]>,
+    favs: Object.fromEntries(ids.map((c) => { const l = obj(g.favs)[c]; const velho = g.versao !== 2 && g.versao !== 3; return [c, Array.isArray(l) ? FAVS.tudo.filter((a) => l.includes(a) || (a === "vindex" && g.versao !== 3 && l.includes("documentos")) || (velho && NOVOS.includes(a) && FAVS[c].includes(a))) : FAVS[c]]; })) as Record<Cena, IdApp[]>,
     ...(Object.fromEntries(Object.entries(ESCOLHAS).map(([k, l]) => [k, um(g[k], l as readonly string[], PADRAO[k as keyof Escolhas])])) as Escolhas),
-    nomes: sim(g.nomes, PADRAO.nomes), pixoAnimado: sim(g.pixoAnimado, PADRAO.pixoAnimado), leve: sim(g.leve, leveAntigo), versao: 2,
+    nomes: sim(g.nomes, PADRAO.nomes), pixoAnimado: sim(g.pixoAnimado, PADRAO.pixoAnimado), leve: sim(g.leve, leveAntigo), versao: 3,
     ...(fraco && g.barra === undefined ? { barra: "solida" as const } : {}),
   };
 }

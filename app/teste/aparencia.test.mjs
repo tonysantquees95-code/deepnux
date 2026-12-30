@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { alternarFav, ler, naBarra, PADRAO, TEMAS, variaveis } from "../src/aparencia.ts";
 
-const linux = ["inicio", "terminal", "painel", "documentos", "estudio", "ajustes"];
+const linux = ["inicio", "terminal", "painel", "vindex", "estudio", "ajustes"];
 
 test("sem nada guardado fica como antes, com o modo leve antigo respeitado", () => {
   assert.deepEqual(ler(null), PADRAO);
@@ -22,9 +22,9 @@ test("valor estranho guardado volta ao padrão e nunca vira CSS", () => {
 
 test("a cena troca a barra, e o app aberto continua na barra", () => {
   const a = { ...PADRAO, cena: "foco" };
-  assert.deepEqual(naBarra(a, linux, ["painel"]), ["inicio", "terminal", "documentos", "ajustes", "painel"]);
+  assert.deepEqual(naBarra(a, linux, ["painel"]), ["inicio", "terminal", "vindex", "ajustes", "painel"]);
   const b = alternarFav(a, "painel");
-  assert.deepEqual(b.favs.foco, ["inicio", "projetos", "terminal", "painel", "documentos", "ajustes"]);
+  assert.deepEqual(b.favs.foco, ["inicio", "projetos", "terminal", "painel", "vindex", "ajustes"]);
   assert.deepEqual(alternarFav(b, "painel").favs.foco, a.favs.foco);
   assert.deepEqual(b.favs.tudo, PADRAO.favs.tudo);
 });
@@ -40,6 +40,11 @@ test("quem já tinha a barra arrumada ganha os apps novos sem perder a escolha",
   const a = ler(JSON.stringify({ papel: "banner", favs: { tudo: ["inicio", "terminal"], foco: [] } }));
   assert.deepEqual(a.favs.tudo, ["inicio", "projetos", "muse", "terminal", "meusapps", "estudio", "ajustes"]);
   assert.equal(a.papel, "nucleo", "o banner antigo virou o papel Núcleo");
+  // quem usava Documentos fica com o Vlop Clean no lugar; quem não usava não ganha nada
+  const antes = (l) => ler(JSON.stringify({ versao: 2, favs: { tudo: l } })).favs.tudo;
+  assert.deepEqual(antes(["terminal", "documentos"]), ["terminal", "vindex"]);
+  assert.deepEqual(antes(["terminal"]), ["terminal"]);
+  assert.deepEqual(ler(JSON.stringify({ versao: 3, favs: { tudo: ["terminal", "documentos"] } })).favs.tudo, ["terminal"]);
   const depois = ler(JSON.stringify({ ...a, favs: { ...a.favs, tudo: ["terminal"] } }));
   assert.deepEqual(depois.favs.tudo, ["terminal"], "depois da mudança, vale só o que a pessoa escolher");
 });

@@ -61,6 +61,11 @@ export const NOVIDADES: Novidade[] = [
   { id: 54, data: "2026-12-30", tipo: "novo", titulo: "Terminal com abas", texto: "Abra até 8 terminais ao mesmo tempo: um para o Claude, outro para os seus comandos. Atualizações e instalações abrem na aba delas, e o texto se ajusta quando a janela muda de tamanho." },
   { id: 55, data: "2026-12-30", tipo: "novo", titulo: "Muse no navegador", texto: "O atalho Muse, na barra de baixo, abre o Muse no navegador do computador, com a sua conta." },
   { id: 56, data: "2026-12-30", tipo: "melhoria", titulo: "Janelas do tamanho que você quiser", texto: "Puxe o canto de baixo, à direita, para mudar o tamanho da janela. O DeepNux lembra o tamanho da próxima vez." },
+  { id: 57, data: "2026-12-30", tipo: "melhoria", titulo: "Painel Dev sem repetição", texto: "A janela Painel Dev é o mesmo painel do celular, inteiro. A lista de builds que se repetia aqui saiu: os últimos builds ficam na mesa e no Pixo." },
+  { id: 58, data: "2026-12-30", tipo: "melhoria", titulo: "Nenhum token do GitHub guardado", texto: "O DeepNux não guarda mais token do GitHub, e o que estava guardado foi apagado. No Linux, o botão Ligar o GitHub, em Ajustes, liga a sua conta uma vez para baixar projeto privado e enviar mudanças." },
+  { id: 59, data: "2026-12-30", tipo: "melhoria", titulo: "Vlop Clean no lugar de Documentos", texto: "A janela Documentos era uma parte do Vlop Clean. No Linux, a barra de baixo agora abre o Vlop Clean inteiro, na janela dele, e se faltar mostra o botão de instalar." },
+  { id: 60, data: "2026-12-30", tipo: "melhoria", titulo: "Um caminho só do celular para o computador", texto: "No celular, toque em Compartilhar e escolha Enviar ao DeepNux. O arquivo, o link ou o texto chega na Caixa de entrada." },
+  { id: 61, data: "2026-12-30", tipo: "correcao", titulo: "Apps no celular virtual conferidos", texto: "Os APKs do emulador vêm do servidor do Painel Dev e só são instalados depois de conferir o código do arquivo (SHA-256). A Mayvis AI, que é privada, também entra sem token." },
 ];
 
 export const ROTULO = ROTULO_NOVIDADE;

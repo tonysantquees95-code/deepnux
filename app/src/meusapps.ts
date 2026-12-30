@@ -28,7 +28,7 @@ export type Estado = "instalar" | "atualizar" | "abrir";
 export const estadoDoApp = (instalada: string | undefined, publicada: Publicada | null): Estado => (!instalada ? "instalar" : publicada && comparar(publicada.versao, instalada) > 0 ? "atualizar" : "abrir");
 
 /** Resposta do servidor. Sem o código do arquivo (SHA-256) não há instalação. O endereço é sempre o do servidor: o link direto dos apps privados vence em minutos. */
-export function doServidor(app: AppDoLinux, d: unknown): Publicada | null {
+export function doServidor(app: { id: string }, d: unknown): Publicada | null {
   const o = d as { tag?: unknown; sha256?: unknown; tamanho?: unknown } | null;
   const versao = typeof o?.tag === "string" ? numeros(o.tag) : "";
   if (!versao || typeof o?.sha256 !== "string" || !SHA.test(o.sha256)) return null;
@@ -62,16 +62,25 @@ export function comandoDeInstalar(p: Publicada): string {
 function demo(): Record<string, unknown> | null {
   try { if ("__TAURI_INTERNALS__" in window) return null; return JSON.parse(localStorage.getItem("vynx.demo.versoes") ?? "null") as Record<string, unknown> | null; } catch { return null; }
 }
+/** A versão mais nova de um instalador, pelo nome que ele tem no servidor. */
+export async function procurarNoServidor(id: string, repo = ""): Promise<Publicada | null> {
+  const d0 = demo();
+  if (d0) return doServidor({ id }, d0[repo] ?? d0[id] ?? null);
+  const r = await fetch(`${SERVIDOR}/atualizacao?app=${id}`, { cache: "no-store", signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error(`Sem resposta (${r.status})`);
+  return doServidor({ id }, await r.json());
+}
 const guardadas = new Map<string, { p: Publicada | null; ate: number }>();
 export async function procurar(app: AppDoLinux, agora = false): Promise<Publicada | null> {
   const g = guardadas.get(app.repo);
   if (g && !agora && g.ate > Date.now()) return g.p;
-  const d0 = demo();
-  if (d0) return doServidor(app, d0[app.repo] ?? null);
-  const r = await fetch(app.id ? `${SERVIDOR}/atualizacao?app=${app.id}` : `https://api.github.com/repos/tonysantquees95-code/${app.repo}/releases?per_page=60`, { cache: "no-store", signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw new Error(`Sem resposta (${r.status})`);
-  const d: unknown = await r.json();
-  const p = app.id ? doServidor(app, d) : daRelease(app, d);
+  let p: Publicada | null;
+  if (app.id || demo()) p = await procurarNoServidor(app.id, app.repo);
+  else {
+    const r = await fetch(`https://api.github.com/repos/tonysantquees95-code/${app.repo}/releases?per_page=60`, { cache: "no-store", signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error(`Sem resposta (${r.status})`);
+    p = daRelease(app, await r.json());
+  }
   guardadas.set(app.repo, { p, ate: Date.now() + 600_000 });
   return p;
 }

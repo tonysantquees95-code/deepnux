@@ -58,7 +58,7 @@ function Permissoes({ aoVoltar, aoContinuar }: { aoVoltar: () => void; aoContinu
         </li>
         <li className="rounded-2xl border border-borda bg-painel p-4">
           <div className="flex items-center justify-between gap-2"><b className="flex items-center gap-2"><IconeTour nome="velox" tam={18} className="text-neon" />Internet</b><span className="text-xs text-ok">liberada</span></div>
-          <p className="mt-1 text-sm text-suave">Para entrar com o Vetorial ID, abrir os Documentos e o Painel Dev falar com o GitHub.</p>
+          <p className="mt-1 text-sm text-suave">Para entrar com o Vetorial ID, abrir o Painel Dev, ler os seus projetos e builds e procurar atualizações.</p>
         </li>
       </ul>
       ) : (
@@ -73,7 +73,7 @@ function Permissoes({ aoVoltar, aoContinuar }: { aoVoltar: () => void; aoContinu
         </li>
         <li className="rounded-2xl border border-borda bg-painel p-4">
           <div className="flex items-center justify-between gap-2"><b className="flex items-center gap-2"><IconeTour nome="velox" tam={18} className="text-neon" />Internet</b><span className="text-xs text-ok">liberada</span></div>
-          <p className="mt-1 text-sm text-suave">Para o Painel Dev falar com o GitHub (com o seu token), para procurar atualizações do DeepNux e, se você usar o emulador, para baixá-lo e baixar os apps de teste.</p>
+          <p className="mt-1 text-sm text-suave">Para trazer os seus projetos e builds do servidor do Painel Dev, para procurar atualizações do DeepNux e, se você usar o emulador, para baixá-lo e baixar os apps de teste.</p>
         </li>
         <li className="rounded-2xl border border-borda bg-painel p-4">
           <div className="flex items-center justify-between gap-2"><b className="flex items-center gap-2"><IconeTour nome="arquivos" tam={18} className="text-neon" />Seus arquivos</b><span className="text-xs text-ok">fora do alcance</span></div>

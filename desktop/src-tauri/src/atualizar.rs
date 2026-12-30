@@ -61,13 +61,16 @@ fn pasta_nova() -> Result<PathBuf, String> {
     Err("Não consegui preparar a pasta da atualização.".into())
 }
 
-/// SHA-256 do arquivo pelo certutil do Windows.
-fn conferir_sha(arquivo: &std::path::Path, esperado: &str) -> Result<(), String> {
-    let mut h = Command::new("certutil.exe");
-    h.args(["-hashfile"]).arg(arquivo).arg("SHA256");
+/// SHA-256 do arquivo: pelo certutil no Windows, pelo sha256sum no Linux.
+fn sha_do_arquivo(arquivo: &std::path::Path) -> Result<String, String> {
+    let mut h = if cfg!(windows) { let mut c = Command::new("certutil.exe"); c.arg("-hashfile").arg(arquivo).arg("SHA256"); c } else { let mut c = Command::new("sha256sum"); c.arg(arquivo); c };
     let saida = sem_janela(&mut h).output().map_err(|e| format!("Não consegui conferir o arquivo: {e}"))?;
-    let obtido = hash_do_certutil(&String::from_utf8_lossy(&saida.stdout)).ok_or("Não consegui conferir o arquivo")?;
-    if obtido != esperado.to_lowercase() {
+    let t = String::from_utf8_lossy(&saida.stdout);
+    let lido = if cfg!(windows) { hash_do_certutil(&t) } else { t.split_whitespace().next().filter(|x| sha_valido(x)).map(str::to_lowercase) };
+    lido.ok_or_else(|| "Não consegui conferir o arquivo".into())
+}
+pub fn conferir_sha(arquivo: &std::path::Path, esperado: &str) -> Result<(), String> {
+    if sha_do_arquivo(arquivo)? != esperado.to_lowercase() {
         return Err("O arquivo baixado não confere com o publicado. Ele foi apagado; tente de novo.".into());
     }
     Ok(())
@@ -184,5 +187,13 @@ mod testes {
     fn sha_e_obrigatorio_e_de_64_digitos() {
         assert!(!sha_valido("")); assert!(sha_valido(&"a".repeat(64)));
         assert!(!sha_valido("xyz")); assert!(!sha_valido(&"g".repeat(64)));
+    }
+    #[test]
+    fn confere_o_codigo_de_um_arquivo_de_verdade() {
+        let f = std::env::temp_dir().join(format!("dn-sha-{}", std::process::id()));
+        std::fs::write(&f, b"abc").unwrap();
+        assert!(conferir_sha(&f, "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD").is_ok());
+        assert!(conferir_sha(&f, &"0".repeat(64)).unwrap_err().contains("não confere"));
+        let _ = std::fs::remove_file(&f);
     }
 }

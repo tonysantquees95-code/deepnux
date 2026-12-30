@@ -8,7 +8,7 @@ import { useCopias } from "../copias";
 import { baixar, type ItemEntrada } from "../entrada";
 import { juntar, type EstadoDoBuild } from "../forge";
 import { tempoRelativo } from "../github";
-import { IconeApp } from "../icones";
+import { IconeTour } from "../icones";
 import type { IdApp } from "../janelas";
 import { laboratorios, type EstadoWsl } from "../laboratorio";
 import { useNuvem } from "../nuvem";
@@ -16,7 +16,7 @@ import { ponte } from "../ponte";
 import { NO_LINUX } from "../sistema";
 import { nomeBonito } from "../suite";
 import { PixoAnimado } from "./PixoAnimado";
-import { ListaDeProjetos, SemProjetos } from "./Projetos";
+import { ErroDeProjeto, ListaDeProjetos, SemProjetos } from "./Projetos";
 
 const saudacao = (h: number): string => (h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite");
 const primeiroNome = (u: string): string => (u.includes("@") ? "" : u.trim().split(/\s+/)[0] ?? "");
@@ -88,7 +88,7 @@ export function Inicio({ ir, usuario, cena, animado }: { ir: (id: IdApp) => void
               <button type="button" onClick={() => ir("claude")} className={forte}>Falar com o Claude</button><button type="button" onClick={() => ir("projetos")} className={fraco}>Escolher um projeto</button>
             </Destaque>
           )}
-          {erro && <p role="alert" className="rounded-xl bg-painel p-3 text-sm text-erro">{erro}</p>}
+          {erro && <ErroDeProjeto erro={erro} abrirApp={ir} fundo="bg-painel" />}
           <Cartao titulo="Seus projetos no GitHub" acao="Ver todos" aoTocar={() => ir("projetos")}>
             {projetos === null ? <SemProjetos /> : projetos.length ? <ListaDeProjetos linhas={juntar(projetos, copias).slice(0, 4)} abrirApp={ir} aoErro={setErro} /> : <p className="py-3 text-sm text-suave">Nenhum projeto encontrado no GitHub.</p>}
           </Cartao>
@@ -109,7 +109,7 @@ export function Inicio({ ir, usuario, cena, animado }: { ir: (id: IdApp) => void
                 {!chegou.length ? <p className="py-3 text-sm text-suave">Nada novo. O que você mandar do celular aparece aqui.</p> : (
                   <ul className="divide-y divide-borda">{chegou.slice(0, 3).map((i) => (
                     <li key={i.id} className="flex flex-wrap items-center gap-3 py-2.5">
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-painel2 text-suave"><IconeApp id={i.tipo === "arquivo" ? "documentos" : "entrada"} tam={20} /></span>
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-painel2 text-suave"><IconeTour nome={i.tipo === "arquivo" ? "arquivo" : "entrada"} tam={20} /></span>
                       <span className="min-w-0 flex-1"><b className="block truncate text-sm">{i.nome}</b><span className="block truncate text-xs text-suave">{tempoRelativo(new Date(i.criado).toISOString())}</span></span>
                       <button type="button" onClick={() => void mandarAoClaude(i)} aria-label={`Mandar ${i.nome} ao Claude`} className="min-h-10 rounded-lg bg-painel2 px-3 text-xs font-semibold">Mandar ao Claude</button>
                     </li>

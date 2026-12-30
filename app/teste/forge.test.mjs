@@ -21,11 +21,13 @@ test("se o servidor mandasse um token por engano, ele não passaria daqui", () =
   assert.deepEqual(Object.keys(lerProjetos({ repos: [repo("a/b", "")] })[0]).sort(), ["completo", "descricao", "nome", "privado", "quando"]);
 });
 
-test("o app nunca pede o token do GitHub ao servidor, nem manda para ele o token que a pessoa colou", () => {
+test("o app nunca pede o token do GitHub ao servidor e não guarda token nenhum", () => {
   const arquivos = (p) => readdirSync(p).flatMap((n) => { const c = join(p, n); return statSync(c).isDirectory() ? arquivos(c) : /\.tsx?$/.test(n) ? [c] : []; });
   for (const f of arquivos(SRC)) {
     const t = readFileSync(f, "utf8");
     assert.ok(!/["'`]\/id\/github\b/.test(t), `${f} pede o token do servidor`);
+    // o nome antigo só pode aparecer para ser apagado
+    if (t.includes("vynx.github.token")) assert.ok(/conta\.ts$/.test(f) && t.includes('removeItem("vynx.github.token")') && !/setItem\("vynx\.github/.test(t), `${f} usa o token antigo`);
   }
   // quem fala com o servidor usa só a sessão do Vetorial ID
   const nuvem = readFileSync(join(SRC, "nuvem.ts"), "utf8");

@@ -42,8 +42,8 @@ export interface Ponte {
   terminalOuvir(aoSaida: (aba: number, bytes: Uint8Array) => void, aoFim: (aba: number) => void): Promise<() => void>;
   // Projetos do GitHub: as cópias em ~/vetorial (só Linux)
   projetosCopias(): Promise<Copia[]>;
-  projetoBaixar(completo: string, token: string): Promise<Copia>;
-  projetoAtualizar(pasta: string, token: string): Promise<Copia>;
+  projetoBaixar(completo: string): Promise<Copia>;
+  projetoAtualizar(pasta: string): Promise<Copia>;
   projetoMudancas(pasta: string): Promise<Mudancas>;
   projetoEnviar(pasta: string, recado: string, ramo: string): Promise<Copia>;
   // Meus apps (só Linux): [pacote, versão] dos instalados
@@ -77,13 +77,13 @@ export interface Ponte {
   androidCriar(perfil: PerfilId): Promise<string>;
   androidLigar(nome: string): Promise<void>;
   androidDesligar(): Promise<void>;
-  androidInstalar(url: string, pacote: string, token?: string): Promise<void>;
+  androidInstalar(app: string, pacote: string, sha256: string): Promise<void>;
   androidCaptura(): Promise<string>;
   // LDPlayer (emulador leve)
   ldEstado(): Promise<EstadoLd>;
   ldLigar(): Promise<void>;
   ldDesligar(): Promise<void>;
-  ldTestar(url: string, pacote: string, token?: string): Promise<void>;
+  ldTestar(app: string, pacote: string, sha256: string): Promise<void>;
 }
 
 const real: Ponte = {
@@ -109,8 +109,8 @@ const real: Ponte = {
   terminalTamanho: (aba, colunas, linhas) => invoke("terminal_tamanho", { aba, colunas, linhas }),
   terminalFechar: (aba) => invoke("terminal_fechar", { aba }),
   projetosCopias: () => invoke("projetos_copias"),
-  projetoBaixar: (completo, token) => invoke("projeto_baixar", { completo, token }),
-  projetoAtualizar: (pasta, token) => invoke("projeto_atualizar", { pasta, token }),
+  projetoBaixar: (completo) => invoke("projeto_baixar", { completo }),
+  projetoAtualizar: (pasta) => invoke("projeto_atualizar", { pasta }),
   projetoMudancas: (pasta) => invoke("projeto_mudancas", { pasta }),
   projetoEnviar: (pasta, recado, ramo) => invoke("projeto_enviar", { pasta, recado, ramo }),
   appsInstalados: () => invoke("apps_instalados"),
@@ -147,12 +147,12 @@ const real: Ponte = {
   androidCriar: (perfil) => invoke<string>("android_criar", { perfil }),
   androidLigar: (nome) => invoke("android_ligar", { nome }),
   androidDesligar: () => invoke("android_desligar"),
-  androidInstalar: (url, pacote, token) => invoke("android_instalar", { url, pacote, token: token ?? null }),
+  androidInstalar: (app, pacote, sha256) => invoke("android_instalar", { app, pacote, sha256 }),
   androidCaptura: () => invoke<string>("android_captura"),
   ldEstado: () => invoke<EstadoLd>("ld_estado"),
   ldLigar: () => invoke("ld_ligar"),
   ldDesligar: () => invoke("ld_desligar"),
-  ldTestar: (url, pacote, token) => invoke("ld_testar", { url, pacote, token: token ?? null }),
+  ldTestar: (app, pacote, sha256) => invoke("ld_testar", { app, pacote, sha256 }),
 };
 
 /** Demonstração: o estado do WSL vem de localStorage "vynx.demo.wsl" (o teste visual usa isso). */
@@ -172,6 +172,7 @@ function demo(): Ponte {
   // cópias simuladas: localStorage "vynx.demo.copias" = lista no formato de Copia
   let copias: Copia[] = [];
   try { copias = JSON.parse(localStorage.getItem("vynx.demo.copias") ?? "[]"); } catch { /* nenhuma */ }
+  const semGitHub = () => { if (localStorage.getItem("vynx.demo.github") === "desligado") throw "O GitHub não aceitou: o git deste computador ainda não está ligado à sua conta com licença para isto."; };
   const mudarCopia = (c: Copia): Copia => { copias = [...copias.filter((x) => x.pasta !== c.pasta), c]; return { ...c }; };
   const txt = (t: string) => new TextEncoder().encode(t);
   let au: EstadoAtualizacao = { ativo: false, baixado: 0, total: 0, pronto: false, erro: null };
@@ -228,10 +229,10 @@ function demo(): Ponte {
     terminalFechar: async () => { /* nada aberto de verdade */ },
     terminalOuvir: async (aoSaida, aoFim) => { ouvintes.saida = aoSaida; ouvintes.fim = aoFim; return () => { ouvintes.saida = undefined; ouvintes.fim = undefined; }; },
     projetosCopias: async () => copias.map((c) => ({ ...c })),
-    projetoBaixar: async (completo) => { await espera(1200); return mudarCopia({ pasta: completo.split("/")[1]!, origem: completo, ramo: "main", mudados: 0, a_enviar: 0, atras: 0 }); },
+    projetoBaixar: async (completo) => { await espera(1200); semGitHub(); return mudarCopia({ pasta: completo.split("/")[1]!, origem: completo, ramo: "main", mudados: 0, a_enviar: 0, atras: 0 }); },
     projetoAtualizar: async (pasta) => { await espera(400); return mudarCopia({ ...copias.find((c) => c.pasta === pasta)!, atras: 0 }); },
     projetoMudancas: async (pasta) => ({ ramo: "main", arquivos: ["app/src/telas/Pdf.tsx", "app/src/index.css", "app/teste/pdf.test.mjs"].slice(0, copias.find((c) => c.pasta === pasta)?.mudados ?? 0), segredos: [], a_enviar: 0 }),
-    projetoEnviar: async (pasta) => { await espera(900); return mudarCopia({ ...copias.find((c) => c.pasta === pasta)!, mudados: 0, a_enviar: 0 }); },
+    projetoEnviar: async (pasta) => { await espera(900); semGitHub(); return mudarCopia({ ...copias.find((c) => c.pasta === pasta)!, mudados: 0, a_enviar: 0 }); },
     appsInstalados: async () => { try { return JSON.parse(localStorage.getItem("vynx.demo.apps") ?? "[]"); } catch { return []; } },
     appAbrir: async () => { /* só no Linux */ },
     atualizarBaixar: async (_u, tamanho) => {

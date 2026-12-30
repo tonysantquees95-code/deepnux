@@ -1,6 +1,6 @@
 // Janelas do DeepNux (lógica pura, testada em teste/janelas.test.mjs): abrir, focar, mover, minimizar, maximizar, fechar.
 // As janelas ficam sempre dentro da área de trabalho; a ordem de empilhamento é a posição em `z` (1..n).
-export type IdApp = "inicio" | "laboratorio" | "terminal" | "android" | "painel" | "arquivos" | "documentos" | "vindex" | "velox" | "estudio" | "ajustes" | "claude" | "entrada" | "projetos" | "muse" | "meusapps";
+export type IdApp = "inicio" | "laboratorio" | "terminal" | "android" | "painel" | "arquivos" | "vindex" | "velox" | "estudio" | "ajustes" | "claude" | "entrada" | "projetos" | "muse" | "meusapps";
 export interface Janela { id: IdApp; x: number; y: number; w: number; h: number; z: number; min: boolean; max: boolean }
 export interface Area { w: number; h: number }
 
@@ -12,7 +12,6 @@ export const TAMANHO: Record<IdApp, { w: number; h: number }> = {
   android: { w: 820, h: 580 },
   painel: { w: 860, h: 580 },
   arquivos: { w: 760, h: 520 },
-  documentos: { w: 900, h: 600 },
   vindex: { w: 560, h: 420 },
   velox: { w: 560, h: 420 },
   estudio: { w: 720, h: 560 },

@@ -11,7 +11,6 @@ const D: Record<IdApp, ReactNode> = {
   arquivos: <path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
   vindex: <><path d="M5 4h9l5 5v11H5z" /><path d="M14 4v5h5M8.5 14l1.8 3 3.2-6" /></>,
   velox: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>,
-  documentos: <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></>,
   estudio: <><path d="M12 3a9 9 0 1 0 0 18c1.3 0 1.9-.8 1.9-1.7 0-1.4-1.4-1.6-1.4-2.8 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z" /><path d="M7.5 11.5h.01M10 7.5h.01M14.5 7.5h.01" /></>,
   claude: <><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H6a2 2 0 0 1-2-2z" /><path d="M12 7.500v6M9 10.500h6" /></>,
   entrada: <><path d="M4 13l2.5-8h11L20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><path d="M4 13h4.500l1.500 2.500h4l1.500-2.500H20" /></>,
@@ -25,7 +24,7 @@ const D: Record<IdApp, ReactNode> = {
 /** Uma cor por app: o olho acha pela cor antes de ler o nome. */
 export const COR_DO_APP: Record<IdApp, string> = {
   inicio: "#29d8ff", projetos: "#5fb0ff", claude: "#ff9d73", muse: "#ff8fc7", terminal: "#6fe3a6", meusapps: "#8fa2ff", android: "#b6de62", painel: "#c39bff", entrada: "#ffc95c",
-  documentos: "#ff8585", estudio: "#4fe0d2", ajustes: "#b4c3d4", laboratorio: "#6fe3a6", arquivos: "#ffc95c", vindex: "#8fa2ff", velox: "#ff9166",
+  estudio: "#4fe0d2", ajustes: "#b4c3d4", laboratorio: "#6fe3a6", arquivos: "#ffc95c", vindex: "#8fa2ff", velox: "#ff9166",
 };
 /** O ícone do app dentro do "D" da marca. */
 export function Ladrilho({ id, tam = 46 }: { id: IdApp; tam?: number }) {
@@ -67,10 +66,11 @@ export function IconeApp({ id, tam = 24 }: { id: IdApp; tam?: number }) {
 
 /** Ícones das telas de apresentação, no mesmo traço fino do DeepNux. */
 const EXTRAS = {
+  arquivo: <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></>,
   caixa: <><path d="M4 8.500 12 4l8 4.500v7L12 20l-8-4.500z" /><path d="M4 8.500 12 13l8-4.500M12 13v7" /></>,
   foguete: <><path d="M12 3c3.500 2.500 5 6 4 11H8c-1-5 .5-8.500 4-11z" /><path d="M8 11l-3 3v3l3.500-1.500M16 11l3 3v3l-3.500-1.500M10.500 17.500 12 21l1.500-3.500" /></>,
 };
 export type NomeTour = IdApp | keyof typeof EXTRAS;
 export function IconeTour({ nome, tam = 24, className }: { nome: NomeTour; tam?: number; className?: string }) {
-  return <svg width={tam} height={tam} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>{nome === "caixa" || nome === "foguete" ? EXTRAS[nome] : D[nome]}</svg>;
+  return <svg width={tam} height={tam} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>{nome in EXTRAS ? EXTRAS[nome as keyof typeof EXTRAS] : D[nome as IdApp]}</svg>;
 }

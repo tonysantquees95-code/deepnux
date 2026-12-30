@@ -31,7 +31,7 @@ mkdir -p "$PASTA" /root/.claude/commands
 cd "$PASTA"
 CODIGO=$(curl -4 -sS --connect-timeout 15 --max-time 120 -o lista.json -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/user/repos?per_page=100&sort=pushed&affiliation=owner" || true)
 if [ "$CODIGO" != "200" ]; then
-  echo "ERRO: o GitHub respondeu $CODIGO. Se for 401, o token expirou: reconecte o GitHub no Painel Dev." >&2
+  echo "ERRO: o GitHub respondeu $CODIGO. Se for 401, o token não vale mais: crie outro e tente de novo." >&2
   exit 1
 fi
 jq -r '.[] | select(.fork==false and .archived==false) | select(.name|test("^[A-Za-z0-9_.-]+$")) | .name' lista.json > nomes.txt

@@ -23,15 +23,16 @@ const TODOS: { id: IdApp; rotulo: string }[] = [
   { id: "arquivos", rotulo: "Arquivos" },
   { id: "painel", rotulo: "Painel Dev" },
   { id: "entrada", rotulo: "Caixa de entrada" },
-  { id: "documentos", rotulo: "Documentos" },
   { id: "vindex", rotulo: "Vlop Clean" },
   { id: "velox", rotulo: "15 Browser Pro" },
   { id: "estudio", rotulo: "Estúdio" },
   { id: "ajustes", rotulo: "Ajustes" },
 ];
 // no Linux ficam só as janelas que funcionam lá; as outras dependem do Windows
-const NO_LINUX_VALEM: IdApp[] = ["inicio", "projetos", "claude", "muse", "terminal", "meusapps", "android", "painel", "entrada", "documentos", "estudio", "ajustes"];
+const NO_LINUX_VALEM: IdApp[] = ["inicio", "projetos", "claude", "muse", "terminal", "meusapps", "android", "painel", "entrada", "vindex", "estudio", "ajustes"];
 export const APPS = NO_LINUX ? TODOS.filter((a) => NO_LINUX_VALEM.includes(a.id)) : TODOS.filter((a) => !["claude", "entrada", "meusapps"].includes(a.id));
+/** No Linux o Vlop Clean é um app à parte: abre na janela dele. Sem ele instalado, a janela Meus apps mostra o botão de instalar. */
+const VLOP_CLEAN = "vindex";
 /** O Muse é um site: abre no navegador do computador, com a conta da pessoa. */
 const SITE_DO_MUSE = "https://muse.ai";
 const CHAVE_TAMANHOS = "vynx.janelas";
@@ -105,6 +106,13 @@ export function Casca({ usuario, admin, mesa, renderizar }: { usuario: string; a
     setGrade(false); setMenu(false);
     if (id === "inicio") { setLista((l) => l.map((j) => ({ ...j, min: true }))); return; } // o Início é a própria mesa
     if (id === "muse") { ponte.abrirLink(SITE_DO_MUSE).then(() => setAviso("O Muse abre no navegador do computador.")).catch((e) => setAviso(String(e))); return; }
+    if (id === "vindex" && NO_LINUX) {
+      void ponte.appsInstalados().then((l) => {
+        if (l.some(([p]) => p === VLOP_CLEAN)) return ponte.appAbrir(VLOP_CLEAN).then(() => setAviso("Abrindo o Vlop Clean na janela dele."));
+        setAviso("Instale o Vlop Clean uma vez, aqui em Meus apps."); setLista((x) => abrir(x, "meusapps", area, tamanhos.meusapps));
+      }).catch((e) => setAviso(String(e)));
+      return;
+    }
     setLista((l) => abrir(l, id, area, tamanhos[id]));
   }, [area, tamanhos]);
   const naFrente = ativa(lista);

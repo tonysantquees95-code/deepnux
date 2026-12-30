@@ -160,7 +160,7 @@ const IMPORTAR_PROJETOS: &str = include_str!("importar.sh");
 async fn importar_projetos(app: tauri::AppHandle, nome: String, token: String) -> Result<String, String> {
     if !nome_valido(&nome) { return Err("Nome inválido".into()); }
     let t = token.trim().to_string();
-    if t.len() < 20 || t.len() > 255 || !t.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') { return Err("Token do GitHub inválido. Conecte o GitHub no Painel Dev.".into()); }
+    if t.len() < 20 || t.len() > 255 || !t.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') { return Err("Esse token do GitHub não parece certo.".into()); }
     let completo = format!("{PREFIXO}{nome}");
     tauri::async_runtime::spawn_blocking(move || {
         use std::io::Write;
@@ -242,8 +242,8 @@ fn ld_ligar() -> Result<(), String> { android::tarefa("ld-ligar", ldplayer::liga
 #[tauri::command]
 async fn ld_desligar() -> Result<(), String> { tauri::async_runtime::spawn_blocking(ldplayer::desligar).await.map_err(|e| e.to_string())? }
 #[tauri::command]
-fn ld_testar(url: String, pacote: String, token: Option<String>) -> Result<(), String> {
-    android::tarefa("ld-testar", move || ldplayer::testar(&url, &pacote, token.as_deref()))
+fn ld_testar(app: String, pacote: String, sha256: String) -> Result<(), String> {
+    android::tarefa("ld-testar", move || ldplayer::testar(&app, &pacote, &sha256))
 }
 
 // ---------- Apps da suíte (abrem como janelas do Windows, ao lado do DeepNux) ----------
@@ -328,8 +328,8 @@ async fn android_desligar() -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(android::desligar).await.map_err(|e| e.to_string())?
 }
 #[tauri::command]
-fn android_instalar(url: String, pacote: String, token: Option<String>) -> Result<(), String> {
-    android::tarefa("instalar", move || android::instalar(&url, &pacote, token.as_deref()))
+fn android_instalar(app: String, pacote: String, sha256: String) -> Result<(), String> {
+    android::tarefa("instalar", move || android::instalar(&app, &pacote, &sha256))
 }
 #[tauri::command]
 async fn android_captura() -> Result<String, String> {
@@ -354,9 +354,9 @@ fn terminal_fechar(aba: u32) { terminal::fechar(aba) }
 #[tauri::command]
 async fn projetos_copias() -> Result<Vec<projetos::Copia>, String> { tauri::async_runtime::spawn_blocking(projetos::listar).await.map_err(|e| e.to_string())? }
 #[tauri::command]
-async fn projeto_baixar(completo: String, token: String) -> Result<projetos::Copia, String> { tauri::async_runtime::spawn_blocking(move || projetos::baixar(&completo, &token)).await.map_err(|e| e.to_string())? }
+async fn projeto_baixar(completo: String) -> Result<projetos::Copia, String> { tauri::async_runtime::spawn_blocking(move || projetos::baixar(&completo)).await.map_err(|e| e.to_string())? }
 #[tauri::command]
-async fn projeto_atualizar(pasta: String, token: String) -> Result<projetos::Copia, String> { tauri::async_runtime::spawn_blocking(move || projetos::atualizar(&pasta, &token)).await.map_err(|e| e.to_string())? }
+async fn projeto_atualizar(pasta: String) -> Result<projetos::Copia, String> { tauri::async_runtime::spawn_blocking(move || projetos::atualizar(&pasta)).await.map_err(|e| e.to_string())? }
 #[tauri::command]
 async fn projeto_mudancas(pasta: String) -> Result<projetos::Mudancas, String> { tauri::async_runtime::spawn_blocking(move || projetos::mudancas(&pasta)).await.map_err(|e| e.to_string())? }
 #[tauri::command]

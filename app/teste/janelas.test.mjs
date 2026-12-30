@@ -47,12 +47,12 @@ test("mover nunca deixa a barra de título sair da área", () => {
 
 test("área menor que a janela: ela encolhe", () => {
   const pequena = { w: 500, h: 400 };
-  const l = abrir([], "documentos", pequena);
+  const l = abrir([], "projetos", pequena);
   assert.equal(l[0].w, 500); assert.equal(l[0].h, 400);
-  const maior = abrir([], "documentos", area);
+  const maior = abrir([], "projetos", area);
   const r = ajustarA(maior, pequena);
   assert.ok(r[0].x + r[0].w <= 500 && r[0].y + r[0].h <= 400);
-  assert.ok(TAMANHO.documentos.w > 500);
+  assert.ok(TAMANHO.projetos.w > 500);
 });
 
 test("maximizar alterna e traz para a frente", () => {

@@ -5,7 +5,7 @@ import { mandarAoTerminal } from "../pixoBus";
 import type { IdApp } from "../janelas";
 import { ponte } from "../ponte";
 import { NO_LINUX } from "../sistema";
-import { guardarToken, lerToken } from "../token";
+import { LIGAR_GITHUB } from "../github";
 import type { Sessao } from "../conta";
 import { FeedbackDoApp } from "./FeedbackDoApp";
 import { Novidades } from "./Novidades";
@@ -19,7 +19,6 @@ type Janela = null | "tour" | "termos" | "novidades" | "feedback";
 export function Ajustes({ abrirApp, sessao, aoSair }: { abrirApp: (id: IdApp) => void; sessao: Sessao; aoSair: () => void }) {
   const [janela, setJanela] = useState<Janela>(null);
   const [msg, setMsg] = useState("");
-  const [semToken, setSemToken] = useState(() => !lerToken());
   const [nova, setNova] = useState<InfoVersao | null>(null);
   const [novaNoLinux, setNovaNoLinux] = useState(0);
   const procurarNoLinux = async () => {
@@ -89,8 +88,8 @@ export function Ajustes({ abrirApp, sessao, aoSair }: { abrirApp: (id: IdApp) =>
       </section>
       <section className="space-y-2 rounded-2xl border border-borda bg-painel p-4" aria-label="Privacidade">
         <h2 className="font-bold">Privacidade</h2>
-        <p className="text-sm text-suave">Os projetos e os builds vêm do servidor do Painel Dev, com o seu Vetorial ID. Se você colou um token do GitHub em Builds e testes, ele fica só neste computador e é apagado quando você sai da conta.</p>
-        <button disabled={semToken} onClick={() => { guardarToken(""); setSemToken(true); }} className="min-h-11 rounded-xl border border-erro/60 px-4 text-sm text-erro disabled:opacity-50">{semToken ? "Nenhum token guardado aqui" : "Apagar o token do GitHub"}</button>
+        <p className="text-sm text-suave">Os projetos e os builds vêm do servidor do Painel Dev, com o seu Vetorial ID. O DeepNux não guarda token do GitHub.{NO_LINUX ? " Para baixar projeto privado e enviar mudanças, ligue o GitHub uma vez neste computador." : ""}</p>
+        {NO_LINUX && <button type="button" onClick={() => { abrirApp("terminal"); void mandarAoTerminal(LIGAR_GITHUB, { titulo: "Ligar o GitHub" }); }} className="min-h-11 rounded-xl border border-borda px-4 text-sm">Ligar o GitHub neste computador</button>}
       </section>
       {janela === "tour" && <div className="fixed inset-0 z-50 bg-fundo p-5"><div className="mx-auto flex h-full max-w-lg flex-col"><Tour aoTerminar={() => setJanela(null)} aoFechar={() => setJanela(null)} rotuloFinal="Fechar" /></div></div>}
       {janela === "termos" && <Termos aoFechar={() => setJanela(null)} />}

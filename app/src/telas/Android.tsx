@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { APPS_ANDROID, COMANDO_KVM, LD_SITE, PERFIS, guardarMotor, motorGuardado, type EstadoLd, type Motor, RAM_E_DISCO, nomeDoCelular, passoAtual, rotuloDoCelular, urlDaApi, urlDoApk, type AppAndroid, type AssetDaRelease, type EstadoAndroid, type PerfilId, type ProgressoAndroid } from "../android";
-import { API_GITHUB } from "../github";
+import { APPS_ANDROID, COMANDO_KVM, LD_SITE, PERFIS, guardarMotor, motorGuardado, type EstadoLd, type Motor, RAM_E_DISCO, nomeDoCelular, passoAtual, rotuloDoCelular, type AppAndroid, type EstadoAndroid, type PerfilId, type ProgressoAndroid } from "../android";
+import { procurarNoServidor } from "../meusapps";
 import { ponte } from "../ponte";
 import { porcentagem } from "../andamento";
 import { Andamento } from "./Andamento";
@@ -9,18 +9,12 @@ import { NO_LINUX } from "../sistema";
 const LICENCA = "https://developer.android.com/studio/terms";
 const cartao = "rounded-2xl border border-borda bg-painel p-5";
 
-/** Acha o endereço do APK mais novo de um app (releases do GitHub). */
-async function resolverApk(a: AppAndroid): Promise<{ url: string; token?: string }> {
-  const token = (() => { try { return localStorage.getItem("vynx.github.token") ?? ""; } catch { return ""; } })();
-  const r = await fetch(`${API_GITHUB}/repos/${a.repo}/releases?per_page=20`, { headers: { Accept: "application/vnd.github+json", ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
-  if (!r.ok) throw new Error(a.privado && !token ? `Conecte o GitHub no Painel Dev para testar a ${a.nome}.` : `Não achei a versão mais nova do ${a.nome} no GitHub (erro ${r.status}).`);
-  const lista = (await r.json()) as { draft?: boolean; assets?: AssetDaRelease[] }[];
-  const rel = lista.find((x) => !x.draft && (x.assets ?? []).some((y) => y.name.toLowerCase() === a.apk.toLowerCase()));
-  const url = rel ? (a.privado ? urlDaApi(rel.assets, a.apk) : urlDoApk(rel.assets, a.apk)) : null;
-  if (!url) throw new Error(`A versão mais nova do ${a.nome} não tem o arquivo ${a.apk}.`);
-  return { url, token: a.privado ? token : undefined };
+/** O código (SHA-256) do APK mais novo, pelo servidor do Painel Dev. Sem ele não há instalação. */
+async function codigoDoApk(a: AppAndroid): Promise<string> {
+  const p = await procurarNoServidor(a.servidor).catch(() => null);
+  if (!p) throw new Error(`Não achei a versão mais nova do ${a.nome}. Confira a internet e tente de novo.`);
+  return p.sha256;
 }
-
 
 /** Emulador oficial do Google (mais pesado), gerenciado pelo DeepNux. */
 function AndroidOficial() {
@@ -68,9 +62,9 @@ function AndroidOficial() {
   const instalar = async (a: AppAndroid) => {
     setErro(""); setAviso("");
     try {
-      const { url, token } = await resolverApk(a);
+      const sha256 = await codigoDoApk(a);
       if (e && !e.ligado && e.celulares[0]) await ponte.androidLigar(e.celulares[0]); // se estiver desligado, liga sozinho; a instalação espera o Android ficar pronto
-      await iniciarTarefa(() => ponte.androidInstalar(url, a.pacote, token));
+      await iniciarTarefa(() => ponte.androidInstalar(a.servidor, a.pacote, sha256));
     } catch (x) { setErro(x instanceof Error ? x.message : String(x)); }
   };
 
@@ -157,7 +151,7 @@ function AndroidOficial() {
       {(passo === "usar" || passo === "ligar") && (
         <section className={cartao} aria-label="Instalar apps">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><h2 className="text-lg font-extrabold">Instalar um app</h2><p className="text-xs text-suave">Pega a versão mais nova das releases do GitHub, liga o celular virtual se estiver desligado, instala e abre.</p></div>
+            <div><h2 className="text-lg font-extrabold">Instalar um app</h2><p className="text-xs text-suave">Pega a versão mais nova, confere o arquivo, liga o celular virtual se estiver desligado, instala e abre.</p></div>
             <button disabled={!e.pronto || !!ocupado} onClick={() => void agir("Tirando a foto da tela", async () => { const c = await ponte.androidCaptura(); setAviso(`Foto salva em ${c}`); })} className="min-h-11 rounded-xl border border-borda px-4 font-bold disabled:opacity-40">Foto da tela</button>
           </div>
           {e.ligado && !e.pronto && <p className="mt-3 text-sm text-aviso">O celular virtual ainda está ligando. A primeira vez demora uns 5 a 10 minutos (o emulador monta o Android do zero); depois fica bem mais rápido. Quando a tela do Android aparecer, é só instalar.</p>}
@@ -199,7 +193,7 @@ function AndroidLd() {
   };
   const testar = async (a: AppAndroid) => {
     setErro(""); setAviso("");
-    try { const { url, token } = await resolverApk(a); await comecar(() => ponte.ldTestar(url, a.pacote, token)); } catch (x) { setErro(x instanceof Error ? x.message : String(x)); }
+    try { const sha256 = await codigoDoApk(a); await comecar(() => ponte.ldTestar(a.servidor, a.pacote, sha256)); } catch (x) { setErro(x instanceof Error ? x.message : String(x)); }
   };
   if (!ld) return <p className="text-suave">{erro || "Procurando o LDPlayer…"}</p>;
   const estado = !ld.instancia ? "ainda não criado" : ld.pronta ? "ligado" : ld.ligada ? "ligando…" : "desligado";

@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { pedirAoClaude } from "../claudeBus";
 import { atualizar, baixar, enviar, lerCopias, useCopias } from "../copias";
 import { faltaEnviar, frase, juntar, type Copia, type Linha } from "../forge";
-import { tempoRelativo } from "../github";
+import { faltaLigarGitHub, LIGAR_GITHUB, tempoRelativo } from "../github";
 import { IconeAcao, IconeApp } from "../icones";
 import type { IdApp } from "../janelas";
 import { IconeDoProjeto } from "../marca/IconeDoProjeto";
@@ -16,6 +16,22 @@ import { nomeBonito } from "../suite";
 
 const FAZENDO = { baixando: "Baixando para o computador", enviando: "Enviando ao GitHub", atualizando: "Buscando o que mudou" };
 const mensagem = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/** Entrar na conta do GitHub é uma vez só por computador, no programa oficial dele, dentro do Terminal. */
+const ligarGitHub = (abrirApp: (id: IdApp) => void) => { abrirApp("terminal"); void mandarAoTerminal(LIGAR_GITHUB, { titulo: "Ligar o GitHub" }); };
+
+/** O que deu errado e, quando falta ligar o GitHub, o botão que resolve. */
+export function ErroDeProjeto({ erro, abrirApp, fundo = "bg-fundo", antes }: { erro: string; abrirApp: (id: IdApp) => void; fundo?: string; antes?: () => void }) {
+  return (
+    <div className={`space-y-2 rounded-xl p-3 text-sm ${fundo}`}>
+      <p role="alert" className="text-erro">{erro}</p>
+      {NO_LINUX && faltaLigarGitHub(erro) && <>
+        <p className="text-suave">É uma vez só neste computador: o Terminal mostra um código, e você confirma na página do GitHub que abre no navegador. Depois, tente de novo aqui.</p>
+        <button type="button" onClick={() => { antes?.(); ligarGitHub(abrirApp); }} className="min-h-11 rounded-lg bg-neon px-4 font-bold text-fundo">Ligar o GitHub</button>
+      </>}
+    </div>
+  );
+}
 
 /** Uma linha por projeto, com as ações ao lado. `aoErro` recebe o que deu errado, em português. */
 export function ListaDeProjetos({ linhas, abrirApp, aoErro }: { linhas: Linha[]; abrirApp: (id: IdApp) => void; aoErro: (t: string) => void }) {
@@ -97,7 +113,7 @@ function Envio({ copia, abrirApp, fechar }: { copia: Copia; abrirApp: (id: IdApp
           {m.segredos.length > 0 && <p role="alert" className="text-sm text-erro">Em vermelho estão arquivos com cara de senha ou chave. Tire da pasta antes de enviar.</p>}
           {!soEnviar && <label className="text-sm text-suave">O que mudou<input value={recado} onChange={(e) => setRecado(e.target.value)} maxLength={200} placeholder="Ex.: textos da aba PDF" autoComplete="off" className="mt-1 min-h-11 w-full rounded-xl border border-borda bg-fundo px-3 text-texto outline-none focus:border-neon" /></label>}
         </>}
-        {erro && <p role="alert" className="text-sm text-erro">{erro}</p>}
+        {erro && <ErroDeProjeto erro={erro} abrirApp={abrirApp} antes={fechar} />}
         <div className="flex flex-wrap justify-end gap-2">
           {erro && <button type="button" onClick={() => { fechar(); abrirApp("terminal"); void mandarAoTerminal("", { titulo, projeto: copia.pasta }); }} className={`${botao} bg-painel2`}>Abrir no Terminal</button>}
           <button type="button" disabled={indo} onClick={fechar} className={`${botao} bg-painel2`}>Cancelar</button>
@@ -136,7 +152,7 @@ export function Projetos({ abrirApp }: { abrirApp: (id: IdApp) => void }) {
         <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar projeto" placeholder="Buscar projeto" autoComplete="off" className="min-h-11 min-w-0 flex-[1_1_200px] rounded-xl border border-borda bg-fundo px-4 text-sm outline-none focus:border-neon" />
         {NO_LINUX && <div role="radiogroup" aria-label="Mostrar" className="flex flex-wrap gap-2">{opcao("todos", "Todos do GitHub")}{opcao("pc", "No computador")}</div>}
       </div>
-      {(erro || erroCopias) && <p role="alert" className="rounded-xl bg-fundo p-3 text-sm text-erro">{erro || erroCopias}</p>}
+      {(erro || erroCopias) && <ErroDeProjeto erro={erro || erroCopias} abrirApp={abrirApp} />}
       {linhas.length > 0 ? <ListaDeProjetos linhas={linhas} abrirApp={abrirApp} aoErro={setErro} />
         : projetos === null && so === "todos" ? <SemProjetos /> : <p className="py-3 text-sm text-suave">{busca ? "Nenhum projeto com esse nome." : so === "pc" ? "Nenhuma cópia neste computador ainda." : "Nenhum projeto encontrado no GitHub."}</p>}
     </div>

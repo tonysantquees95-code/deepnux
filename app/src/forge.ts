@@ -1,10 +1,10 @@
 // Projetos e builds do GitHub vindos do servidor do Painel Dev (lógica pura, testada em teste/forge.test.mjs).
 // O servidor lê o GitHub e devolve só estes dados, com o Vetorial ID da pessoa. O token do GitHub nunca chega aqui:
 // só os campos abaixo passam, e nada com cara de token é aceito.
-import type { Rodada } from "./github.ts";
+import type { EstadoDaRodada } from "./github.ts";
 
 export interface Projeto { nome: string; completo: string; privado: boolean; quando: string; descricao: string }
-export type EstadoDoBuild = Rodada["estado"];
+export type EstadoDoBuild = EstadoDaRodada;
 export interface Build { repo: string; estado: EstadoDoBuild; quando: string; link: string; texto: string }
 
 const REPO = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_][A-Za-z0-9._-]{0,79}$/;

@@ -6,7 +6,7 @@ Espaço seguro para desenvolvedores no Windows: laboratório Linux descartável 
 
 ## Onde fica cada coisa
 - `desktop/src-tauri/src/`: `main.rs`, `android.rs` (emulador oficial), `ldplayer.rs`, `terminal.rs`, `metricas.rs`, `projetos.rs` (cópias dos projetos), `apps.rs` (Meus apps), `atualizar.rs`. `app/src/telas/`: Início (a mesa), Projetos, Meus apps, Terminal, Laboratório, Android, Painel Dev, Arquivos, Ajustes.
-- Só mexe em distribuições `vynx-lab-*`. O token do GitHub fica só no aparelho.
+- Só mexe em distribuições `vynx-lab-*`. O DeepNux não guarda token do GitHub.
 - Fluxo `app.yml`: verifica, testa o Rust, gera `VynxSetup.exe` e publica `1.N`.
 - Atualização por dentro: só da release oficial (`deepnux`, aceitando o nome antigo `vynx` na transição), com SHA-256 obrigatório e reconferido antes de instalar, em pasta temporária imprevisível; no Linux o comando da ilha confere o SHA-256 publicado antes do `sudo apt install`.
 
@@ -28,6 +28,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-30 | Sem repetição: saíram a aba Builds e testes, a janela Documentos (virou o app Vlop Clean) e o token guardado; botão Ligar o GitHub no Linux; APK do emulador vem do servidor com SHA-256 obrigatório; um caminho só do celular para o PC. Termos na versão 9 | `app/src/telas/PainelOficial.tsx`, `Casca.tsx`, `Projetos.tsx`, `Laboratorio.tsx`, `android.ts`, `desktop/src-tauri/src/android.rs`, `projetos.rs` |
 | 2026-12-30 | Visual novo: logo único em vetor, mesa com conversa, projetos, builds e celular, ícones no "D" com uma cor por app, 7 cores e 5 papéis de parede, janelas que mudam de tamanho. Janelas carregam só quando abrem (menos peso ao ligar) | `app/src/telas/Casca.tsx`, `Inicio.tsx`, `PapelDeParede.tsx`, `icones.tsx`, `aparencia.ts`, `app/src/marca/`, `desktop/app-icon.png` |
 | 2026-12-30 | Projetos e builds vêm do servidor do Painel Dev com o Vetorial ID (só os dados, nunca o token); no Linux: baixar, atualizar e enviar projeto, Meus apps, terminal com abas; atalho do Muse no navegador. Termos na versão 8 | `app/src/nuvem.ts`, `forge.ts`, `copias.ts`, `meusapps.ts`, `telas/Projetos.tsx`, `MeusApps.tsx`, `Terminal.tsx`, `desktop/src-tauri/src/projetos.rs`, `apps.rs`, `terminal.rs` |
 | 2026-12-16 | Painel Dev abre o painel oficial (`telas/PainelOficial.tsx`, `painelOficial.ts`); builds do computador viram a aba Builds e testes; aviso de versão nova no Linux (`atualizacao.ts`). | repositórios `vynx` e `vetorial-dev-center` |

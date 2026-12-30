@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { bases, laboratorios, limparNome, nomeValido, type EstadoWsl } from "../laboratorio";
 import { ponte } from "../ponte";
 import { lerLinha, porcentagem } from "../andamento";
+import { tokenValido } from "../github";
 import { Andamento } from "./Andamento";
 
 const PRINCIPAL = "principal";
@@ -20,6 +21,9 @@ export function Laboratorio() {
   const [linhas, setLinhas] = useState<string[]>([]);
   const [marcas, setMarcas] = useState({ inicio: 0, noticia: 0, vivo: null as number | null });
   const [labAtual, setLabAtual] = useState("");
+  /** O que fazer depois que a pessoa colar o token: ele vale só para essa vez e não fica guardado. */
+  const [comToken, setComToken] = useState<((token: string) => void) | null>(null);
+  const [campoToken, setCampoToken] = useState("");
   const fim = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let parar: (() => void) | null = null, vivo = true;
@@ -44,18 +48,14 @@ export function Laboratorio() {
     try { await f(); await ler(); } catch (e) { setErro(String(e)); } finally { setOcupado(""); }
   };
 
-  const importar = async (lab: string) => {
+  const importar = async (lab: string, token: string) => {
     setAviso("");
-    const token = (() => { try { return localStorage.getItem("vynx.github.token") ?? ""; } catch { return ""; } })();
-    if (!token) { setErro("Conecte o GitHub no Painel Dev antes de importar os projetos."); return; }
     setLabAtual(lab);
     await executar("Importando os projetos", async () => { setAviso(await ponte.importarProjetos(lab, token)); });
   };
 
-  const criarPrincipal = async () => {
+  const criarPrincipal = async (token: string) => {
     setAviso("");
-    const token = (() => { try { return localStorage.getItem("vynx.github.token") ?? ""; } catch { return ""; } })();
-    if (!token) { setErro("Conecte o GitHub no Painel Dev antes de criar o laboratório principal."); return; }
     await executar("Montando o laboratório principal", async () => {
       setAviso("1 de 3: criando o Linux…");
       await ponte.criarLaboratorio(base, PRINCIPAL);
@@ -113,7 +113,7 @@ export function Laboratorio() {
         <div className="rounded-2xl border border-neon/40 bg-painel p-5">
           <h2 className="font-bold">Laboratório principal</h2>
           <p className="mt-1 text-sm text-suave">O seu lugar de trabalho: já nasce com os projetos do GitHub e o Claude instalado. Os outros laboratórios ficam para testes descartáveis.</p>
-          <button onClick={() => void criarPrincipal()} disabled={!!ocupado || !base} className="mt-3 min-h-11 rounded-xl bg-neon px-5 font-extrabold text-fundo disabled:opacity-40">Criar laboratório principal</button>
+          <button onClick={() => setComToken(() => (t: string) => void criarPrincipal(t))} disabled={!!ocupado || !base} className="mt-3 min-h-11 rounded-xl bg-neon px-5 font-extrabold text-fundo disabled:opacity-40">Criar laboratório principal</button>
         </div>
       )}
       {labs.length === 0 ? (
@@ -126,7 +126,7 @@ export function Laboratorio() {
               <div className="min-w-0 flex-1"><b className="block truncate">{l.nome}{l.nome === PRINCIPAL && <span className="ml-2 rounded-full bg-neon/20 px-2 py-0.5 text-[10px] font-bold uppercase text-neon">principal</span>}</b><span className="text-xs text-suave">{l.estado === "Running" ? "ligado" : "desligado"} · isolado</span></div>
               <button onClick={() => void executar("Abrindo o terminal", () => ponte.abrirTerminal(l.nome))} disabled={!!ocupado} className="min-h-11 rounded-xl border border-neon px-4 font-bold text-neon disabled:opacity-40">Abrir terminal</button>
               <button onClick={() => void executar("Instalando o Claude", () => ponte.instalarClaude(l.nome))} disabled={!!ocupado} className="min-h-11 rounded-xl border border-borda px-4 font-bold disabled:opacity-40">Instalar Claude</button>
-              <button onClick={() => void importar(l.nome)} disabled={!!ocupado} className="min-h-11 rounded-xl border border-borda px-4 font-bold disabled:opacity-40">Importar projetos</button>
+              <button onClick={() => setComToken(() => (t: string) => void importar(l.nome, t))} disabled={!!ocupado} className="min-h-11 rounded-xl border border-borda px-4 font-bold disabled:opacity-40">Importar projetos</button>
               <button onClick={() => setDescartar(l.nome)} disabled={!!ocupado} className="min-h-11 rounded-xl border border-erro/60 px-4 font-bold text-erro disabled:opacity-40">Descartar</button>
             </li>
           ))}
@@ -151,6 +151,23 @@ export function Laboratorio() {
               <button disabled={!podeCriar} onClick={() => { setCriando(false); void executar("Criando o laboratório", () => ponte.criarLaboratorio(base, nome)); setNome(""); }} className="min-h-11 flex-1 rounded-xl bg-neon font-extrabold text-fundo disabled:opacity-40">Criar</button>
             </div>
           </div>
+        </div>
+      )}
+
+      {comToken && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" role="dialog" aria-label="Trazer os projetos do GitHub">
+          <form onSubmit={(e) => { e.preventDefault(); const t = campoToken.trim(), f = comToken; setCampoToken(""); setComToken(null); f(t); }} className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-3xl border border-borda bg-painel p-5">
+            <h2 className="text-xl font-extrabold">Trazer os projetos do GitHub</h2>
+            <p className="text-sm text-suave">O laboratório é isolado do Windows, então ele precisa de um token seu, <b className="text-texto">só de leitura</b>. O DeepNux usa o token agora e não guarda.</p>
+            <label className="block text-sm text-suave">Token do GitHub
+              <input type="password" value={campoToken} onChange={(e) => setCampoToken(e.target.value)} autoComplete="off" spellCheck={false} className="mono mt-1 w-full rounded-xl border border-borda bg-fundo px-3 py-3 text-texto outline-none focus:border-neon" />
+            </label>
+            <button type="button" onClick={() => void ponte.abrirLink("https://github.com/settings/personal-access-tokens/new")} className="min-h-11 rounded-xl border border-borda px-4 text-sm">Criar um token no GitHub</button>
+            <div className="flex gap-3">
+              <button type="button" onClick={() => { setCampoToken(""); setComToken(null); }} className="min-h-11 rounded-xl border border-borda px-5">Cancelar</button>
+              <button type="submit" disabled={!tokenValido(campoToken)} className="min-h-11 flex-1 rounded-xl bg-neon font-extrabold text-fundo disabled:opacity-40">Trazer os projetos</button>
+            </div>
+          </form>
         </div>
       )}
 

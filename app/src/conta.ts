@@ -4,7 +4,6 @@ export const plataforma = (): "windows" | "web" => (typeof window !== "undefined
 // Vetorial ID: a mesma conta dos outros apps da suíte. A sessão fica só neste computador.
 export const CHAVE_SESSAO = "vynx.sessao";
 const CHAVE_APARELHO = "vynx.aparelho";
-const CHAVE_TOKEN_GITHUB = "vynx.github.token";
 export const SITE_DA_CONTA = `${SERVIDOR}/conta.html`;
 
 export interface Sessao { token: string; email: string; nome: string; admin: boolean }
@@ -37,7 +36,7 @@ async function chamar<T>(metodo: string, caminho: string, corpo?: unknown, token
 }
 
 /** Entra com o Vetorial ID. O token do GitHub NUNCA vem do servidor (desde 2026-12-14):
- *  o Painel Dev conecta com um token de leitura do próprio desenvolvedor, guardado só neste computador. */
+ *  projetos e builds chegam prontos, e baixar ou enviar código usa a conta do git deste computador. */
 export async function entrar(email: string, senha: string): Promise<Sessao> {
   const r = await chamar<{ token: string; usuario: { email: string; nome?: string } }>("POST", "/id/entrar", { email: email.trim(), senha, dispositivo: aparelho(), app: "vynx" });
   const conta = await chamar<{ admin?: boolean }>("GET", "/id/conta", undefined, r.token).catch(() => ({ admin: false }));
@@ -46,9 +45,12 @@ export async function entrar(email: string, senha: string): Promise<Sessao> {
   return s;
 }
 
+/** Até a 1.47 dava para colar um token do GitHub aqui. Ele não é mais usado, então não fica guardado. */
+export const esquecerTokenAntigo = (): void => { try { localStorage.removeItem("vynx.github.token"); } catch { /* sem armazenamento */ } };
+
 export async function sair(): Promise<void> {
   const s = sessaoGuardada();
   guardarSessao(null);
-  try { localStorage.removeItem(CHAVE_TOKEN_GITHUB); } catch { /* ok */ }
+  esquecerTokenAntigo();
   if (s) await chamar("POST", "/id/sair", {}, s.token).catch(() => { /* a sessão some no servidor sozinha */ });
 }

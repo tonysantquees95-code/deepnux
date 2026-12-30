@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { entrar, ErroConta, SITE_DA_CONTA, type Sessao } from "../conta";
-import banner from "../marca/banner.webp";
+import { Marca } from "../logo";
 import { ponte } from "../ponte";
 
 /** Entrada do DeepNux: o mesmo Vetorial ID dos outros apps. O GitHub se conecta no Painel Dev, com o token da própria pessoa. */
@@ -22,7 +22,7 @@ export function Entrar({ aoEntrar }: { aoEntrar: (s: Sessao) => void }) {
   return (
     <div className="rolagem h-full overflow-y-auto p-5">
       <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center gap-5">
-        <div className="text-center"><h1 className="sr-only">DeepNux</h1><img src={banner} alt="DeepNux, Vetorial Tech" className="marca-banner mx-auto w-full max-w-sm" /><p className="text-sm text-suave">Entre com o seu Vetorial ID</p></div>
+        <div className="text-center"><h1 className="sr-only">DeepNux</h1><Marca /><p className="mt-5 text-sm text-suave">Entre com o seu Vetorial ID</p></div>
         <form onSubmit={(e) => void enviar(e)} className="space-y-3 rounded-2xl border border-borda bg-painel p-5">
           <label className="block text-sm text-suave">E-mail
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" spellCheck={false} className="mt-1 w-full rounded-xl border border-borda bg-fundo px-3 py-3 text-texto outline-none focus:border-neon" />

@@ -68,3 +68,17 @@ test("focar um id que não existe não muda nada", () => {
   const l = abrir([], "inicio", area);
   assert.deepEqual(focar(l, "ajustes"), l);
 });
+
+test("puxar o canto: não passa da área nem fica pequena demais", async () => {
+  const { redimensionar, lerTamanhos, MENOR_JANELA } = await import("../src/janelas.ts");
+  let l = abrir([], "terminal", area);
+  const { x, y } = l[0];
+  l = redimensionar(l, "terminal", 5000, 5000, area);
+  assert.deepEqual([l[0].w, l[0].h], [area.w - x, area.h - y]);
+  l = redimensionar(l, "terminal", 10, 10, area);
+  assert.deepEqual([l[0].w, l[0].h], [MENOR_JANELA.w, MENOR_JANELA.h]);
+  assert.equal(redimensionar(alternarMaximizada(l, "terminal"), "terminal", 700, 500, area)[0].w, MENOR_JANELA.w, "maximizada não muda");
+  assert.deepEqual(lerTamanhos('{"terminal":{"w":700,"h":500},"x":{"w":700,"h":500},"claude":{"w":"a","h":1},"painel":null}'), { terminal: { w: 700, h: 500 } });
+  for (const lixo of [null, "{", "null", "[]"]) assert.deepEqual(lerTamanhos(lixo), {});
+  assert.equal(abrir([], "terminal", area, { w: 700, h: 500 })[0].w, 700);
+});

@@ -33,20 +33,21 @@
 - Painel Dev (`telas/PainelDev.tsx`, lógica em `painel.ts`): resumo de todos os apps (releases + `actions/runs`), indicadores, builds quebrados e atividade. O teste visual simula o GitHub por padrão de endereço (`respostasPorPadrao`).
 
 ## Casca do sistema (barra de cima, barra de apps, menu e janelas)
-- `app/src/telas/Casca.tsx`: no alto, logo + ☰ ("Abrir menu"), ilha do Pixo no centro e estado à direita (a Faixa de uso vai para uma segunda linha abaixo de 1200 px); embaixo, a barra centralizada (`nav` "Seções": Aplicativos, Buscar e um botão por app, sem Ajustes; abaixo de 900 px ocupa a largura toda e rola). `telas/Menu.tsx` é o menu da suíte (Configurações, Personalização, Outras ferramentas): configuração nova entra lá, não na barra. Lógica das janelas em `janelas.ts` (testada em `teste/janelas.test.mjs`). As janelas continuam montadas ao minimizar.
-- Mesa de trabalho: banner (`src/marca/banner.webp`) e um atalho por app; nenhuma janela abre sozinha. Tocar no app da frente na barra minimiza.
+- `app/src/telas/Casca.tsx`: no alto, logo + ☰ ("Abrir menu"), ilha do Pixo no centro e estado à direita (a Faixa de uso vai para uma segunda linha abaixo de 1200 px no Linux e 1400 px no Windows); embaixo, a barra centralizada (`nav` "Seções": Aplicativos, Buscar e um botão por app; abaixo de 900 px ocupa a largura toda e rola). `telas/Menu.tsx` é o menu da suíte (Configurações, Personalização, Outras ferramentas): configuração nova entra lá, não na barra. Lógica das janelas em `janelas.ts` (testada em `teste/janelas.test.mjs`). As janelas continuam montadas ao minimizar.
+- A mesa É o Início (`telas/Inicio.tsx`): última conversa, projetos, builds e o que chegou do celular. O id `inicio` não abre janela: minimiza todas. O id `muse` também não: abre https://muse.ai no navegador. Nenhuma janela abre sozinha. Tocar no app da frente na barra minimiza. Puxar o canto muda o tamanho (`redimensionar`), guardado em `vynx.janelas`.
+- Papéis de parede em vetor: `telas/PapelDeParede.tsx`. Cada janela carrega só quando abre (`lazy` em `App.tsx`): o computador do Toni é fraco, não junte tudo de novo.
 - Modo leve (menu): classe `leve` desliga desfoque e animações; guardado em `vynx.leve`.
 - Nome visível: DeepNux. Identificadores continuam `vynx` (chaves do localStorage, `vynx-lab-`, `tech.vetorial.vynx`, instalador `VynxSetup.exe`): não renomeie, quebraria a atualização.
-- App novo: acrescente o id em `IdApp` e `TAMANHO` (`janelas.ts`), o ícone em `icones.tsx` (traço fino 1.8), a linha em `APPS` (`Casca.tsx`) e o `renderizar` em `App.tsx`. Cenários `casca-*` no teste visual. Ícone do app: `desktop/app-icon.png` (1024 px) e `src/marca/icone.png`.
+- App novo: acrescente o id em `IdApp` e `TAMANHO` (`janelas.ts`), o ícone em `icones.tsx` (traço fino 1.8), a linha em `APPS` (`Casca.tsx`) e o `renderizar` em `App.tsx`. Cenários `casca-*` no teste visual. A cor do app vai em `COR_DO_APP`. Logo: um desenho só, `src/marca/deepnux.svg`; `desktop/app-icon.png` (1024 px) sai dele. O banner é `Marca` (`logo.tsx`), em texto. Mudou o logo: atualize a identidade visual no vetorial-cerebro no mesmo dia.
 
 ## Estúdio, Cenas e modo claro
-- Escolhas em `app/src/aparencia.ts` (puro, testado em `teste/aparencia.test.mjs`) e `estiloAtual.ts` (guarda em `vynx.aparencia`, aplica variáveis CSS no `:root` e as classes `claro`/`leve`). Tela: `telas/Estudio.tsx`, aberta pelo menu (não fica na barra). Cena troca cores, apps da barra e atalhos da mesa.
+- Escolhas em `app/src/aparencia.ts` (puro, testado em `teste/aparencia.test.mjs`) e `estiloAtual.ts` (guarda em `vynx.aparencia`, aplica variáveis CSS no `:root` e as classes `claro`/`leve`). Tela: `telas/Estudio.tsx`, aberta pelo menu ou pela barra. Cena troca cores e apps da barra; Foco deixa só conversa e projetos na mesa. App novo que deva chegar à barra de quem já usa: some em `NOVOS` e suba `versao`.
 - Cor nova na tela: use as variáveis do tema (`texto`, `painel`, `borda`…), nunca `white`/`black` fixos, senão quebra o modo claro.
 - Janelas: barra no formato do Linux Mint (título no centro; minimizar, maximizar, fechar à direita).
 - Atalhos do Pixo: `app/src/atalhos.ts`.
 
 ## Terminal embutido
-- `desktop/src-tauri/src/terminal.rs` (`terminal_abrir/escrever/fechar`): `wsl.exe -d vynx-lab-<nome> -u root -- script -qf /dev/null` (pty dentro do laboratório, argumentos sem espaço, nunca shell do Windows); a saída chega por eventos `terminal-saida`/`terminal-fim` e a tela é o xterm.js em `telas/Terminal.tsx`. Uma sessão por vez; o tamanho (colunas x linhas) vale da abertura: redimensionar a janela depois NÃO muda o `stty`. Demo em `ponte.ts` (`terminalOuvir`). Só dá para testar de verdade no Windows.
+- `desktop/src-tauri/src/terminal.rs` (`terminal_abrir/escrever/tamanho/fechar`): `wsl.exe -d vynx-lab-<nome> -u root -- script -qf /dev/null` (pty dentro do laboratório, argumentos sem espaço, nunca shell do Windows); a saída chega por eventos `terminal-saida`/`terminal-fim` e a tela é o xterm.js em `telas/Terminal.tsx`. Uma sessão por aba (até 8), com número que nunca se repete. No Linux, mudar o tamanho da janela roda `stty -F /dev/pts/N` por fora, sem escrever no terminal; no Windows vale o tamanho da abertura. Outra tela que precisa do terminal usa `mandarAoTerminal(linha, { titulo })` (`pixoBus.ts`), que abre aba própria. Demo em `ponte.ts` (`terminalOuvir`). Só dá para testar de verdade no Windows.
 
 ## Claude ao vivo (só Linux)
 - Tela `telas/ClaudeAoVivo.tsx`, lógica pura em `claude.ts` (testada em `teste/claude.test.mjs`), parte nativa em `desktop/src-tauri/src/claude.rs`: roda o `claude` com `stream-json`, sem shell, recusa root e só aceita modo/modelo/projeto conhecidos. Projetos = pastas com git em `~/vetorial`.
@@ -70,17 +71,23 @@
 - Arquivos (`telas/Arquivos.tsx`): `projetos_listar` (`ls /root/projetos` no lab) e `pasta_abrir` (Explorador em `\\wsl.localhost\...`). Vindex e Velox Pro (`telas/Externo.tsx`): `externo_instalado/abrir` só aceitam esses dois, em `%LOCALAPPDATA%\Programs\`. Abrem como janelas do Windows, não embutidos.
 - Andamento (`andamento.ts` + `telas/Andamento.tsx`): tempo, etapa, aviso "sem novidade há X" e Cancelar; as linhas "… vivo" do `importar.sh` são sinal de vida, não progresso. Só dá para testar de verdade no Windows.
 
-## Ilha do Pixo: "Leitura incompleta"
-- `lerApp` (`telas/Ilha.tsx`) tenta duas vezes (não repete em 401/403/404), guarda a última leitura boa de cada app (`ULTIMAS`) e só marca "sem resposta" quem nunca respondeu. `situacao` (`ilha.ts`) diz QUAIS apps; se nenhum respondeu, fala de internet/token. App sem workflow (lista vazia) não é erro.
+## Projetos, builds e Meus apps: a fonte é o servidor do Painel Dev
+- `nuvem.ts` lê uma vez só para todas as telas: `/id/forge/repos`, `/id/forge/atencao` (com a sessão do Vetorial ID; conta de administrador) e a Caixa de entrada. O token do GitHub do servidor NUNCA vem para cá: `forge.ts` só deixa passar os campos da tela e `teste/forge.test.mjs` confere isso. Demo: `localStorage "vynx.demo.nuvem"`.
+- Cópias em `~/vetorial` (só Linux): `desktop/src-tauri/src/projetos.rs` (`git` com argumentos separados; `pull --ff-only`; download em pasta provisória) e `copias.ts`. Enviar sempre passa pela tela de conferir (arquivos, ramo e recado) e recusa arquivo com cara de senha. O token que a pessoa colou, se houver, só lê, vai pelo ambiente do git e não fica no `.git`. Demo: `"vynx.demo.copias"`.
+- Meus apps (só Linux): `meusapps.ts` + `apps.rs` (a lista de pacotes é a mesma nos dois; há teste). Versão e instalador: `/atualizacao?app=<id>`; o 15 Browser usa a release pública, porque o servidor ainda não tem `velox-linux`. Token Fácil fica de fora até o pacote .deb dele poder ser instalado (nome com acento).
+- Outra tela abre o Claude com `pedirAoClaude` (`claudeBus.ts`): escolhe conversa ou projeto, ou deixa um texto pronto; nunca envia sozinha.
+
+## Ilha do Pixo
+- Usa os builds de `nuvem.ts`. `situacao` (`ilha.ts`) só diz "Tudo certo" com leitura boa: se a última falhou, avisa o motivo.
 
 ## Painel Dev
-- Token do GitHub só em `localStorage` (`vynx.github.token`), colado pela pessoa; nunca é enviado ao servidor nem recebido dele. Se o GitHub recusar o token (401) em todos os apps, o Painel Dev apaga e volta para a tela de conectar. Lógica pura e testada em `github.ts`.
+- Aba Builds e testes: token do GitHub (opcional) só em `localStorage` (`vynx.github.token`), colado pela pessoa; nunca é enviado ao servidor nem recebido dele. Se o GitHub recusar o token (401) em todos os apps, o Painel Dev apaga e volta para a tela de conectar. Lógica pura e testada em `github.ts`.
 
 ## Teste visual das telas
-- `app/teste-visual/telas.mjs` + `config.mjs`: `npm run build && npm run test:visual` abre o app em 7 tamanhos e confere se cada tela e janela cabe, não estoura para o lado e todo botão dá para alcançar. Tela ou janela nova: acrescente um cenário em `config.mjs`.
+- `app/teste-visual/telas.mjs` + `config.mjs`: `npm run build && npm run test:visual` abre o app em 9 tamanhos e confere se cada tela e janela cabe, não estoura para o lado e todo botão dá para alcançar. Tela ou janela nova: acrescente um cenário em `config.mjs`.
 
 ## Feedback, publicação e atualização
-- Ajustes › Sobre tem "Enviar feedback" e "Reportar um erro" (`telas/FeedbackDoApp.tsx`, página `/feedback?app=vynx`). O CSP do `tauri.conf.json` precisa de `frame-src` do servidor.
+- Ajustes › Sobre tem "Enviar feedback ou reportar um erro" (`telas/FeedbackDoApp.tsx`, página `/feedback?app=vynx`). O CSP do `tauri.conf.json` precisa de `frame-src` do servidor.
 - `.github/workflows/app.yml`: verifica, testa o Rust, gera o instalador NSIS e publica a release `1.N` com `VynxSetup.exe`. Atualização por dentro (verificar → barra de download → Instalar) via `/atualizacao?app=vynx-windows`.
 - Servidor (`vetorial-servidor`): o app precisa estar em `feedback/dados.js` (`APPS`), no mapa de atualização e no Painel Dev; o Vindex enxerga todos os apps.
 - Atualização por dentro (Windows): `atualizar.rs` baixa `VynxSetup.exe` com `curl.exe` (progresso por `atualizar_progresso`), confere tamanho e SHA-256 do servidor e `atualizar_instalar` abre o instalador e fecha o app. A URL só vale se for `github.com/tonysantquees95-code/<deepnux|vynx>/releases/download/.../VynxSetup.exe` (nome novo e antigo na transição), com SHA-256 obrigatório e reconferido em `atualizar_instalar`, em pasta temporária imprevisível. NÃO use `abrir_link` para baixar: ele recusa `&` na URL. Interface em `telas/Ajustes.tsx` (Baixar atualização → barra → Instalar); demo em `ponte.ts`.

@@ -3,11 +3,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod android;
+mod apps;
 mod atualizar;
 mod claude;
 mod entrada;
 mod ldplayer;
 mod metricas;
+mod projetos;
 mod terminal;
 
 use serde::Serialize;
@@ -336,15 +338,33 @@ async fn android_captura() -> Result<String, String> {
 
 // ---------- Terminal do laboratório ----------
 #[tauri::command]
-fn terminal_abrir(app: tauri::AppHandle, nome: String, colunas: u16, linhas: u16) -> Result<(), String> {
+fn terminal_abrir(app: tauri::AppHandle, aba: u32, nome: String, projeto: String, colunas: u16, linhas: u16) -> Result<(), String> {
     if !nome_valido(&nome) { return Err("Nome inválido".into()); }
     if cfg!(target_os = "linux") && nome != "local" { return Err("No Linux o terminal é o deste computador".into()); }
-    terminal::abrir(app, format!("{PREFIXO}{nome}"), colunas, linhas)
+    terminal::abrir(app, aba, format!("{PREFIXO}{nome}"), &projeto, colunas, linhas)
 }
 #[tauri::command]
-fn terminal_escrever(dados: String) -> Result<(), String> { terminal::escrever(&dados) }
+fn terminal_escrever(aba: u32, dados: String) -> Result<(), String> { terminal::escrever(aba, &dados) }
 #[tauri::command]
-fn terminal_fechar() { terminal::fechar() }
+async fn terminal_tamanho(aba: u32, colunas: u16, linhas: u16) -> Result<(), String> { tauri::async_runtime::spawn_blocking(move || terminal::redimensionar(aba, colunas, linhas)).await.map_err(|e| e.to_string())? }
+#[tauri::command]
+fn terminal_fechar(aba: u32) { terminal::fechar(aba) }
+
+// ---------- Projetos do GitHub (cópias em ~/vetorial) e Meus apps, só no Linux ----------
+#[tauri::command]
+async fn projetos_copias() -> Result<Vec<projetos::Copia>, String> { tauri::async_runtime::spawn_blocking(projetos::listar).await.map_err(|e| e.to_string())? }
+#[tauri::command]
+async fn projeto_baixar(completo: String, token: String) -> Result<projetos::Copia, String> { tauri::async_runtime::spawn_blocking(move || projetos::baixar(&completo, &token)).await.map_err(|e| e.to_string())? }
+#[tauri::command]
+async fn projeto_atualizar(pasta: String, token: String) -> Result<projetos::Copia, String> { tauri::async_runtime::spawn_blocking(move || projetos::atualizar(&pasta, &token)).await.map_err(|e| e.to_string())? }
+#[tauri::command]
+async fn projeto_mudancas(pasta: String) -> Result<projetos::Mudancas, String> { tauri::async_runtime::spawn_blocking(move || projetos::mudancas(&pasta)).await.map_err(|e| e.to_string())? }
+#[tauri::command]
+async fn projeto_enviar(pasta: String, recado: String, ramo: String) -> Result<projetos::Copia, String> { tauri::async_runtime::spawn_blocking(move || projetos::enviar(&pasta, &recado, &ramo)).await.map_err(|e| e.to_string())? }
+#[tauri::command]
+async fn apps_instalados() -> Result<Vec<(String, String)>, String> { tauri::async_runtime::spawn_blocking(apps::instalados).await.map_err(|e| e.to_string())? }
+#[tauri::command]
+fn app_abrir(pacote: String) -> Result<(), String> { apps::abrir(&pacote) }
 
 // ---------- Atualização por dentro ----------
 #[tauri::command]
@@ -417,8 +437,8 @@ async fn traduzir(texto: String) -> Result<String, String> { tauri::async_runtim
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![estado_wsl, criar_laboratorio, descartar_laboratorio, abrir_terminal, instalar_claude, importar_projetos, importar_cancelar, metricas, liberar_ram, ld_estado, ld_ligar, ld_desligar, ld_testar, projetos_listar, pasta_abrir, externo_instalado, externo_abrir, tela_cheia, tela_cheia_estado, abrir_link, android_estado, android_progresso, android_preparar, android_criar, android_ligar, android_desligar, android_instalar, android_captura, atualizar_baixar, atualizar_progresso, atualizar_instalar, terminal_abrir, terminal_escrever, terminal_fechar, claude_projetos, claude_abrir, claude_enviar, claude_fechar, claude_plugins, claude_instalar_plugin, previa_ligar, previa_desligar, tradutor_estado, traduzir, memoria_atualizar, entrada_salvar, entrada_abrir])
-        .on_window_event(|w, e| { if w.label() == "main" && matches!(e, tauri::WindowEvent::Destroyed) { claude::fechar(); claude::desligar_previa(); } })
+        .invoke_handler(tauri::generate_handler![estado_wsl, criar_laboratorio, descartar_laboratorio, abrir_terminal, instalar_claude, importar_projetos, importar_cancelar, metricas, liberar_ram, ld_estado, ld_ligar, ld_desligar, ld_testar, projetos_listar, pasta_abrir, externo_instalado, externo_abrir, tela_cheia, tela_cheia_estado, abrir_link, android_estado, android_progresso, android_preparar, android_criar, android_ligar, android_desligar, android_instalar, android_captura, atualizar_baixar, atualizar_progresso, atualizar_instalar, terminal_abrir, terminal_escrever, terminal_tamanho, terminal_fechar, projetos_copias, projeto_baixar, projeto_atualizar, projeto_mudancas, projeto_enviar, apps_instalados, app_abrir, claude_projetos, claude_abrir, claude_enviar, claude_fechar, claude_plugins, claude_instalar_plugin, previa_ligar, previa_desligar, tradutor_estado, traduzir, memoria_atualizar, entrada_salvar, entrada_abrir])
+        .on_window_event(|w, e| { if w.label() == "main" && matches!(e, tauri::WindowEvent::Destroyed) { terminal::fechar_todas(); claude::fechar(); claude::desligar_previa(); } })
         .run(tauri::generate_context!())
         .expect("erro ao abrir o DeepNux");
 }

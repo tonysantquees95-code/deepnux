@@ -3,12 +3,9 @@ import { API_GITHUB, APPS_DO_PAINEL, avisosDeBuild, lerRodadas, lerVersoes, tama
 import { atividade, estadoDoApp, tiraDeBuilds, totais, ultimaPublicacao, type EstadoApp, type ResumoApp } from "../painel";
 import { testarNoAndroid } from "../testar";
 import { APPS_ANDROID } from "../android";
+import { guardarToken, lerToken } from "../token";
 import { ponte } from "../ponte";
 import { NO_LINUX } from "../sistema";
-
-const CHAVE = "vynx.github.token";
-const lerToken = (): string => { try { return localStorage.getItem(CHAVE) ?? ""; } catch { return ""; } };
-export const guardarToken = (t: string): void => { try { if (t) localStorage.setItem(CHAVE, t); else localStorage.removeItem(CHAVE); } catch { /* sem armazenamento */ } };
 
 /** O GitHub recusou o token (401): apagado, revogado ou vencido. */
 class TokenRecusado extends Error {}

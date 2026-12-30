@@ -1,25 +1,26 @@
-// Ligação entre a ilha do Pixo e a janela Terminal. A ilha nunca abre o terminal por conta própria:
-// ela entrega a linha; se o terminal estiver desligado, a janela Terminal conecta e então escreve.
+// Ligação entre as telas e a janela Terminal. Ninguém abre o terminal por conta própria: a linha é entregue aqui;
+// se é para uma aba nova (ou se nenhuma está ligada), a janela Terminal abre a aba, conecta e então escreve.
 import { ponte } from "./ponte";
 
-let ligado: string | null = null;
-let pendente: string | null = null;
+export interface PedidoDeAba { linha: string; titulo: string; projeto: string }
+let aba: number | null = null;
+let lab: string | null = null;
+let fila: PedidoDeAba[] = [];
 const ouvintes = new Set<() => void>();
 const avisar = () => ouvintes.forEach((f) => f());
 
-export const labLigado = (): string | null => ligado;
-export const temPendente = (): boolean => pendente !== null;
+export const labLigado = (): string | null => lab;
+export const temPendente = (): boolean => fila.length > 0;
 export function ouvirPixo(f: () => void): () => void { ouvintes.add(f); return () => { ouvintes.delete(f); }; }
 
-export async function mandarAoTerminal(linha: string): Promise<"enviado" | "na-fila"> {
-  if (ligado) { await ponte.terminalEscrever(`${linha}\r`); return "enviado"; }
-  pendente = linha; avisar();
+/** Sem `abaNova` a linha vai para a aba que a pessoa está vendo. */
+export async function mandarAoTerminal(linha: string, abaNova?: { titulo: string; projeto?: string }): Promise<"enviado" | "na-fila"> {
+  if (!abaNova && aba !== null) { await ponte.terminalEscrever(aba, `${linha}\r`); return "enviado"; }
+  fila = [...fila, { linha, titulo: abaNova?.titulo ?? "", projeto: abaNova?.projeto ?? "" }];
+  avisar();
   return "na-fila";
 }
-export async function terminalLigou(lab: string): Promise<void> {
-  ligado = lab;
-  const linha = pendente; pendente = null; avisar();
-  if (linha) await ponte.terminalEscrever(`${linha}\r`);
-}
-/** Terminal fechado ou que não conectou: o pedido guardado é descartado, nunca roda mais tarde sem a pessoa saber. */
-export function terminalDesligou(): void { ligado = null; pendente = null; avisar(); }
+/** A janela Terminal pega os pedidos: o que não conectar é descartado, nunca roda mais tarde sem a pessoa saber. */
+export function pegarFila(): PedidoDeAba[] { const f = fila; fila = []; return f; }
+/** Qual aba está ligada e à vista (null = nenhuma). */
+export function abaAVista(qual: number | null, laboratorio: string | null): void { aba = qual; lab = qual === null ? null : laboratorio; avisar(); }

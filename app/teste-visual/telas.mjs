@@ -22,6 +22,8 @@ const TAMANHOS = [
   ["tablet", 768, 1024],
   ["janela-pequena", 800, 500],
   ["janela-windows", 1280, 720],
+  ["notebook", 1366, 768],
+  ["tela-grande", 1920, 1080],
 ];
 
 /** Dentro da página: devolve a lista de problemas encontrados na tela e nas janelas abertas. */
@@ -132,26 +134,30 @@ const avisosTotal = new Map();
 try {
   for (let i = 0; i < 40; i++) { try { if ((await fetch(`http://localhost:${PORTA}/`)).ok) break; } catch { /* ainda subindo */ } await new Promise((r) => setTimeout(r, 250)); }
   const browser = await chromium.launch(cromo ? { executablePath: cromo } : { channel: "chrome" });
-  for (const [tam, w, h] of TAMANHOS.filter(([n]) => !process.env.TAMANHO || n === process.env.TAMANHO)) {
-    for (const [nome, modo, passos] of config.cenarios.filter(([n]) => !process.env.TELA || n === process.env.TELA)) {
-      total++;
-      const { ctx, p, erros } = await abrir(browser, w, h, modo);
-      let problemas = [], avisos = [];
-      try {
-        await passos(p, ajuda);
-        await p.waitForTimeout(150);
-        ({ problemas, avisos } = await p.evaluate(conferirNaPagina));
-      } catch (e) {
-        if (String(e.message).startsWith("PULAR")) { total--; await ctx.close(); continue; }
-        problemas = [`não consegui abrir a tela: ${String(e.message).split("\n")[0]}`]; if (process.env.DEPURAR) console.log(e.message);
-      }
-      problemas.push(...erros);
-      for (const av of avisos) { const k = `${nome}: ${av.replace(/\d+ botão/, "N botão").replace(/\(\d+(\.\d+)?:1\)/, "")}`; if (!avisosTotal.has(k)) avisosTotal.set(k, []); avisosTotal.get(k).push(tam); }
-      await p.screenshot({ path: `${FOTOS}${nome}__${tam}.png` });
-      if (problemas.length) { falhas++; console.log(`✗ ${nome} em ${tam} (${w}x${h}): ${problemas.join("; ")}`); } else console.log(`✓ ${nome} em ${tam}`);
-      await ctx.close();
+  // cada tela roda isolada (contexto próprio); algumas ao mesmo tempo, para terminar antes. JUNTAS=1 volta a uma por vez
+  const fila = [];
+  for (const [tam, w, h] of TAMANHOS.filter(([n]) => !process.env.TAMANHO || n === process.env.TAMANHO))
+    for (const [nome, modo, passos] of config.cenarios.filter(([n]) => !process.env.TELA || n === process.env.TELA)) fila.push({ tam, w, h, nome, modo, passos });
+  const visitar = async ({ tam, w, h, nome, modo, passos }) => {
+    total++;
+    const { ctx, p, erros } = await abrir(browser, w, h, modo);
+    let problemas = [], avisos = [];
+    try {
+      await passos(p, ajuda);
+      await p.waitForTimeout(150);
+      ({ problemas, avisos } = await p.evaluate(conferirNaPagina));
+    } catch (e) {
+      if (String(e.message).startsWith("PULAR")) { total--; await ctx.close(); return; }
+      problemas = [`não consegui abrir a tela: ${String(e.message).split("\n")[0]}`]; if (process.env.DEPURAR) console.log(e.message);
     }
-  }
+    problemas.push(...erros);
+    for (const av of avisos) { const k = `${nome}: ${av.replace(/\d+ botão/, "N botão").replace(/\(\d+(\.\d+)?:1\)/, "")}`; if (!avisosTotal.has(k)) avisosTotal.set(k, []); avisosTotal.get(k).push(tam); }
+    await p.screenshot({ path: `${FOTOS}${nome}__${tam}.png` });
+    if (problemas.length) { falhas++; console.log(`✗ ${nome} em ${tam} (${w}x${h}): ${problemas.join("; ")}`); } else console.log(`✓ ${nome} em ${tam}`);
+    await ctx.close();
+  };
+  const juntas = Math.max(1, Number(process.env.JUNTAS) || 3);
+  await Promise.all(Array.from({ length: juntas }, async () => { while (fila.length) await visitar(fila.shift()); }));
   await browser.close();
 } finally { preview.kill(); }
 if (avisosTotal.size) { console.log("\nAvisos (não reprovam):"); for (const [k, v] of avisosTotal) console.log(`⚠ ${k} — em ${v.length} tamanho(s)`); }

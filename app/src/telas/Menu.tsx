@@ -39,7 +39,7 @@ export function Menu({ apps, abrirApp, fechar, leve, alternarLeve, cheia, altern
           <nav aria-label="Menu" className="rolagem min-h-0 flex-1 space-y-2 overflow-y-auto">
             {grupo("Configurações", apps.filter((a) => a.id === "ajustes").map((a) => [a.rotulo, <button key={a.id} type="button" aria-label={a.rotulo} onClick={() => abrirApp(a.id)} className={item}><span className="flex items-center gap-3"><IconeApp id={a.id} tam={20} />{a.rotulo}</span><span aria-hidden className="text-suave">›</span></button>]))}
             {grupo("Personalização", [acao("Estúdio", () => abrirEstudio("temas")), acao("Ilha e Pixo", () => abrirEstudio("pixo")), acao("Barra de baixo", () => abrirEstudio("barra")), acao("Cenas", () => abrirEstudio("cenas")), acao("Usar a tela inteira", alternarCheia, chave(cheia), cheia)])}
-            {grupo("Outras ferramentas", [acao("Modo leve", alternarLeve, chave(leve), leve), acao("Desempenho", () => abrirEstudio("desempenho")), acao("Como o DeepNux funciona", () => setExtra("tour")), acao("O que há de novo", () => setExtra("novidades")), acao("Enviar feedback", () => setExtra("feedback"))])}
+            {grupo("Outras ferramentas", [acao("Modo leve", alternarLeve, chave(leve), leve), acao("Desempenho", () => abrirEstudio("desempenho")), acao("Como o DeepNux funciona", () => setExtra("tour")), acao("O que há de novo", () => setExtra("novidades")), acao("Enviar feedback ou reportar um erro", () => setExtra("feedback"))])}
           </nav>
           <p className="truncate border-t border-borda px-1 pt-2 text-xs text-suave" title={usuario}>{usuario}</p>
         </div>

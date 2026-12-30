@@ -2,28 +2,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { appPedido, ATUALIZAR_NO_LINUX, linhaDoTerminal, situacao } from "../src/ilha.ts";
+import { appPedido, ATUALIZAR_NO_LINUX, linhaDoTerminal, resumirBuilds, situacao } from "../src/ilha.ts";
 
-const b = (x = {}) => ({ quebrados: [], rodando: [], semDados: 0, total: 3, ...x });
+const b = (x = {}) => ({ quebrados: [], rodando: [], total: 3, ...x });
 
 test("situação nunca diz tudo certo sem leitura", () => {
-  assert.equal(situacao(null, false).humor, "dormindo");
-  assert.equal(situacao(null, true).humor, "dormindo");
-  assert.equal(situacao(b({ quebrados: ["Vynx"], rodando: ["Vortex"] }), true).humor, "falhou");
-  assert.equal(situacao(b({ semDados: 1 }), true).titulo, "Leitura incompleta");
-  assert.equal(situacao(b(), true).titulo, "Tudo certo");
+  assert.equal(situacao(null).humor, "dormindo");
+  assert.equal(situacao(null, "Sem conexão com o servidor.").detalhe, "Sem conexão com o servidor.");
+  assert.equal(situacao(b({ quebrados: ["DeepNux"], rodando: ["RoyalHub"] })).humor, "falhou");
+  assert.equal(situacao(b({ total: 0 })).titulo, "Leitura incompleta");
+  assert.equal(situacao(b(), "Sem conexão com o servidor.").titulo, "Leitura incompleta", "leitura velha não vira tudo certo");
+  assert.equal(situacao(b({ rodando: ["Marvin"] }), "Sem conexão").humor, "rodando");
+  assert.equal(situacao(b()).titulo, "Tudo certo");
 });
 
-test("leitura incompleta diz quais apps não responderam; sem nenhuma resposta, fala do token", () => {
-  const um = situacao(b({ semDados: 1, semResposta: ["Brazzuca"] }), true);
-  assert.equal(um.titulo, "Leitura incompleta");
-  assert.match(um.detalhe, /Brazzuca/);
-  const todos = situacao(b({ semDados: 3, total: 3, semResposta: ["A", "B", "C"] }), true);
-  assert.equal(todos.titulo, "GitHub sem resposta");
-  assert.match(todos.detalhe, /token/);
-  assert.equal(situacao(b({ total: 0 }), true).titulo, "Leitura incompleta");
-  // build quebrado ou rodando continua à frente do aviso de leitura
-  assert.equal(situacao(b({ semDados: 1, semResposta: ["X"], rodando: ["Y"] }), true).humor, "rodando");
+test("o resumo da ilha sai dos builds do servidor", () => {
+  assert.deepEqual(resumirBuilds([{ nome: "Wittly", estado: "falhou" }, { nome: "Marvin", estado: "rodando" }, { nome: "15 Browser", estado: "ok" }]), { quebrados: ["Wittly"], rodando: ["Marvin"], total: 3 });
 });
 
 test("pedido ao Claude não deixa o shell interpretar nada", () => {

@@ -1,6 +1,6 @@
 // Janelas do DeepNux (lógica pura, testada em teste/janelas.test.mjs): abrir, focar, mover, minimizar, maximizar, fechar.
 // As janelas ficam sempre dentro da área de trabalho; a ordem de empilhamento é a posição em `z` (1..n).
-export type IdApp = "inicio" | "laboratorio" | "terminal" | "android" | "painel" | "arquivos" | "documentos" | "vindex" | "velox" | "estudio" | "ajustes" | "claude" | "entrada";
+export type IdApp = "inicio" | "laboratorio" | "terminal" | "android" | "painel" | "arquivos" | "documentos" | "vindex" | "velox" | "estudio" | "ajustes" | "claude" | "entrada" | "projetos" | "muse" | "meusapps";
 export interface Janela { id: IdApp; x: number; y: number; w: number; h: number; z: number; min: boolean; max: boolean }
 export interface Area { w: number; h: number }
 
@@ -19,10 +19,15 @@ export const TAMANHO: Record<IdApp, { w: number; h: number }> = {
   ajustes: { w: 640, h: 560 },
   claude: { w: 1100, h: 680 },
   entrada: { w: 640, h: 560 },
+  projetos: { w: 860, h: 580 },
+  meusapps: { w: 920, h: 560 },
+  muse: { w: 560, h: 420 }, // não vira janela: abre no navegador do computador
 };
 /** Largura (px) abaixo da qual as janelas viram tela cheia, uma por vez. */
 export const LARGURA_MINIMA_PARA_JANELAS = 900;
 export const ALTURA_DA_BARRA_DA_JANELA = 40;
+/** Menor tamanho a que dá para puxar uma janela. */
+export const MENOR_JANELA = { w: 340, h: 240 };
 
 const limitar = (v: number, min: number, max: number): number => Math.max(min, Math.min(v, Math.max(min, max)));
 
@@ -44,9 +49,9 @@ export function focar(lista: Janela[], id: IdApp): Janela[] {
 }
 
 /** Abre a janela (em cascata) ou, se já existe, traz para a frente. */
-export function abrir(lista: Janela[], id: IdApp, area: Area): Janela[] {
+export function abrir(lista: Janela[], id: IdApp, area: Area, guardado?: { w: number; h: number }): Janela[] {
   if (lista.some((j) => j.id === id)) return focar(lista, id);
-  const t = TAMANHO[id];
+  const t = guardado ?? TAMANHO[id];
   const w = Math.min(t.w, area.w), h = Math.min(t.h, area.h);
   const n = lista.length % 6;
   const x = limitar(40 + n * 32, 0, area.w - w), y = limitar(24 + n * 28, 0, area.h - h);
@@ -68,6 +73,19 @@ export function alternarMaximizada(lista: Janela[], id: IdApp): Janela[] {
 /** Move a janela, mantendo a barra de título sempre dentro da área (dá para pegar de novo). */
 export function mover(lista: Janela[], id: IdApp, x: number, y: number, area: Area): Janela[] {
   return lista.map((j) => (j.id === id ? { ...j, x: limitar(x, 0, area.w - j.w), y: limitar(y, 0, area.h - ALTURA_DA_BARRA_DA_JANELA) } : j));
+}
+
+/** Puxar o canto: cresce até a borda da área e nunca fica pequena demais para usar. */
+export function redimensionar(lista: Janela[], id: IdApp, w: number, h: number, area: Area): Janela[] {
+  return lista.map((j) => (j.id === id && !j.max ? { ...j, w: limitar(w, Math.min(MENOR_JANELA.w, area.w - j.x), area.w - j.x), h: limitar(h, Math.min(MENOR_JANELA.h, area.h - j.y), area.h - j.y) } : j));
+}
+
+/** Tamanhos que a pessoa deixou em cada janela; valor estranho é ignorado. */
+export function lerTamanhos(texto: string | null): Partial<Record<IdApp, { w: number; h: number }>> {
+  try {
+    const d = JSON.parse(texto ?? "") as Record<string, { w?: unknown; h?: unknown } | null>;
+    return Object.fromEntries((Object.keys(TAMANHO) as IdApp[]).flatMap((id) => { const t = d?.[id]; return t && Number(t.w) >= MENOR_JANELA.w && Number(t.h) >= MENOR_JANELA.h && Number(t.w) < 10_000 && Number(t.h) < 10_000 ? [[id, { w: Number(t.w), h: Number(t.h) }]] : []; }));
+  } catch { return {}; }
 }
 
 /** A área mudou (a janela do Windows foi redimensionada): encolhe e reposiciona o que não cabe mais. */

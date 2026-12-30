@@ -5,15 +5,15 @@
 Espaço seguro para desenvolvedores no Windows: laboratório Linux descartável (WSL2), emuladores de Android, Painel Dev com GitHub.
 
 ## Onde fica cada coisa
-- `desktop/src-tauri/src/`: `main.rs`, `android.rs` (emulador oficial), `ldplayer.rs`, `terminal.rs`, `metricas.rs`, `atualizar.rs`. `app/src/telas/`: Laboratório, Android, Painel Dev, Arquivos, Ajustes.
+- `desktop/src-tauri/src/`: `main.rs`, `android.rs` (emulador oficial), `ldplayer.rs`, `terminal.rs`, `metricas.rs`, `projetos.rs` (cópias dos projetos), `apps.rs` (Meus apps), `atualizar.rs`. `app/src/telas/`: Início (a mesa), Projetos, Meus apps, Terminal, Laboratório, Android, Painel Dev, Arquivos, Ajustes.
 - Só mexe em distribuições `vynx-lab-*`. O token do GitHub fica só no aparelho.
 - Fluxo `app.yml`: verifica, testa o Rust, gera `VynxSetup.exe` e publica `1.N`.
 - Atualização por dentro: só da release oficial (`deepnux`, aceitando o nome antigo `vynx` na transição), com SHA-256 obrigatório e reconferido antes de instalar, em pasta temporária imprevisível; no Linux o comando da ilha confere o SHA-256 publicado antes do `sudo apt install`.
 
 ## Padrão da suíte (vale para este app)
 - `novidades.ts` / `Novidades.kt`: tela "O que há de novo"; `apresentacao.ts`: tour e termos (`VERSAO_DOS_TERMOS`).
-- `teste/` (lógica) e `teste/seguranca.test.mjs` (segurança; se falha, a publicação para); `teste-visual/` (7 tamanhos).
-- `FeedbackDoApp`: "Enviar feedback / Reportar erro" abre a página do servidor.
+- `teste/` (lógica) e `teste/seguranca.test.mjs` (segurança; se falha, a publicação para); `teste-visual/` (9 tamanhos).
+- `FeedbackDoApp`: "Enviar feedback ou reportar um erro" abre a página do servidor.
 - Atualização por dentro: o app pergunta ao servidor `/atualizacao`, que olha as publicações (tags) deste repositório.
 - A chave de assinatura dos APKs não está aqui: o fluxo pede ao servidor (`REPOS_PERMITIDOS`).
 
@@ -28,6 +28,8 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-30 | Visual novo: logo único em vetor, mesa com conversa, projetos, builds e celular, ícones no "D" com uma cor por app, 7 cores e 5 papéis de parede, janelas que mudam de tamanho. Janelas carregam só quando abrem (menos peso ao ligar) | `app/src/telas/Casca.tsx`, `Inicio.tsx`, `PapelDeParede.tsx`, `icones.tsx`, `aparencia.ts`, `app/src/marca/`, `desktop/app-icon.png` |
+| 2026-12-30 | Projetos e builds vêm do servidor do Painel Dev com o Vetorial ID (só os dados, nunca o token); no Linux: baixar, atualizar e enviar projeto, Meus apps, terminal com abas; atalho do Muse no navegador. Termos na versão 8 | `app/src/nuvem.ts`, `forge.ts`, `copias.ts`, `meusapps.ts`, `telas/Projetos.tsx`, `MeusApps.tsx`, `Terminal.tsx`, `desktop/src-tauri/src/projetos.rs`, `apps.rs`, `terminal.rs` |
 | 2026-12-16 | Painel Dev abre o painel oficial (`telas/PainelOficial.tsx`, `painelOficial.ts`); builds do computador viram a aba Builds e testes; aviso de versão nova no Linux (`atualizacao.ts`). | repositórios `vynx` e `vetorial-dev-center` |
 | 2026-12-14 | Token do GitHub só do próprio dono: o app não pede mais o token ao servidor ao entrar (o servidor deixou de entregar). Painel Dev ensina a criar um token fine-grained só leitura e, se o GitHub recusar o token guardado, volta para a tela de conectar. Termos v7 | `app/src/conta.ts`, `app/src/telas/PainelDev.tsx`, `app/src/apresentacao.ts`, `app/src/novidades.ts` |
 | 2026-12-14 | Pixo da ilha em vetor (`PixoAnimado`, SVG com animação CSS) no lugar dos quadros PNG e da esfera da Mayvis: ok pisca; rodando varre com os olhos, pulsa a antena e tem a faísca girando; falhou balança a cabeça com antena vermelha; dormindo fecha os olhos e solta Zzz. Brilho da borda continua; parado com movimento reduzido | `app/src/telas/Ilha.tsx`, `PixoAnimado.tsx`, `PixoAnimado.css` |

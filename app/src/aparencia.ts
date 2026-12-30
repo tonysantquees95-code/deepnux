@@ -5,15 +5,18 @@ export const CENAS = [{ id: "tudo", rotulo: "Tudo" }, { id: "programar", rotulo:
 export type Cena = (typeof CENAS)[number]["id"];
 
 export const TEMAS = {
-  deepnux: { rotulo: "DeepNux", neon: "#29d8ff", magenta: "#3b82f6", claro: "#0369a1", ceu: ["#13233a", "#08384a"] },
-  floresta: { rotulo: "Floresta", neon: "#3fd9a4", magenta: "#7fd0ff", claro: "#047857", ceu: ["#0f2e26", "#0a3a3a"] },
-  meianoite: { rotulo: "Meia-noite", neon: "#8b95ff", magenta: "#c9d2ff", claro: "#4338ca", ceu: ["#1a1c40", "#252a55"] },
-  brasa: { rotulo: "Brasa", neon: "#ff8a5e", magenta: "#ffc46b", claro: "#b93a0c", ceu: ["#34170f", "#3a2a0a"] },
+  deepnux: { rotulo: "DeepNux", neon: "#29d8ff", magenta: "#3b82f6", claro: "#04607d", ceu: ["#1b4560", "#0a1b2a"] },
+  floresta: { rotulo: "Floresta", neon: "#4fe3ab", magenta: "#7fd0ff", claro: "#05704a", ceu: ["#164a3a", "#0a2219"] },
+  meianoite: { rotulo: "Meia-noite", neon: "#9aa3ff", magenta: "#c9d2ff", claro: "#4338ca", ceu: ["#2c2f6b", "#12132f"] },
+  brasa: { rotulo: "Brasa", neon: "#ff9166", magenta: "#ffc46b", claro: "#b03a10", ceu: ["#5a2617", "#210e0a"] },
+  vinho: { rotulo: "Vinho", neon: "#ff7fa8", magenta: "#ffb3c9", claro: "#a81a50", ceu: ["#521a33", "#200a14"] },
+  cobre: { rotulo: "Cobre", neon: "#f0b45f", magenta: "#ffd9a0", claro: "#8a5204", ceu: ["#4a3417", "#1d140a"] },
+  aco: { rotulo: "Aço", neon: "#c3d2e2", magenta: "#8fb0d0", claro: "#33475b", ceu: ["#34424f", "#141b22"] },
 } as const;
 export type Tema = keyof typeof TEMAS;
 
 const ESCOLHAS = {
-  modo: ["escuro", "claro"], papel: ["banner", "liso"], cantos: ["retos", "padrao", "redondos"],
+  modo: ["escuro", "claro"], papel: ["nucleo", "camadas", "colmeia", "horizonte", "liso"], cantos: ["retos", "padrao", "redondos"],
   barra: ["solida", "vidro"], icones: ["pequenos", "medios", "grandes"], pixo: ["completo", "compacto"],
 } as const;
 type Escolhas = { -readonly [K in keyof typeof ESCOLHAS]: (typeof ESCOLHAS)[K][number] };
@@ -26,24 +29,27 @@ export interface Aparencia extends Escolhas {
   nomes: boolean;
   pixoAnimado: boolean;
   leve: boolean;
+  /** 2 = já recebeu os apps novos da barra (Projetos, Muse, Meus apps, Estúdio e Ajustes) */
+  versao: 2;
 }
 
-const FORA_DA_BARRA: IdApp[] = ["ajustes", "estudio"];
 const FAVS: Record<Cena, IdApp[]> = {
-  tudo: ["inicio", "claude", "entrada", "laboratorio", "terminal", "android", "arquivos", "painel", "documentos", "vindex", "velox"],
-  programar: ["inicio", "claude", "entrada", "laboratorio", "terminal", "arquivos", "painel", "velox"],
-  testar: ["android", "painel", "arquivos", "terminal"],
-  foco: ["terminal", "documentos"],
+  tudo: ["inicio", "projetos", "claude", "muse", "terminal", "meusapps", "laboratorio", "android", "arquivos", "painel", "entrada", "documentos", "vindex", "velox", "estudio", "ajustes"],
+  programar: ["inicio", "projetos", "claude", "muse", "terminal", "laboratorio", "arquivos", "painel", "estudio", "ajustes"],
+  testar: ["inicio", "terminal", "meusapps", "laboratorio", "android", "arquivos", "painel", "ajustes"],
+  foco: ["inicio", "projetos", "terminal", "documentos", "ajustes"],
 };
+/** Chegaram à barra na versão 2: quem já tinha a barra arrumada recebe estes, sem perder o que escolheu. */
+const NOVOS: IdApp[] = ["inicio", "projetos", "muse", "meusapps", "estudio", "ajustes"];
 
 export const PADRAO: Aparencia = {
   cena: "tudo", temas: { tudo: "deepnux", programar: "deepnux", testar: "floresta", foco: "meianoite" }, favs: FAVS,
-  modo: "escuro", papel: "banner", cantos: "padrao", barra: "vidro", icones: "medios", pixo: "completo",
-  nomes: false, pixoAnimado: true, leve: false,
+  modo: "escuro", papel: "nucleo", cantos: "padrao", barra: "vidro", icones: "medios", pixo: "completo",
+  nomes: false, pixoAnimado: true, leve: false, versao: 2,
 };
 
-/** Lê o que estava guardado; qualquer valor estranho volta ao padrão. */
-export function ler(texto: string | null, leveAntigo = false): Aparencia {
+/** Lê o que estava guardado; qualquer valor estranho volta ao padrão. Em computador fraco a barra começa sólida (o vidro pesa na placa de vídeo). */
+export function ler(texto: string | null, leveAntigo = false, fraco = false): Aparencia {
   let g: Record<string, unknown> = {};
   try { const x: unknown = JSON.parse(texto ?? ""); if (x && typeof x === "object") g = x as Record<string, unknown>; } catch { /* nada guardado */ }
   const um = <T>(v: unknown, lista: readonly T[], padrao: T): T => (lista.includes(v as T) ? (v as T) : padrao);
@@ -54,19 +60,18 @@ export function ler(texto: string | null, leveAntigo = false): Aparencia {
   return {
     cena: um(g.cena, ids, PADRAO.cena),
     temas: Object.fromEntries(ids.map((c) => [c, um(obj(g.temas)[c], temas, PADRAO.temas[c])])) as Record<Cena, Tema>,
-    favs: Object.fromEntries(ids.map((c) => { const l = obj(g.favs)[c]; return [c, Array.isArray(l) ? FAVS.tudo.filter((a) => l.includes(a)) : FAVS[c]]; })) as Record<Cena, IdApp[]>,
+    favs: Object.fromEntries(ids.map((c) => { const l = obj(g.favs)[c]; const velho = g.versao !== 2; return [c, Array.isArray(l) ? FAVS.tudo.filter((a) => l.includes(a) || (velho && NOVOS.includes(a) && FAVS[c].includes(a))) : FAVS[c]]; })) as Record<Cena, IdApp[]>,
     ...(Object.fromEntries(Object.entries(ESCOLHAS).map(([k, l]) => [k, um(g[k], l as readonly string[], PADRAO[k as keyof Escolhas])])) as Escolhas),
-    nomes: sim(g.nomes, PADRAO.nomes), pixoAnimado: sim(g.pixoAnimado, PADRAO.pixoAnimado), leve: sim(g.leve, leveAntigo),
+    nomes: sim(g.nomes, PADRAO.nomes), pixoAnimado: sim(g.pixoAnimado, PADRAO.pixoAnimado), leve: sim(g.leve, leveAntigo), versao: 2,
+    ...(fraco && g.barra === undefined ? { barra: "solida" as const } : {}),
   };
 }
 
 /** Apps da barra: os da cena (que existem neste sistema) e, no fim, os abertos que não estão nela. */
 export function naBarra(a: Aparencia, existentes: readonly IdApp[], abertos: readonly IdApp[]): IdApp[] {
   const fixos = a.favs[a.cena].filter((id) => existentes.includes(id));
-  return [...fixos, ...existentes.filter((id) => !fixos.includes(id) && abertos.includes(id) && !FORA_DA_BARRA.includes(id))];
+  return [...fixos, ...existentes.filter((id) => !fixos.includes(id) && abertos.includes(id))];
 }
-/** Atalhos da mesa: em "Tudo" são todos os apps; nas outras cenas, só os da cena. */
-export const naMesa = (a: Aparencia, existentes: readonly IdApp[]): IdApp[] => (a.cena === "tudo" ? [...existentes] : a.favs[a.cena].filter((id) => existentes.includes(id)));
 /** Marca ou desmarca um app na barra da cena atual (a ordem é sempre a mesma). */
 export function alternarFav(a: Aparencia, id: IdApp): Aparencia {
   const l = a.favs[a.cena];
@@ -75,7 +80,7 @@ export function alternarFav(a: Aparencia, id: IdApp): Aparencia {
 }
 
 const RAIOS: Record<Aparencia["cantos"], string[] | null> = { retos: ["0.2rem", "0.25rem", "0.375rem", "0.5rem"], padrao: null, redondos: ["0.75rem", "1.1rem", "1.5rem", "2rem"] };
-const CLARO = { fundo: "#eef2f7", painel: "#ffffff", borda: "#c5d0de", texto: "#0f172a", suave: "#4a5872", ok: "#047857", aviso: "#a14d06", erro: "#be123c" };
+const CLARO = { fundo: "#dfe7ef", painel: "#ffffff", painel2: "#e9eff5", borda: "#c3cfdc", texto: "#121c28", suave: "#4b5c70", ok: "#077a50", aviso: "#935400", erro: "#be123c" };
 
 /** Variáveis CSS que mudam; null = voltar ao valor do index.css. */
 export function variaveis(a: Aparencia): Record<string, string | null> {
@@ -85,8 +90,9 @@ export function variaveis(a: Aparencia): Record<string, string | null> {
   return {
     "--color-neon": claro ? t.claro : t.neon,
     "--color-magenta": claro ? t.claro : t.magenta,
-    "--ceu-1": claro ? `color-mix(in srgb, ${t.neon} 22%, ${CLARO.fundo})` : t.ceu[0],
-    "--ceu-2": claro ? `color-mix(in srgb, ${t.magenta} 20%, ${CLARO.fundo})` : t.ceu[1],
+    "--ceu-1": claro ? `color-mix(in srgb, ${t.neon} 24%, ${CLARO.fundo})` : t.ceu[0],
+    "--ceu-2": claro ? CLARO.fundo : t.ceu[1],
+    "--papel-traco": claro ? "#ffffff" : t.neon,
     ...Object.fromEntries(Object.entries(CLARO).map(([k, v]) => [`--color-${k}`, claro ? v : null])),
     ...Object.fromEntries(["lg", "xl", "2xl", "3xl"].map((k, i) => [`--radius-${k}`, r ? r[i]! : null])),
   };

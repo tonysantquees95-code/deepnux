@@ -1,24 +1,22 @@
 // Ilha do Pixo (lógica pura, testada em teste/ilha.test.mjs): o que a pílula mostra e o que vai para o terminal.
 export type Humor = "ok" | "rodando" | "falhou" | "dormindo";
 export type Modo = "claude" | "digitar";
-/** `semResposta` = nomes dos apps que o GitHub não respondeu nem agora nem em leituras anteriores (falha passageira não conta). */
-export interface Builds { quebrados: string[]; rodando: string[]; semDados: number; total: number; semResposta?: string[] }
+export interface Builds { quebrados: string[]; rodando: string[]; total: number }
 export interface Situacao { humor: Humor; titulo: string; detalhe: string }
 
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
 
-/** null = GitHub não conectado ou ainda não lido. Nunca diz "tudo certo" com app sem leitura. */
-export function situacao(b: Builds | null, temToken: boolean): Situacao {
-  if (!temToken) return { humor: "dormindo", titulo: "Pixo", detalhe: "Conecte o GitHub no Painel Dev para eu avisar dos builds." };
+/** Os builds que o servidor do Painel Dev leu viram um resumo com os nomes dos apps. */
+export const resumirBuilds = (l: readonly { nome: string; estado: string }[]): Builds => ({ quebrados: l.filter((b) => b.estado === "falhou").map((b) => b.nome), rodando: l.filter((b) => b.estado === "rodando").map((b) => b.nome), total: l.length });
+
+/** null = ainda não lido; com `erro`, a leitura falhou. Nunca diz "tudo certo" sem ter lido. */
+export function situacao(b: Builds | null, erro = ""): Situacao {
+  if (!b && erro) return { humor: "dormindo", titulo: "Sem notícias dos builds", detalhe: erro };
   if (!b) return { humor: "dormindo", titulo: "Lendo builds", detalhe: "Buscando notícias no GitHub." };
   if (b.quebrados.length) return { humor: "falhou", titulo: n(b.quebrados.length, "build falhou", "builds falharam"), detalhe: b.quebrados.join(", ") };
   if (b.rodando.length) return { humor: "rodando", titulo: n(b.rodando.length, "build rodando", "builds rodando"), detalhe: b.rodando.join(", ") };
-  if (!b.total) return { humor: "dormindo", titulo: "Leitura incompleta", detalhe: "Não há apps para ler no Painel Dev." };
-  if (b.semDados) {
-    if (b.semDados >= b.total) return { humor: "dormindo", titulo: "GitHub sem resposta", detalhe: "Nenhum app respondeu. Confira a internet e o token no Painel Dev." };
-    const nomes = (b.semResposta ?? []).slice(0, 3).join(", ");
-    return { humor: "dormindo", titulo: "Leitura incompleta", detalhe: nomes ? `Sem resposta: ${nomes}${b.semDados > 3 ? "…" : ""}. O token precisa enxergar esses repositórios.` : n(b.semDados, "app sem resposta", "apps sem resposta") };
-  }
+  if (!b.total) return { humor: "dormindo", titulo: "Leitura incompleta", detalhe: "Nenhum build recente no GitHub." };
+  if (erro) return { humor: "dormindo", titulo: "Leitura incompleta", detalhe: erro };
   return { humor: "ok", titulo: "Tudo certo", detalhe: "Nada falhou nem está rodando." };
 }
 

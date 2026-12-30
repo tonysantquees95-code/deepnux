@@ -25,7 +25,7 @@ pub fn plugin_valido(p: &str) -> bool {
     p.len() <= 120 && !p.starts_with('-') && p.matches('@').count() == 1 && p.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | '@'))
 }
 
-fn casa() -> Result<PathBuf, String> {
+pub fn casa() -> Result<PathBuf, String> {
     if !cfg!(target_os = "linux") { return Err("O Claude ao vivo funciona só no Linux".into()); }
     let status = std::fs::read_to_string("/proc/self/status").map_err(|e| e.to_string())?;
     if crate::terminal::eh_root(&status) { return Err("Abra o DeepNux com o seu usuário comum, nunca como administrador.".into()); }

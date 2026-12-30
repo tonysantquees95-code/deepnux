@@ -4,11 +4,14 @@ import { listen } from "@tauri-apps/api/event";
 import { claudeDeDemonstracao } from "./claudeDemo";
 import { PREFIXO, type EstadoWsl } from "./laboratorio";
 import type { Metricas } from "./metricas";
+import type { Copia } from "./forge";
 import type { EstadoLd, EstadoAndroid, ProgressoAndroid, PerfilId } from "./android";
 
 export const ehTauri = (): boolean => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 export interface EstadoAtualizacao { ativo: boolean; baixado: number; total: number; pronto: boolean; erro: string | null }
+
+export interface Mudancas { ramo: string; arquivos: string[]; segredos: string[]; a_enviar: number }
 
 export interface Ponte {
   estadoWsl(): Promise<EstadoWsl>;
@@ -30,11 +33,22 @@ export interface Ponte {
   importarOuvir(aoLinha: (linha: string) => void): Promise<() => void>;
   abrirLink(url: string): Promise<void>;
   // Terminal do laboratório (dentro de uma janela do DeepNux)
-  terminalAbrir(nome: string, colunas: number, linhas: number): Promise<void>;
-  terminalEscrever(dados: string): Promise<void>;
-  terminalFechar(): Promise<void>;
-  /** Recebe a saída do terminal; devolve a função que para de ouvir. */
-  terminalOuvir(aoSaida: (bytes: Uint8Array) => void, aoFim: () => void): Promise<() => void>;
+  /** `aba` identifica a sessão (nunca se repete); `projeto` é a pasta em ~/vetorial onde ela começa (só Linux, "" = a própria). */
+  terminalAbrir(aba: number, nome: string, projeto: string, colunas: number, linhas: number): Promise<void>;
+  terminalEscrever(aba: number, dados: string): Promise<void>;
+  terminalTamanho(aba: number, colunas: number, linhas: number): Promise<void>;
+  terminalFechar(aba: number): Promise<void>;
+  /** Recebe a saída de todas as abas; devolve a função que para de ouvir. */
+  terminalOuvir(aoSaida: (aba: number, bytes: Uint8Array) => void, aoFim: (aba: number) => void): Promise<() => void>;
+  // Projetos do GitHub: as cópias em ~/vetorial (só Linux)
+  projetosCopias(): Promise<Copia[]>;
+  projetoBaixar(completo: string, token: string): Promise<Copia>;
+  projetoAtualizar(pasta: string, token: string): Promise<Copia>;
+  projetoMudancas(pasta: string): Promise<Mudancas>;
+  projetoEnviar(pasta: string, recado: string, ramo: string): Promise<Copia>;
+  // Meus apps (só Linux): [pacote, versão] dos instalados
+  appsInstalados(): Promise<[string, string][]>;
+  appAbrir(pacote: string): Promise<void>;
   // Claude ao vivo (só Linux)
   claudeProjetos(): Promise<string[]>;
   claudeAbrir(vez: number, projeto: string, modo: string, modelo: string, retomar: string | null, equipe: boolean): Promise<void>;
@@ -90,9 +104,17 @@ const real: Ponte = {
   pastaAbrir: (nome) => invoke("pasta_abrir", { nome }),
   abrirLink: (url) => invoke("abrir_link", { url }),
   importarOuvir: async (aoLinha) => await listen<string>("importar-linha", (e) => aoLinha(String(e.payload))),
-  terminalAbrir: (nome, colunas, linhas) => invoke("terminal_abrir", { nome, colunas, linhas }),
-  terminalEscrever: (dados) => invoke("terminal_escrever", { dados }),
-  terminalFechar: () => invoke("terminal_fechar"),
+  terminalAbrir: (aba, nome, projeto, colunas, linhas) => invoke("terminal_abrir", { aba, nome, projeto, colunas, linhas }),
+  terminalEscrever: (aba, dados) => invoke("terminal_escrever", { aba, dados }),
+  terminalTamanho: (aba, colunas, linhas) => invoke("terminal_tamanho", { aba, colunas, linhas }),
+  terminalFechar: (aba) => invoke("terminal_fechar", { aba }),
+  projetosCopias: () => invoke("projetos_copias"),
+  projetoBaixar: (completo, token) => invoke("projeto_baixar", { completo, token }),
+  projetoAtualizar: (pasta, token) => invoke("projeto_atualizar", { pasta, token }),
+  projetoMudancas: (pasta) => invoke("projeto_mudancas", { pasta }),
+  projetoEnviar: (pasta, recado, ramo) => invoke("projeto_enviar", { pasta, recado, ramo }),
+  appsInstalados: () => invoke("apps_instalados"),
+  appAbrir: (pacote) => invoke("app_abrir", { pacote }),
   claudeProjetos: () => invoke("claude_projetos"),
   claudeAbrir: (vez, projeto, modo, modelo, retomar, equipe) => invoke("claude_abrir", { vez, projeto, modo, modelo, retomar, equipe }),
   claudeEnviar: (linha) => invoke("claude_enviar", { linha }),
@@ -112,8 +134,8 @@ const real: Ponte = {
   tradutorEstado: () => invoke("tradutor_estado"),
   traduzir: (texto) => invoke("traduzir", { texto }),
   terminalOuvir: async (aoSaida, aoFim) => {
-    const a = await listen<number[]>("terminal-saida", (e) => aoSaida(new Uint8Array(e.payload)));
-    const b = await listen("terminal-fim", () => aoFim());
+    const a = await listen<[number, number[]]>("terminal-saida", (e) => aoSaida(e.payload[0], new Uint8Array(e.payload[1])));
+    const b = await listen<number>("terminal-fim", (e) => aoFim(e.payload));
     return () => { a(); b(); };
   },
   atualizarBaixar: (url, tamanho, sha256) => invoke("atualizar_baixar", { url, tamanho, sha256 }),
@@ -146,7 +168,11 @@ function demo(): Ponte {
   // LDPlayer simulado: localStorage "vynx.demo.ld" = {instalado, instancia, ligada, pronta}
   let ld: EstadoLd = { instalado: false, caminho: null, instancia: false, ligada: false, pronta: false };
   try { const d = JSON.parse(localStorage.getItem("vynx.demo.ld") ?? "null"); if (d) ld = { ...ld, instalado: d.instalado === true, caminho: d.instalado === true ? "C:\\LDPlayer\\LDPlayer9\\ldconsole.exe" : null, instancia: d.instancia === true, ligada: d.ligada === true, pronta: d.pronta === true }; } catch { /* usa o padrão */ }
-  const ouvintes: { saida?: (b: Uint8Array) => void; fim?: () => void; importar?: (l: string) => void } = {};
+  const ouvintes: { saida?: (aba: number, b: Uint8Array) => void; fim?: (aba: number) => void; importar?: (l: string) => void } = {};
+  // cópias simuladas: localStorage "vynx.demo.copias" = lista no formato de Copia
+  let copias: Copia[] = [];
+  try { copias = JSON.parse(localStorage.getItem("vynx.demo.copias") ?? "[]"); } catch { /* nenhuma */ }
+  const mudarCopia = (c: Copia): Copia => { copias = [...copias.filter((x) => x.pasta !== c.pasta), c]; return { ...c }; };
   const txt = (t: string) => new TextEncoder().encode(t);
   let au: EstadoAtualizacao = { ativo: false, baixado: 0, total: 0, pronto: false, erro: null };
   let prog: ProgressoAndroid = { ativo: false, tarefa: "", etapa: "", detalhe: "", erro: null, concluida: false };
@@ -196,10 +222,18 @@ function demo(): Ponte {
     entradaAbrir: async (nome) => !/\.(sh|desktop)$/i.test(nome),
     abrirLink: async (url) => { window.open(url, "_blank", "noopener"); },
     ...claudeDeDemonstracao(),
-    terminalAbrir: async (nome) => { ouvintes.saida = ouvintes.saida ?? (() => {}); setTimeout(() => ouvintes.saida?.(txt(nome === "local" ? "Terminal de demonstração.\r\nvoce@computador:~$ " : `Terminal de demonstração do laboratório ${nome}.\r\nNo Windows isto é o Linux de verdade.\r\nroot@${nome}:~# `)), 50); },
-    terminalEscrever: async (dados) => { ouvintes.saida?.(txt(dados.replace(/\r/g, "\r\n"))); },
-    terminalFechar: async () => { ouvintes.fim?.(); },
+    terminalAbrir: async (aba, nome, projeto) => { const pasta = projeto ? `~/vetorial/${projeto}` : "~/vetorial"; setTimeout(() => ouvintes.saida?.(aba, txt(nome === "local" ? `Terminal de demonstração.\r\nvoce@computador:${pasta}$ ` : `Terminal de demonstração do laboratório ${nome}.\r\nNo Windows isto é o Linux de verdade.\r\nroot@${nome}:~# `)), 50); },
+    terminalEscrever: async (aba, dados) => { ouvintes.saida?.(aba, txt(dados.replace(/\r/g, "\r\n"))); },
+    terminalTamanho: async () => { /* só no Linux */ },
+    terminalFechar: async () => { /* nada aberto de verdade */ },
     terminalOuvir: async (aoSaida, aoFim) => { ouvintes.saida = aoSaida; ouvintes.fim = aoFim; return () => { ouvintes.saida = undefined; ouvintes.fim = undefined; }; },
+    projetosCopias: async () => copias.map((c) => ({ ...c })),
+    projetoBaixar: async (completo) => { await espera(1200); return mudarCopia({ pasta: completo.split("/")[1]!, origem: completo, ramo: "main", mudados: 0, a_enviar: 0, atras: 0 }); },
+    projetoAtualizar: async (pasta) => { await espera(400); return mudarCopia({ ...copias.find((c) => c.pasta === pasta)!, atras: 0 }); },
+    projetoMudancas: async (pasta) => ({ ramo: "main", arquivos: ["app/src/telas/Pdf.tsx", "app/src/index.css", "app/teste/pdf.test.mjs"].slice(0, copias.find((c) => c.pasta === pasta)?.mudados ?? 0), segredos: [], a_enviar: 0 }),
+    projetoEnviar: async (pasta) => { await espera(900); return mudarCopia({ ...copias.find((c) => c.pasta === pasta)!, mudados: 0, a_enviar: 0 }); },
+    appsInstalados: async () => { try { return JSON.parse(localStorage.getItem("vynx.demo.apps") ?? "[]"); } catch { return []; } },
+    appAbrir: async () => { /* só no Linux */ },
     atualizarBaixar: async (_u, tamanho) => {
       const total = tamanho || 50_000_000; au = { ativo: true, baixado: 0, total, pronto: false, erro: null };
       const passo = () => { if (au.baixado >= total) { au = { ...au, ativo: false, pronto: true }; return; } au = { ...au, baixado: Math.min(total, au.baixado + total / 5) }; setTimeout(passo, 300); };

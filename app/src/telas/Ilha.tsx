@@ -1,64 +1,36 @@
 // Ilha do Pixo: pílula na barra do topo; ao tocar, abre a caixa para mandar pedidos ao laboratório.
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { appPedido, ATUALIZAR_NO_LINUX, linhaDoTerminal, situacao, umaLinha, type Builds, type Humor, type Modo } from "../ilha";
-import { API_GITHUB, APPS_DO_PAINEL, lerRodadas } from "../github";
-import { estadoDoApp, type ResumoApp } from "../painel";
+import { appPedido, ATUALIZAR_NO_LINUX, linhaDoTerminal, resumirBuilds, situacao, umaLinha, type Humor, type Modo } from "../ilha";
+import { useNuvem } from "../nuvem";
+import { nomeBonito } from "../suite";
 import { laboratorios } from "../laboratorio";
 import { ponte } from "../ponte";
 import { labLigado, mandarAoTerminal, ouvirPixo } from "../pixoBus";
 import type { IdApp } from "../janelas";
 import { NO_LINUX } from "../sistema";
 import { ATALHOS } from "../atalhos";
-import { listar, MUDOU } from "../entrada";
 import { BUILD, haNovaVersao, procurarVersaoNoLinux } from "../atualizacao";
 import { PixoAnimado } from "./PixoAnimado";
 
 const COR: Record<Humor, string> = { ok: "bg-ok", rodando: "bg-aviso", falhou: "bg-erro", dormindo: "bg-suave" };
-const lerToken = (): string => { try { return localStorage.getItem("vynx.github.token") ?? ""; } catch { return ""; } };
-
 function Pixo({ humor, tam, animado }: { humor: Humor; tam: number; animado: boolean }) {
   return <PixoAnimado humor={humor} tam={tam} animado={animado} />;
-}
-
-/** Última leitura boa de cada app: uma falha passageira do GitHub não vira "Leitura incompleta". */
-const ULTIMAS = new Map<string, ResumoApp["rodadas"]>();
-const esperar = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
-
-async function lerApp(app: ResumoApp["app"], token: string): Promise<ResumoApp> {
-  for (let tentativa = 0; tentativa < 2; tentativa++) {
-    try {
-      const r = await fetch(`${API_GITHUB}/repos/${app.repo}/actions/runs?per_page=8`, { headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}` } });
-      if (r.ok) { const rodadas = lerRodadas(await r.json()); ULTIMAS.set(app.id, rodadas); return { app, versao: null, rodadas, erro: false }; }
-      if (r.status === 401 || r.status === 403 || r.status === 404) break; // token sem acesso ou limite do GitHub: repetir não adianta
-    } catch { /* sem rede agora: tenta mais uma vez */ }
-    await esperar(800);
-  }
-  const guardadas = ULTIMAS.get(app.id);
-  return guardadas ? { app, versao: null, rodadas: guardadas, erro: false } : { app, versao: null, rodadas: [], erro: true };
-}
-
-async function lerBuilds(token: string): Promise<Builds> {
-  const rs = await Promise.all(APPS_DO_PAINEL.map((app) => lerApp(app, token)));
-  const com = (e: string) => rs.filter((r) => estadoDoApp(r) === e).map((r) => r.app.nome);
-  const sem = rs.filter((r) => r.erro).map((r) => r.app.nome);
-  return { quebrados: com("falhou"), rodando: com("rodando"), semDados: sem.length, semResposta: sem, total: rs.length };
 }
 
 export function Ilha({ apps, abrirApp, compacta, animado }: { apps: readonly { id: IdApp; rotulo: string }[]; abrirApp: (id: IdApp) => void; compacta: boolean; animado: boolean }) {
   const [atalhos, setAtalhos] = useState(false);
   const [atalho, setAtalho] = useState("");
   const [aberta, setAberta] = useState(false);
-  const [builds, setBuilds] = useState<Builds | null>(null);
-  const [token, setToken] = useState(lerToken);
+  const nuvem = useNuvem();
+  const chegou = nuvem.chegou.length;
   const [lab, setLab] = useState(labLigado);
   const [modo, setModo] = useState<Modo>("claude");
   const [texto, setTexto] = useState("");
   const [resposta, setResposta] = useState("");
   const [versaoNova, setVersaoNova] = useState(0);
   const campo = useRef<HTMLInputElement>(null);
-  const [chegou, setChegou] = useState(0);
-  const base = situacao(builds, !!token);
+  const base = situacao(nuvem.builds && resumirBuilds(nuvem.builds.map((b) => ({ nome: nomeBonito(b.repo), estado: b.estado }))), nuvem.erro);
   // build quebrado continua em primeiro lugar; fora isso o Pixo avisa o que chegou na Caixa de entrada
   const comChegada = chegou && base.humor !== "falhou" ? { ...base, titulo: `Chegou do celular (${chegou})`, detalhe: "Veio do celular. Nada abre sozinho." } : base;
   const s = versaoNova && !chegou && base.humor !== "falhou" ? { ...base, titulo: "DeepNux novo", detalhe: `A versão 1.${versaoNova} saiu. Toque em Atualizar o DeepNux.` } : comChegada;
@@ -70,31 +42,7 @@ export function Ilha({ apps, abrirApp, compacta, animado }: { apps: readonly { i
     const t = window.setInterval(olhar, 3_600_000);
     return () => { vivo = false; window.clearInterval(t); };
   }, []);
-  useEffect(() => {
-    if (!NO_LINUX) return;
-    let vivo = true;
-    const olhar = () => { if (document.visibilityState === "visible") void listar().then((c) => { if (vivo) setChegou(c.itens.length); }).catch(() => { if (vivo) setChegou(0); }); };
-    olhar();
-    const t = window.setInterval(olhar, 60_000);
-    window.addEventListener(MUDOU, olhar);
-    return () => { vivo = false; window.clearInterval(t); window.removeEventListener(MUDOU, olhar); };
-  }, []);
-
   useEffect(() => ouvirPixo(() => setLab(labLigado())), []);
-  useEffect(() => {
-    const t = window.setInterval(() => setToken(lerToken()), 5_000);
-    return () => window.clearInterval(t);
-  }, []);
-  useEffect(() => {
-    setBuilds(null);
-    ULTIMAS.clear();
-    if (!token) return;
-    let vivo = true;
-    const ler = () => { if (document.visibilityState === "visible") void lerBuilds(token).then((b) => { if (vivo) setBuilds(b); }); };
-    ler();
-    const t = window.setInterval(ler, 300_000);
-    return () => { vivo = false; window.clearInterval(t); };
-  }, [token]);
   useEffect(() => {
     if (!aberta) return;
     setResposta("");
@@ -116,7 +64,7 @@ export function Ilha({ apps, abrirApp, compacta, animado }: { apps: readonly { i
       }
       const linha = linhaDoTerminal(texto, modo);
       abrirApp("terminal");
-      await mandarAoTerminal(linha);
+      await mandarAoTerminal(linha, modo === "claude" ? { titulo: "Claude" } : undefined);
       setTexto(""); setAberta(false);
       // o Claude fica aberto no terminal: o próximo texto é continuação da conversa
       if (modo === "claude") setModo("digitar");
@@ -126,7 +74,7 @@ export function Ilha({ apps, abrirApp, compacta, animado }: { apps: readonly { i
   const atualizar = async () => {
     try {
       abrirApp("terminal");
-      await mandarAoTerminal(ATUALIZAR_NO_LINUX);
+      await mandarAoTerminal(ATUALIZAR_NO_LINUX, { titulo: "Atualizar o DeepNux" });
       setAberta(false);
     } catch (x) { setResposta(x instanceof Error ? x.message : String(x)); }
   };
@@ -169,7 +117,7 @@ export function Ilha({ apps, abrirApp, compacta, animado }: { apps: readonly { i
             {NO_LINUX && (
               <div className="flex flex-col gap-1 border-t border-borda pt-3">
                 <button type="button" onClick={() => void atualizar()} className="min-h-11 rounded-xl border border-neon px-4 text-sm font-bold text-texto">Atualizar o DeepNux</button>
-                <span className="text-xs text-suave">Use com o terminal livre, sem o Claude aberto. Digite sua senha se pedir e, ao terminar, feche e abra o app.</span>
+                <span className="text-xs text-suave">Abre uma aba nova no Terminal. Digite a sua senha se pedir e, ao terminar, feche e abra o app.</span>
               </div>
             )}
             <div className="flex flex-col gap-2 border-t border-borda pt-3">

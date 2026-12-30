@@ -8,6 +8,7 @@ import {
 } from "../claude";
 import { mandarAoTerminal } from "../pixoBus";
 import type { IdApp } from "../janelas";
+import { ouvirPedidos, pegarPedido } from "../claudeBus";
 
 const CONVERSAS = "vynx.claude.conversas", PREFS = "vynx.claude.prefs";
 const lerJson = <T,>(chave: string, padrao: T): T => { try { return (JSON.parse(localStorage.getItem(chave) ?? "null") as T) ?? padrao; } catch { return padrao; } };
@@ -155,6 +156,19 @@ export function ClaudeAoVivo({ abrirApp }: { abrirApp: (id: IdApp) => void }) {
     setAtual(c); setEstado(vazio(c.falas, c.sessao));
   };
 
+  // outra tela pediu uma conversa, um projeto ou deixou um texto pronto. No meio de um pedido nada troca.
+  const atenderPedido = useRef(() => {});
+  atenderPedido.current = () => {
+    const p = pegarPedido();
+    if (!p) return;
+    if (p.texto !== undefined) { setTexto(p.texto); campo.current?.focus(); return; }
+    if (estado.rodando) { aviso("O Claude ainda está trabalhando neste pedido. Espere terminar ou toque em Parar para trocar."); return; }
+    if (p.conversa) { const c = conversas.find((x) => x.id === p.conversa); if (c && c.id !== atual.id) trocarConversa(c); return; }
+    if (p.projeto !== undefined && (p.projeto !== atual.projeto || estado.falas.length)) trocarConversa(nova(p.projeto));
+    void ponte.claudeProjetos().then(setProjetos).catch(() => {}); // a cópia pode ter acabado de chegar
+  };
+  useEffect(() => { atenderPedido.current(); return ouvirPedidos(() => atenderPedido.current()); }, []);
+
   const mandar = async (t: string) => {
     if (preparando.current) return;
     preparando.current = true; setErro("");
@@ -211,7 +225,7 @@ export function ClaudeAoVivo({ abrirApp }: { abrirApp: (id: IdApp) => void }) {
     void ponte.tradutorEstado().then(async (pronto) => {
       setTradutor(pronto);
       if (pronto) return;
-      abrirApp("terminal"); await mandarAoTerminal(INSTALAR_TRADUTOR);
+      abrirApp("terminal"); await mandarAoTerminal(INSTALAR_TRADUTOR, { titulo: "Instalar o tradutor" });
     }).catch((x) => setErro(String(x)));
   };
   const ligarPrevia = () => {

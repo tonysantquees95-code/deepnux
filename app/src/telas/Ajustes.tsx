@@ -5,7 +5,7 @@ import { mandarAoTerminal } from "../pixoBus";
 import type { IdApp } from "../janelas";
 import { ponte } from "../ponte";
 import { NO_LINUX } from "../sistema";
-import { guardarToken } from "./PainelDev";
+import { guardarToken, lerToken } from "../token";
 import type { Sessao } from "../conta";
 import { FeedbackDoApp } from "./FeedbackDoApp";
 import { Novidades } from "./Novidades";
@@ -16,9 +16,10 @@ import { AvisoAtualizacao, type MotorDeAtualizacao } from "../vetorial-kit/react
 type Janela = null | "tour" | "termos" | "novidades" | "feedback";
 
 /** Ajustes › Sobre o DeepNux. */
-export function Ajustes({ abrirApp, aoDesconectarGithub, sessao, aoSair }: { abrirApp: (id: IdApp) => void; aoDesconectarGithub: () => void; sessao: Sessao; aoSair: () => void }) {
+export function Ajustes({ abrirApp, sessao, aoSair }: { abrirApp: (id: IdApp) => void; sessao: Sessao; aoSair: () => void }) {
   const [janela, setJanela] = useState<Janela>(null);
   const [msg, setMsg] = useState("");
+  const [semToken, setSemToken] = useState(() => !lerToken());
   const [nova, setNova] = useState<InfoVersao | null>(null);
   const [novaNoLinux, setNovaNoLinux] = useState(0);
   const procurarNoLinux = async () => {
@@ -30,7 +31,7 @@ export function Ajustes({ abrirApp, aoDesconectarGithub, sessao, aoSair }: { abr
     } catch { setMsg("Sem conexão para verificar."); }
   };
   const atualizarNoLinux = async () => {
-    try { abrirApp("terminal"); await mandarAoTerminal(ATUALIZAR_NO_LINUX); } catch (e) { setMsg(String(e)); }
+    try { abrirApp("terminal"); await mandarAoTerminal(ATUALIZAR_NO_LINUX, { titulo: "Atualizar o DeepNux" }); } catch (e) { setMsg(String(e)); }
   };
   const procurar = async () => {
     setMsg("Procurando…");
@@ -59,8 +60,7 @@ export function Ajustes({ abrirApp, aoDesconectarGithub, sessao, aoSair }: { abr
         <button className={linha} onClick={() => setJanela("tour")}>Como o DeepNux funciona<span aria-hidden>›</span></button>
         <button className={linha} onClick={() => setJanela("termos")}>Termos de uso<span aria-hidden>›</span></button>
         <button className={linha} onClick={() => setJanela("novidades")}>O que há de novo<span aria-hidden>›</span></button>
-        <button className={linha} onClick={() => setJanela("feedback")}>Enviar feedback<span aria-hidden>›</span></button>
-        <button className={linha} onClick={() => setJanela("feedback")}>Reportar um erro<span aria-hidden>›</span></button>
+        <button className={linha} onClick={() => setJanela("feedback")}>Enviar feedback ou reportar um erro<span aria-hidden>›</span></button>
       </div>
       {NO_LINUX ? (
         <section className="space-y-2 rounded-2xl border border-borda bg-painel p-4" aria-label="Atualização">
@@ -89,8 +89,8 @@ export function Ajustes({ abrirApp, aoDesconectarGithub, sessao, aoSair }: { abr
       </section>
       <section className="space-y-2 rounded-2xl border border-borda bg-painel p-4" aria-label="Privacidade">
         <h2 className="font-bold">Privacidade</h2>
-        <p className="text-sm text-suave">O token do GitHub fica só neste computador. Ao sair do Vetorial ID ele é apagado daqui.</p>
-        <button onClick={() => { guardarToken(""); aoDesconectarGithub(); }} className="min-h-11 rounded-xl border border-erro/60 px-4 text-sm text-erro">Apagar o token do GitHub</button>
+        <p className="text-sm text-suave">Os projetos e os builds vêm do servidor do Painel Dev, com o seu Vetorial ID. Se você colou um token do GitHub em Builds e testes, ele fica só neste computador e é apagado quando você sai da conta.</p>
+        <button disabled={semToken} onClick={() => { guardarToken(""); setSemToken(true); }} className="min-h-11 rounded-xl border border-erro/60 px-4 text-sm text-erro disabled:opacity-50">{semToken ? "Nenhum token guardado aqui" : "Apagar o token do GitHub"}</button>
       </section>
       {janela === "tour" && <div className="fixed inset-0 z-50 bg-fundo p-5"><div className="mx-auto flex h-full max-w-lg flex-col"><Tour aoTerminar={() => setJanela(null)} aoFechar={() => setJanela(null)} rotuloFinal="Fechar" /></div></div>}
       {janela === "termos" && <Termos aoFechar={() => setJanela(null)} />}

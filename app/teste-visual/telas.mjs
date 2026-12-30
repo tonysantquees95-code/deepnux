@@ -22,6 +22,8 @@ const TAMANHOS = [
   ["tablet", 768, 1024],
   ["janela-pequena", 800, 500],
   ["janela-windows", 1280, 720],
+  ["notebook", 1366, 768],
+  ["tela-grande", 1920, 1080],
 ];
 
 /** Dentro da página: devolve a lista de problemas encontrados na tela e nas janelas abertas. */

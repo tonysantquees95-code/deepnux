@@ -55,6 +55,12 @@ export const NOVIDADES: Novidade[] = [
   { id: 48, data: "2026-12-16", tipo: "melhoria", titulo: "Painel Dev igual ao do celular", texto: "A janela Painel Dev agora abre o mesmo painel que você usa no celular, sempre em dia. Os builds e testes deste computador ficam na aba Builds e testes." },
   { id: 49, data: "2026-12-16", tipo: "novo", titulo: "Aviso de versão nova no Linux", texto: "O Pixo avisa quando sai um DeepNux novo, e em Ajustes dá para procurar e atualizar pelo terminal." },
   { id: 50, data: "2026-12-26", tipo: "melhoria", titulo: "Telas no padrão da suíte", texto: "O aviso de atualização do Windows, com a barra do download, e esta tela de novidades agora são os mesmos de todos os apps da Vetorial Tech, com as cores do DeepNux. A conferência do arquivo (SHA-256) continua obrigatória antes de instalar." },
+  { id: 51, data: "2026-12-30", tipo: "melhoria", titulo: "DeepNux de cara nova", texto: "A mesa agora mostra a última conversa com o Claude, os seus projetos, os builds e o que chegou do celular. Cada app tem a sua cor, o logo é um desenho só, mais claro e nítido em qualquer tamanho, e as configurações ganharam uma engrenagem de verdade. No Estúdio há 7 cores e 5 papéis de parede novos." },
+  { id: 52, data: "2026-12-30", tipo: "novo", titulo: "Projetos do GitHub, sem colar token", texto: "A janela Projetos e o Pixo leem os seus projetos e builds pelo mesmo servidor do Painel Dev, com o seu Vetorial ID. No Linux, toque em Baixar para ter uma cópia, trabalhe com o Claude nela e toque em Enviar para mandar de volta: antes de sair, o DeepNux mostra os arquivos e o destino." },
+  { id: 53, data: "2026-12-30", tipo: "novo", titulo: "Meus apps", texto: "No Linux, instale, atualize e abra os apps da suíte sem sair do DeepNux. O arquivo é conferido (SHA-256) antes de instalar e a senha é pedida no Terminal." },
+  { id: 54, data: "2026-12-30", tipo: "novo", titulo: "Terminal com abas", texto: "Abra até 8 terminais ao mesmo tempo: um para o Claude, outro para os seus comandos. Atualizações e instalações abrem na aba delas, e o texto se ajusta quando a janela muda de tamanho." },
+  { id: 55, data: "2026-12-30", tipo: "novo", titulo: "Muse no navegador", texto: "O atalho Muse, na barra de baixo, abre o Muse no navegador do computador, com a sua conta." },
+  { id: 56, data: "2026-12-30", tipo: "melhoria", titulo: "Janelas do tamanho que você quiser", texto: "Puxe o canto de baixo, à direita, para mudar o tamanho da janela. O DeepNux lembra o tamanho da próxima vez." },
 ];
 
 export const ROTULO = ROTULO_NOVIDADE;

@@ -4,7 +4,8 @@ import { ler, variaveis, type Aparencia } from "./aparencia";
 
 const CHAVE = "vynx.aparencia";
 const guardado = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
-let atual: Aparencia = ler(guardado(CHAVE), guardado("vynx.leve") === "1");
+const FRACO = typeof navigator !== "undefined" && navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4;
+let atual: Aparencia = ler(guardado(CHAVE), guardado("vynx.leve") === "1", FRACO);
 const ouvintes = new Set<() => void>();
 
 export function aplicar(): void {

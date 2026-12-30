@@ -1,4 +1,5 @@
 import { IconeTour } from "../icones";
+import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bases, laboratorios, limparNome, nomeValido, type EstadoWsl } from "../laboratorio";
 import { ponte } from "../ponte";
@@ -154,7 +155,7 @@ export function Laboratorio() {
         </div>
       )}
 
-      {comToken && (
+      {comToken && createPortal(
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" role="dialog" aria-label="Trazer os projetos do GitHub">
           <form onSubmit={(e) => { e.preventDefault(); const t = campoToken.trim(), f = comToken; setCampoToken(""); setComToken(null); f(t); }} className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-3xl border border-borda bg-painel p-5">
             <h2 className="text-xl font-extrabold">Trazer os projetos do GitHub</h2>
@@ -168,10 +169,11 @@ export function Laboratorio() {
               <button type="submit" disabled={!tokenValido(campoToken)} className="min-h-11 flex-1 rounded-xl bg-neon font-extrabold text-fundo disabled:opacity-40">Trazer os projetos</button>
             </div>
           </form>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {descartar && (
+      {descartar && createPortal(
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" role="dialog" aria-label="Descartar laboratório">
           <div className="w-full max-w-sm space-y-4 rounded-3xl border border-borda bg-painel p-5">
             <h2 className="text-xl font-extrabold">Descartar “{descartar}”?</h2>
@@ -181,7 +183,8 @@ export function Laboratorio() {
               <button onClick={() => { const n = descartar; setDescartar(null); void executar("Descartando", () => ponte.descartarLaboratorio(n)); }} className="min-h-11 flex-1 rounded-xl bg-erro font-extrabold text-fundo">Descartar</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

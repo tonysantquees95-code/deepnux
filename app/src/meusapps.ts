@@ -58,10 +58,16 @@ export function comandoDeInstalar(p: Publicada): string {
   return `d=$(mktemp -d) && chmod 755 "$d" && wget -O "$d/app.deb" '${p.url}' && echo "${p.sha256}  $d/app.deb" | sha256sum -c - && sudo apt install "$d/app.deb"; rm -rf "$d"`;
 }
 
+/** Demonstração (Visualizador): localStorage "vynx.demo.versoes" = {repositório: resposta do servidor}. */
+function demo(): Record<string, unknown> | null {
+  try { if ("__TAURI_INTERNALS__" in window) return null; return JSON.parse(localStorage.getItem("vynx.demo.versoes") ?? "null") as Record<string, unknown> | null; } catch { return null; }
+}
 const guardadas = new Map<string, { p: Publicada | null; ate: number }>();
 export async function procurar(app: AppDoLinux, agora = false): Promise<Publicada | null> {
   const g = guardadas.get(app.repo);
   if (g && !agora && g.ate > Date.now()) return g.p;
+  const d0 = demo();
+  if (d0) return doServidor(app, d0[app.repo] ?? null);
   const r = await fetch(app.id ? `${SERVIDOR}/atualizacao?app=${app.id}` : `https://api.github.com/repos/tonysantquees95-code/${app.repo}/releases?per_page=60`, { cache: "no-store", signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error(`Sem resposta (${r.status})`);
   const d: unknown = await r.json();

@@ -51,7 +51,7 @@ export function ListaDeProjetos({ linhas, abrirApp, aoErro }: { linhas: Linha[];
                     : c && <span className={`block truncate text-xs font-semibold ${faltaEnviar(c) || c.atras ? "text-aviso" : "text-ok"}`}>{frase(c)}</span>}
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 @2xl:shrink-0 @2xl:flex-nowrap">
                 {NO_LINUX && <button type="button" disabled={!!fazendo} onClick={() => void trabalhar(l)} title="Trabalhar com o Claude" aria-label={`Trabalhar com o Claude em ${titulo}`} className={acao}><IconeApp id="claude" tam={20} /><span className={nome}>Claude</span></button>}
                 {l.completo && <button type="button" onClick={() => void ponte.abrirLink(`https://github.com/${l.completo}`)} title="Ver no GitHub" aria-label={`Ver ${titulo} no GitHub`} className={acao}><IconeApp id="painel" tam={20} /><span className={nome}>GitHub</span></button>}
                 {NO_LINUX && !c && <button type="button" disabled={!!fazendo} onClick={() => tentar(baixar(l.completo))} title="Baixar para o computador" aria-label={`Baixar ${titulo} para o computador`} className={acao}><IconeAcao nome="baixar" /><span className={nome}>Baixar</span></button>}
